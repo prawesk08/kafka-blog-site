@@ -278,4 +278,9 @@ aside.side>.sbio,aside.side>.feedbox,aside.side .kxrow{display:none!important}
 .kprof .kp-soc{display:flex;gap:10px;margin:12px 0 0!important;padding:0!important;align-items:center}
 .kprof .kp-soc a.sico{display:inline-flex!important;width:32px!important;height:32px!important;margin:0!important;border:0!important;background:none!important;padding:0!important}
 .kprof .kp-soc a.sico svg{width:32px!important;height:32px!important;display:block}
+
+/* ---------- 15. shelf cards (Series, Movies, Books, Songs): poster on the left, centred vertically, inside the card ---------- */
+.kshelf-strip>.kafka-item{padding-left:92px!important;padding-right:14px!important}
+.kshelf-strip>.kafka-item>.kt-art{left:12px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;margin:0!important}
+.kshelf-strip>.kafka-item>.kafka-item-free{left:92px!important;right:14px!important}
 }

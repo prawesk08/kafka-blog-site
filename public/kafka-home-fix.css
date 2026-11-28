@@ -368,3 +368,4 @@ aside.side>.sbio,aside.side>.feedbox,aside.side .kxrow{display:none!important}
 .kxs3.kxt>.kx-tile>.kx-tx a.tt{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;white-space:normal!important;position:static!important;width:auto!important;height:auto!important;font-size:12px!important;line-height:1.2!important}
 }
 @layer kfix{.kxs3.kxt>.kx-tile .kx-cv .kx-n{display:none!important}}
+@layer kfix{.kxs3.kxl>.kx-tile .kx-catm,.kxs3.kxt>.kx-tile .kx-catm{flex:0 0 auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important}}

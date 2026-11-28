@@ -248,7 +248,7 @@
       var P = document.createElement('span');
       P.className = 'kf-bn';
       var cs = getComputedStyle(N);
-      P.style.cssText = 'font:' + cs.font + ';color:' + cs.color + ';letter-spacing:' + cs.letterSpacing + ';text-transform:' + cs.textTransform + ';white-space:nowrap';
+      P.style.cssText = 'font-family:' + cs.fontFamily + ';font-size:' + cs.fontSize + ';font-weight:' + cs.fontWeight + ';line-height:' + cs.lineHeight + ';color:' + cs.color + ';letter-spacing:' + cs.letterSpacing + ';text-transform:' + cs.textTransform + ';white-space:nowrap';
       N.classList.add('kf-h');
       N.parentNode.insertBefore(P, N.nextSibling);
       /* "a-b of n": the tiles that are fully in view */
@@ -517,7 +517,8 @@
 
   /* topic strips (History etc.): the same small corner number as on the label pages, written by us only */
   function chips() {
-    [].forEach.call(document.querySelectorAll('.kxs3.kxt'), function (s) {
+    var lab = /^\/search\/label\//.test(location.pathname); /* label pages number their own tiles (filtered ranks) */
+    [].forEach.call(document.querySelectorAll(lab ? '.kxs3.kxt' : '.kxs3.kxt, .kxs3.kxl'), function (s) {
       var i = 0;
       [].forEach.call(s.children, function (t) {
         if (!t.classList.contains('kx-tile')) return;

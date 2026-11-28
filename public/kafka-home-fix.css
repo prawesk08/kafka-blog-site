@@ -369,3 +369,11 @@ aside.side>.sbio,aside.side>.feedbox,aside.side .kxrow{display:none!important}
 }
 @layer kfix{.kxs3.kxt>.kx-tile .kx-cv .kx-n{display:none!important}}
 @layer kfix{.kxs3.kxl>.kx-tile .kx-catm,.kxs3.kxt>.kx-tile .kx-catm{flex:0 0 auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important}}
+/* series rows: the date line ("November 2026 · English By बासभ") gets its own line, so it can't sit on top of the excerpt */
+@layer kfix{
+.static-page ol.kser-items>li>p.kser-date{grid-column:3!important;grid-row:3!important;margin:1px 0 0!important;padding:0!important;font-size:10.5px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;position:static!important;color:#8a4a41!important}
+.static-page ol.kser-items>li>p.kser-date .kx-by{display:none!important}
+.static-page ol.kser-items>li>p:not(.kt-sub):not(.kser-date){grid-row:4!important}
+.static-page ol.kser-items>li>.kser-n,.static-page ol.kser-items>li>a.kser-pic,.static-page ol.kser-items>li>.kser-acts{grid-row:1 / span 4!important}
+}
+@layer kfix{@media (max-width:640px){.static-page ol.kser-items>li>.kser-acts{grid-row:5!important}}}

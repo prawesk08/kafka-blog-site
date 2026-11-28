@@ -54,8 +54,10 @@ export async function buildMediaData({ posts, out, site }) {
       if (!html) continue;
       const c = cmap[p] || {};
       const ogImg = (html.match(/<meta content="([^"]+)" property="og:image"/) || [])[1] || post.featuredImage || '';
-      const poster = c.poster || ogImg;
-      const src = c.src || AUDIO + e.v16;
+      // R2's 16:9 file wins; a src in the captions file is only a fallback for films R2 does not list (same rule as kafka-post.js v200)
+      const wide = e.v16 ? AUDIO + e.v16 : '';
+      const src = wide || c.src;
+      const poster = (wide && c.src && c.src !== wide ? '' : c.poster) || ogImg;
       const lang = c.lang || e.l || 'en';
       const title = c.title || e.title || post.title;
       // Same text as the page's meta description: short and specific. The long YouTube-style text stays on YouTube.

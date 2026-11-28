@@ -389,7 +389,6 @@
       /* own the number badge: the core script rewrites .kx-n over and over, which flickers */
       var cvx = t.querySelector('.kx-cv');
       if (cvx) {
-        var oldn = cvx.querySelector('.kx-n'); if (oldn) oldn.remove();
         var kn = cvx.querySelector('.kf-n');
         if (!kn) { kn = document.createElement('i'); kn.className = 'kf-n'; cvx.appendChild(kn); }
         var num = String(tiles.length + 1);
@@ -406,7 +405,9 @@
     if (!el.__ko) {
       el.__ko = 1;
       var tm;
-      new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); }, 0); })
+      new MutationObserver(function (ms) {
+        if (!ms.some(function (m) { var t = m.target; return !(t.nodeType === 1 && t.classList.contains('kx-n')) && !(t.nodeType === 3); })) return;
+        clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); }, 0); })
         .observe(el, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true });
     }
   }

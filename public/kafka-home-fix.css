@@ -1,0 +1,289 @@
+/* Homepage fixes (Nov 2026): Most read / Most recent / Where to start keep one clean tile shape in every
+   orientation and on desktop, the footer lists are slim rows, and the landscape header is compact.
+   Everything sits in @layer kfix: !important rules in a layer beat the older unlayered !important rules,
+   so the huge id-chain selectors in kafka-collections.css do not need to be matched. */
+@layer kfix {
+
+/* ---------- 1. Most read / Most recent: one big tile first, equal small rectangles after, scrolls sideways ---------- */
+.kxs3:not(.kxl){
+  --kr:3;--kh:56px;--kg:8px;
+  display:grid!important;grid-auto-flow:column!important;
+  grid-template-columns:none!important;
+  grid-template-rows:repeat(var(--kr),var(--kh))!important;
+  grid-auto-columns:calc((100% - var(--kg))/2)!important;
+  gap:var(--kg)!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x proximity!important;overscroll-behavior-x:contain!important;
+}
+@media (min-width:641px){.kxs3:not(.kxl){grid-auto-columns:calc((100% - 2*var(--kg))/3)!important}}
+@media (min-width:1101px){.kxs3:not(.kxl){grid-auto-columns:calc((100% - 3*var(--kg))/4)!important}}
+.kxs3:not(.kxl)>.kx-tile{grid-row:auto!important;grid-column:auto!important;height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;margin:0!important;scroll-snap-align:start!important}
+.kxs3:not(.kxl)>.kx-tile:first-child{grid-row:1 / span var(--kr)!important;height:auto!important;max-height:none!important}
+
+/* small tiles: photo tints a see-through white canvas (no yellow), title on at most two lines, then category and date */
+.kxs3:not(.kxl)>.kx-tile:not(:first-child){background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),var(--pbg) center/cover!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-tx a.tt{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;line-height:1.2!important;font-size:11px!important;font-weight:600!important}
+.kxs3:not(.kxl)>.kx-tile[lang=ne]:not(:first-child) .kx-tx a.tt{font-size:10.5px!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta{display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:hidden!important;min-width:0!important;font-size:9px!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta .kx-by{display:none!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta .d,.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta p{font-size:9px!important;letter-spacing:0!important}
+.kxs3:not(.kxl)>.kx-tile .kx-catm{display:none!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-catm{display:inline!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;font:700 8px/1 Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#7b2d26!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-catm::after{content:" \00b7"!important;color:#a8665b!important}
+/* big tile: quieter type */
+.kxs3:not(.kxl)>.kx-tile:first-child .kx-tx a.tt{font-size:15px!important;line-height:1.25!important}
+.kxs3:not(.kxl)>.kx-tile:first-child .kx-sn{font-size:11px!important;line-height:1.4!important}
+.kxs3:not(.kxl)>.kx-tile:first-child .kx-meta .d,.kxs3:not(.kxl)>.kx-tile:first-child .kx-meta p{font-size:10px!important}
+.kxs3:not(.kxl)>.kx-tile .kx-cat{font-size:9px!important}
+
+/* ---------- 2. footer lists (Recent posts / Most read): slim horizontal rows, 10 on desktop and 5 on phones ---------- */
+.three .col ol.klist.kxs{
+  --kr:10;--kh:52px;--kg:6px;
+  display:grid!important;grid-auto-flow:column!important;
+  grid-template-rows:repeat(var(--kr),var(--kh))!important;grid-template-columns:none!important;
+  grid-auto-columns:100%!important;gap:var(--kg)!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x mandatory!important;overscroll-behavior-x:contain!important;
+  counter-reset:k 0!important;
+}
+@media (max-width:700px){.three .col ol.klist.kxs{--kr:5;--kh:56px}}
+.three .col ol.klist.kxs>li{
+  grid-row:auto!important;grid-column:auto!important;
+  height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;
+  scroll-snap-align:start!important;box-sizing:border-box!important;position:relative!important;
+  display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;column-gap:9px!important;align-items:center!important;
+  padding:0 9px 0 6px!important;overflow:hidden!important;border-radius:12px!important;
+  border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important;
+  background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),var(--kbg) center/cover!important;
+}
+.three .col ol.klist.kxs>li>a.pic{grid-column:1!important;grid-row:1!important;display:block!important;position:relative!important;inset:auto!important;width:48px!important;height:40px!important;margin:0!important;overflow:hidden!important;border-radius:8px!important;border:0!important;box-shadow:none!important}
+.three .col ol.klist.kxs>li>a.pic img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.three .col ol.klist.kxs>li>div:not(.kx-pn){grid-column:2!important;grid-row:1!important;position:static!important;min-width:0!important;padding:0!important;margin:0!important;background:none!important;color:inherit!important;display:block!important}
+.three .col ol.klist.kxs>li a.tt{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:11.5px!important;line-height:1.2!important;white-space:normal!important;color:#2a211b!important;font-weight:600!important}
+.three .col ol.klist.kxs>li[lang=ne] a.tt{font-size:11px!important}
+.three .col ol.klist.kxs>li p.d{margin:2px 0 0!important;font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;letter-spacing:0!important}
+.three .col ol.klist.kxs>li .kx-sn,.three .col ol.klist.kxs>li>.kx-cat,.three .col ol.klist.kxs>li p.d .kx-by{display:none!important}
+.three .col ol.klist.kxs>li .kx-catm{font:700 8px/1 Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#7b2d26!important}
+.three .col ol.klist.kxs>li .kx-catm::after{content:" \00b7 "!important;color:#a8665b!important}
+.three .col ol.klist.kxs>li::after{display:none!important;content:none!important}
+.three .col ol.klist.kxs>li::before{content:counter(k)!important;position:absolute!important;left:3px!important;top:3px!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;width:16px!important;height:16px!important;min-width:0!important;border-radius:50%!important;background:rgba(255,255,255,.92)!important;border:1px solid #c9a24a!important;color:#9a7420!important;font:700 9px/1 Inter,system-ui,sans-serif!important;margin:0!important;padding:0!important}
+
+/* ---------- 3. 'What you'll find' panel fits the small tiles; Featured / pinned cards get the same hover panel ---------- */
+.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn,.three .col ol.klist.kxs>li>.kx-pn{padding:4px 8px!important;gap:1px!important;overflow:hidden!important;justify-content:center!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>b,.three .col ol.klist.kxs>li>.kx-pn>b{font-size:8px!important;line-height:1.1!important;margin:0!important;letter-spacing:.08em!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>p,.three .col ol.klist.kxs>li>.kx-pn>p{font-size:9px!important;line-height:1.25!important;margin:0!important;-webkit-line-clamp:2!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>.kx-go,.three .col ol.klist.kxs>li>.kx-pn>.kx-go{margin:1px 0 0!important;padding:0 8px!important;font-size:8.5px!important;line-height:1.3!important}
+.kx-fp .kx-host{position:relative!important;overflow:hidden!important}
+.kx-fp .fp-part.kx-host>.kx-pn>p{-webkit-line-clamp:3!important}
+
+/* ---------- 4. Where to start: 3 columns x 3 rows, scrolls sideways, same for All / नेपाली / English in any orientation ---------- */
+.kstart5{
+  --kh:70px;--kg:8px;
+  display:grid!important;grid-auto-flow:column!important;
+  grid-template-columns:none!important;
+  grid-template-rows:repeat(3,var(--kh))!important;
+  grid-auto-columns:calc((100% - 2*var(--kg))/3)!important;
+  gap:var(--kg)!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x proximity!important;overscroll-behavior-x:contain!important;
+  padding:2px 2px 8px!important;
+}
+.kstart5>a.k5{
+  grid-row:auto!important;grid-column:auto!important;height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;min-width:0!important;margin:0!important;
+  box-sizing:border-box!important;position:relative!important;overflow:hidden!important;scroll-snap-align:start!important;
+  display:grid!important;grid-template-columns:52px minmax(0,1fr)!important;column-gap:9px!important;align-items:center!important;
+  padding:0 9px 0 8px!important;border-radius:12px!important;
+  border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important;
+  background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),var(--pbg) center/cover!important;color:#2a211b!important;
+}
+.kstart5>a.k5::before,.kstart5>a.k5::after{display:none!important;content:none!important}
+.kstart5>a.k5>.k5-img{position:static!important;inset:auto!important;grid-column:1!important;width:52px!important;height:52px!important;min-height:0!important;border-radius:8px!important;background-size:cover!important;background-position:center!important;box-shadow:none!important;border:0!important}
+.kstart5>a.k5>.k5-b{grid-column:2!important;position:static!important;min-width:0!important;padding:0!important;margin:0!important;display:block!important;background:none!important;color:inherit!important}
+.kstart5>a.k5 .k5-t{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:12px!important;line-height:1.22!important;font-weight:600!important;color:#2a211b!important;white-space:normal!important}
+.kstart5>a.k5 .k5-t[lang=ne]{font-size:11.5px!important}
+.kstart5>a.k5 .k5-d{display:flex!important;align-items:center!important;gap:4px!important;margin:3px 0 0!important;font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;letter-spacing:0!important;color:#8a4a41!important}
+.kstart5>a.k5 .k5-d .ktr-b,.kstart5>a.k5 .k5-d .k5-ic{display:none!important}
+.kstart5>a.k5 .kx-sn,.kstart5>a.k5 .k5-s,.kstart5>a.k5>.kx-cat{display:none!important}
+.kstart5>a.k5 .kx-catm{font:700 8px/1 Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#7b2d26!important}
+.kstart5>a.k5 .kx-catm::after{content:" \00b7"!important;color:#a8665b!important}
+/* hover / first-tap panel stays inside the tile and shows what's inside */
+.kstart5>a.k5>.kx-pn{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;max-height:none!important;overflow:hidden!important;padding:4px 8px!important;gap:1px!important;justify-content:center!important;opacity:0;pointer-events:none}
+.kstart5>a.k5:hover>.kx-pn,.kstart5>a.k5.kx-open>.kx-pn{opacity:1!important;pointer-events:auto}
+.kstart5>a.k5>.kx-pn>b{font-size:8px!important;line-height:1.1!important;margin:0!important;letter-spacing:.08em!important}
+.kstart5>a.k5>.kx-pn>p{font-size:9px!important;line-height:1.25!important;margin:0!important;-webkit-line-clamp:3!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+.kstart5>a.k5>.kx-pn>.kx-go{margin:1px 0 0!important;padding:0 8px!important;font-size:8.5px!important;line-height:1.3!important;position:static!important}
+/* closing tile at the end of the strip */
+.kstart5>a.k5-more{grid-row:1 / span 3!important;grid-column:auto!important;height:auto!important;max-height:none!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:0 14px!important;border-radius:12px!important;border:1px dashed #c9a79f!important;color:#7b2d26!important;font-weight:600!important;background:rgba(255,255,255,.6)!important}
+.kstart5+.kx-pg,.kstart5+.kx-bar{display:none!important}
+/* phones: two columns, still three rows, scrolling sideways */
+@media (max-width:640px){
+  .kstart5{--kh:66px;--kg:6px;grid-auto-columns:calc((100% - var(--kg))/2)!important}
+  .kstart5>a.k5{grid-template-columns:40px minmax(0,1fr)!important;column-gap:7px!important;padding:0 7px!important}
+  .kstart5>a.k5>.k5-img{width:40px!important;height:40px!important}
+  .kstart5>a.k5 .k5-t{-webkit-line-clamp:3!important;font-size:10.5px!important;line-height:1.2!important}
+  .kstart5>a.k5 .k5-t[lang=ne]{font-size:10px!important}
+}
+
+/* ---------- 5. compact header in landscape (short screens) ---------- */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1100px){
+  html body section.wrap>.hero{min-height:0!important;height:auto!important}
+}
+
+/* ---------- 6. bottom tools box (search, subscribe, shortcuts) takes less room on phones ---------- */
+@media (max-width:1100px){
+  aside.side{padding:8px 10px!important;gap:4px!important}
+  aside.side>.box{padding-top:1px!important;padding-bottom:1px!important}
+  aside.side .kxrow{display:none!important}
+}
+
+/* ---------- 7. footer columns: tabs only on phones; side by side on wider screens ---------- */
+@media (min-width:701px){
+  .three>.ktabs3{display:none!important}
+  .three>.col{display:block!important;visibility:visible!important}
+}
+@media (max-width:700px){
+  .three>.ktabs3{display:flex!important;gap:6px;margin:0 0 8px;overflow-x:auto}
+  .three>.ktabs3>button{flex:1 0 auto;font:600 12px/1 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:1px solid rgba(123,45,38,.25);background:rgba(255,255,255,.7);color:#7b2d26;cursor:pointer}
+  .three>.ktabs3>button[aria-selected=true]{background:#f3e3df;border-color:#b98a82}
+}
+
+/* ---------- 8. Featured & pinned: banner takes one half, the two parts the other half (side by side on desktop, stacked on phones) ---------- */
+.kx-fp .fp-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;align-items:stretch!important}
+.kx-fp .fp-row>.fp-main{min-height:320px!important;height:auto!important;margin:0!important}
+.kx-fp .fp-row>.fp-parts{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:1fr 1fr!important;gap:12px!important;margin:0!important}
+.kx-fp .fp-part{min-height:0!important;margin:0!important;overflow:hidden!important}
+.kx-fp .fp-part p,.kx-fp .fp-part .fp-s{display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+@media (max-width:700px){
+  .kx-fp .fp-row{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:1fr 1fr!important}
+  .kx-fp .fp-row>.fp-main{min-height:300px!important}
+  .kx-fp .fp-row>.fp-parts{min-height:300px!important}
+}
+
+/* ---------- 9. clear divider around the Photographs gallery ---------- */
+.home-main>#photos{margin-top:30px!important;padding-top:16px!important;border-top:1px solid rgba(123,45,38,.22)!important}
+.home-main>#kafka-gallery{margin-bottom:30px!important;padding-bottom:30px!important;border-bottom:1px solid rgba(123,45,38,.22)!important}
+
+/* ---------- 10. History / topic pages: series cards become the same slim rows (no tall tiles) ---------- */
+.kxs3.kxt{--kr:2;--kh:64px}
+.kxs3.kxt>.kx-tile:first-child{grid-row:auto!important;height:var(--kh)!important;max-height:var(--kh)!important}
+@media (max-width:640px){.kxs3.kxt{--kr:3}}
+.kxs3.kxt>.kx-tile:first-child{background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),var(--pbg) center/cover!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important}
+.kxs3.kxt>.kx-tile:first-child .kx-tx a.tt{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;line-height:1.2!important;font-size:11px!important;font-weight:600!important}
+.kxs3.kxt>.kx-tile[lang=ne]:first-child .kx-tx a.tt{font-size:10.5px!important}
+.kxs3.kxt>.kx-tile:first-child .kx-meta{display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:hidden!important;min-width:0!important;font-size:9px!important}
+.kxs3.kxt>.kx-tile:first-child .kx-meta .kx-by{display:none!important}
+.kxs3.kxt>.kx-tile:first-child .kx-meta .d,.kxs3.kxt>.kx-tile:first-child .kx-meta p{font-size:9px!important;letter-spacing:0!important}
+.kxs3.kxt>.kx-tile:first-child .kx-catm{display:inline!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;font:700 8px/1 Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#7b2d26!important}
+.kxs3.kxt>.kx-tile:first-child .kx-catm::after{content:" \00b7"!important;color:#a8665b!important}
+.kxs3.kxt>.kx-tile:first-child>.kx-pn{padding:4px 8px!important;gap:1px!important;overflow:hidden!important;justify-content:center!important}
+.kxs3.kxt>.kx-tile:first-child>.kx-pn>b{font-size:8px!important;line-height:1.1!important;margin:0!important;letter-spacing:.08em!important}
+.kxs3.kxt>.kx-tile:first-child>.kx-pn>p{font-size:9px!important;line-height:1.25!important;margin:0!important;-webkit-line-clamp:2!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+.kxs3.kxt>.kx-tile:first-child>.kx-pn>.kx-go{margin:1px 0 0!important;padding:0 8px!important;font-size:8.5px!important;line-height:1.3!important}
+.kxs3.kxt>.kx-tile:first-child .kx-tx a.tt{font-size:11px!important;line-height:1.2!important}
+.kxs3.kxt>.kx-tile:first-child .kx-sn{display:none!important}
+.kxs3.kxt>.kx-tile:first-child .kx-meta .d{font-size:9px!important}
+.kxs3.kxt .kx-sn,.kxs3.kxt>.kx-tile>.kx-cat{display:none!important}
+
+/* ---------- 11. series pages: slim rows with a neutral photo-tinted canvas (no yellow), parts in order ---------- */
+.static-page ol.kser-items{display:flex!important;flex-direction:column!important;gap:8px!important;margin:0!important;padding:0!important;list-style:none!important}
+.static-page ol.kser-items>li.kf-hide{display:none!important}
+.static-page ol.kser-items>li{
+  position:relative!important;display:grid!important;grid-template-columns:30px 76px minmax(0,1fr) auto!important;column-gap:10px!important;align-items:center!important;
+  height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:8px 10px!important;box-sizing:border-box!important;overflow:hidden!important;border-radius:12px!important;
+  border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important;
+  background:linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)),var(--pbg,var(--kbg)) center/cover!important;
+}
+.static-page ol.kser-items>li::before,.static-page ol.kser-items>li::after{display:none!important;content:none!important}
+.static-page ol.kser-items>li>.kser-n{grid-column:1!important;grid-row:1 / span 3!important;position:static!important;justify-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;width:24px!important;height:24px!important;border-radius:50%!important;background:rgba(255,255,255,.92)!important;border:1px solid #c9a24a!important;color:#9a7420!important;font:700 11px/1 Inter,system-ui,sans-serif!important;margin:0!important;padding:0!important}
+.static-page ol.kser-items>li>a.kser-pic{grid-column:2!important;grid-row:1 / span 3!important;position:static!important;display:block!important;width:76px!important;height:56px!important;margin:0!important;border-radius:8px!important;overflow:hidden!important;border:0!important;box-shadow:none!important}
+.static-page ol.kser-items>li>a.kser-pic img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.static-page ol.kser-items>li>h2{grid-column:3!important;grid-row:1!important;margin:0!important;padding:0!important;font-size:15px!important;line-height:1.2!important}
+.static-page ol.kser-items>li>p.kt-sub{grid-column:3!important;grid-row:2!important;margin:1px 0 0!important;font-size:12px!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.static-page ol.kser-items>li>p:not(.kt-sub){grid-column:3!important;grid-row:3!important;margin:2px 0 0!important;font-size:11.5px!important;line-height:1.3!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;text-align:left!important;position:static!important;width:auto!important}
+.static-page ol.kser-items>li>p:not(.kt-sub) .kser-ne{display:none!important}
+.static-page ol.kser-items>li>.kser-acts{grid-column:4!important;grid-row:1 / span 3!important;position:static!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;margin:0!important}
+.static-page ol.kser-items>li>.kx-pn{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;max-height:none!important;overflow:hidden!important;padding:6px 12px!important;gap:2px!important;justify-content:center!important}
+.static-page ol.kser-items>li>.kx-pn>p{font-size:11.5px!important;line-height:1.3!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+.static-page ol.kser-items>li>.kx-pn>.kx-go{position:static!important;margin:2px 0 0!important}
+@media (max-width:640px){
+  .static-page ol.kser-items>li{grid-template-columns:24px 60px minmax(0,1fr)!important;padding:7px 8px!important;column-gap:8px!important}
+  .static-page ol.kser-items>li>a.kser-pic{width:60px!important;height:48px!important}
+  .static-page ol.kser-items>li>h2{font-size:13.5px!important}
+  .static-page ol.kser-items>li>.kser-acts{grid-column:3!important;grid-row:4!important;justify-self:start!important;margin-top:4px!important}
+  .static-page ol.kser-items>li>.kser-n,.static-page ol.kser-items>li>a.kser-pic{grid-row:1 / span 4!important}
+}
+
+.kf-lang{display:flex;gap:6px;margin:0 0 10px}
+.kf-lang>button{font:600 12px/1 Inter,system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid rgba(123,45,38,.25);background:rgba(255,255,255,.7);color:#7b2d26;cursor:pointer}
+.kf-lang>button[aria-pressed=true]{background:#f3e3df;border-color:#b98a82}
+
+/* ---------- 12. Nepali / English / Most read columns on wide screens: five rows, scrolling sideways ---------- */
+.k3list{
+  --kh:56px;--kg:6px;
+  display:grid!important;grid-auto-flow:column!important;
+  grid-template-columns:none!important;grid-template-rows:repeat(5,var(--kh))!important;grid-auto-columns:100%!important;
+  gap:var(--kg)!important;overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x mandatory!important;overscroll-behavior-x:contain!important;padding:2px 2px 8px!important;
+}
+.k3list>a.k5{
+  grid-row:auto!important;grid-column:auto!important;height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;min-width:0!important;margin:0!important;
+  box-sizing:border-box!important;position:relative!important;overflow:hidden!important;scroll-snap-align:start!important;
+  display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;column-gap:9px!important;align-items:center!important;
+  padding:0 9px 0 8px!important;border-radius:12px!important;
+  border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important;
+  background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),var(--pbg,var(--kbg)) center/cover!important;color:#2a211b!important;
+}
+.k3list>a.k5::before,.k3list>a.k5::after{display:none!important;content:none!important}
+.k3list>a.k5>.k5-img{position:static!important;inset:auto!important;grid-column:1!important;width:52px!important;height:52px!important;min-height:0!important;border-radius:8px!important;background-size:cover!important;background-position:center!important;box-shadow:none!important;border:0!important}
+.k3list>a.k5>.k5-b{grid-column:2!important;position:static!important;min-width:0!important;padding:0!important;margin:0!important;display:block!important;background:none!important;color:inherit!important}
+.k3list>a.k5 .k5-t{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:12px!important;line-height:1.22!important;font-weight:600!important;color:#2a211b!important;white-space:normal!important}
+.k3list>a.k5 .k5-t[lang=ne]{font-size:11.5px!important}
+.k3list>a.k5 .k5-d{display:flex!important;align-items:center!important;gap:4px!important;margin:3px 0 0!important;font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;letter-spacing:0!important;color:#8a4a41!important}
+.k3list>a.k5 .k5-d .ktr-b,.k3list>a.k5 .k5-d .k5-ic{display:none!important}
+.k3list>a.k5 .kx-sn,.k3list>a.k5 .k5-s,.k3list>a.k5>.kx-cat{display:none!important}
+.k3list>a.k5 .kx-catm{font:700 8px/1 Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#7b2d26!important}
+.k3list>a.k5 .kx-catm::after{content:" \00b7"!important;color:#a8665b!important}
+.k3list>a.k5>.kx-pn{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;max-height:none!important;overflow:hidden!important;padding:4px 8px!important;gap:1px!important;justify-content:center!important;opacity:0;pointer-events:none}
+.k3list>a.k5:hover>.kx-pn,.k3list>a.k5.kx-open>.kx-pn{opacity:1!important;pointer-events:auto}
+.k3list>a.k5>.kx-pn>b{font-size:8px!important;line-height:1.1!important;margin:0!important;letter-spacing:.08em!important}
+.k3list>a.k5>.kx-pn>p{font-size:9px!important;line-height:1.25!important;margin:0!important;-webkit-line-clamp:3!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+.k3list>a.k5>.kx-pn>.kx-go{margin:1px 0 0!important;padding:0 8px!important;font-size:8.5px!important;line-height:1.3!important;position:static!important}
+.k3list>a.k5>.k5-img{width:44px!important;height:40px!important}
+.k3list>a.k5{grid-template-columns:44px minmax(0,1fr)!important}
+
+/* created hover panels (Where to start / columns) */
+:is(.kstart5,.k3list)>a.k5>.kx-pn{display:flex;flex-direction:column;text-align:center;align-items:center;background:linear-gradient(rgba(26,18,14,.8),rgba(26,18,14,.9)),var(--pbg) center/cover;color:#fff;transition:opacity .15s}
+:is(.kstart5,.k3list)>a.k5>.kx-pn>b{color:#ffd9a0}
+:is(.kstart5,.k3list)>a.k5>.kx-pn>p{color:#fff}
+:is(.kstart5,.k3list)>a.k5>.kx-pn>.kx-go{color:#ffd9a0;font-weight:700;text-decoration:none}
+
+/* ---------- 13. Shitala Maju banner: bhajan lines on hover / first tap ---------- */
+.kx-fp .fp-main{position:relative!important;overflow:hidden!important}
+.kx-fp .fp-main>.kx-lyr{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:18px 22px;background:linear-gradient(rgba(26,18,14,.84),rgba(26,18,14,.92)),var(--pbg) center/cover;color:#fff;opacity:0;pointer-events:none;transition:opacity .18s;overflow:hidden}
+.kx-fp .fp-main:hover>.kx-lyr,.kx-fp .fp-main.kx-open>.kx-lyr{opacity:1}
+.kx-lyr>b{font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffd9a0}
+.kx-lyr>p{margin:0;font-size:15px;line-height:1.55;color:#fff}
+.kx-lyr>p.nw{font-size:13px;line-height:1.45;color:rgba(255,255,255,.78);font-style:italic}
+.kx-lyr>span{font:600 10px/1 Inter,system-ui,sans-serif;color:#ffd9a0;opacity:.85}
+
+/* ---------- 14. sidebar: one profile block on top; the duplicate social boxes go ---------- */
+aside.side>.sbio,aside.side>.feedbox,aside.side .kxrow{display:none!important}
+.box.kprof{padding:12px 14px!important;display:block!important}
+.kprof .kp-top{display:flex;align-items:center;gap:12px}
+.kprof .kp-ph{width:64px!important;height:64px!important;border-radius:50%!important;object-fit:cover!important;flex:none;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(70,50,40,.18)}
+.kprof .kp-nm{margin:0!important;font:700 20px/1.1 Fraunces,Georgia,serif!important;color:#2a211b}
+.kprof .kp-hd{margin:2px 0 0!important;font:600 13px/1.2 Inter,system-ui,sans-serif!important;color:#8a4a41}
+.kprof .kp-q{margin:10px 0 0!important;font:italic 400 15px/1.35 Lora,Georgia,serif!important;color:#4a3b34}
+.kprof .kp-q q{quotes:"\201C" "\201D"}
+.kprof .kp-soc{display:flex;gap:10px;margin:12px 0 0!important;padding:0!important;align-items:center}
+.kprof .kp-soc a.sico{display:inline-flex!important;width:32px!important;height:32px!important;margin:0!important;border:0!important;background:none!important;padding:0!important}
+.kprof .kp-soc a.sico svg{width:32px!important;height:32px!important;display:block}
+
+/* ---------- 15. shelf cards (Series, Movies, Books, Songs): poster on the left, centred vertically, inside the card ---------- */
+.kshelf-strip>.kafka-item{width:auto!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;box-sizing:border-box!important;padding-left:92px!important;padding-right:14px!important}
+.kshelf-strip>.kafka-item>.kt-art{left:12px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;margin:0!important}
+.kshelf-strip>.kafka-item>.kafka-item-free{left:92px!important;right:14px!important}
+.kshelf-strip{background:#fff!important;border-radius:14px!important;padding:8px!important;box-sizing:border-box!important}
+.kshelf-strip>.kafka-item{background:#fff!important;border-radius:14px!important;border:1px solid rgba(0,0,0,.06)!important}
+.kshelf-strip>.kafka-item::before{inset:0!important;border-radius:14px!important;filter:saturate(1.6)!important;opacity:.38!important;background-size:cover!important;background-position:center!important}
+}

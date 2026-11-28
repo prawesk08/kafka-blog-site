@@ -1,0 +1,337 @@
+/* Homepage fixes (Nov 2026). Pairs with kafka-home-fix.css.
+   1. The older strip code (kafka-collections.js "fit") writes inline grid-row spans and grid-template-rows computed for the
+      screen shape at that moment; after a rotation they leave one big tile and slim ones. Strip them as soon as they appear,
+      so the CSS (equal tiles, fixed rows per screen shape) always wins.
+   2. Recent / Most read / Archive tabs are built at any width up to 1100px (and kept after rotation) instead of only
+      at load time on a narrow screen.
+   3. Where to start never shows more than six tiles, whatever the language or orientation. */
+(function () {
+  var STRIP = '.three .col ol.klist.kxs, .three .col ol.klist.kxs > li, .kxs3, .kxs3 > .kx-tile, .kxs3 .kx-tx a.tt, .kstart5, .kstart5 > a.k5';
+  var BAD = ['grid-row', 'grid-column', 'grid-template-rows'];
+
+  function clean(el) {
+    var st = el.style;
+    if (!st || !st.length) return;
+    for (var i = 0; i < BAD.length; i++) if (st.getPropertyValue(BAD[i])) st.removeProperty(BAD[i]);
+    if (el.matches('a.tt') && st.getPropertyValue('font-size')) st.removeProperty('font-size'); /* sizes are set by kafka-home-fix.css */
+  }
+  function cleanAll() {
+    [].forEach.call(document.querySelectorAll(STRIP), clean);
+  }
+
+  var obs = new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (m.type === 'attributes') { if (m.target.matches && m.target.matches(STRIP)) clean(m.target); }
+      else if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; cleanAll(); }); }
+    }
+  });
+  var queued = false;
+  function watch() {
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'], subtree: true, childList: true });
+    cleanAll();
+  }
+
+  /* tabs */
+  function tabs() {
+    var t = document.querySelector('.three');
+    if (!window.matchMedia('(max-width:700px)').matches) {
+      /* wide screen: drop the tabs, show all columns */
+      if (t) { var old = t.querySelector(':scope > .ktabs3'); if (old) old.remove(); [].forEach.call(t.querySelectorAll(':scope > .col.kon'), function (c) { c.classList.remove('kon'); }); }
+      return;
+    }
+    if (!t || t.querySelector(':scope > .ktabs3')) return;
+    var cols = [].filter.call(t.children, function (c) { return c.classList.contains('col'); });
+    if (cols.length < 3) return;
+    var order = [[cols[0], 'Recent posts'], [cols[2], 'Most read'], [cols[1], 'Archive & Series']];
+    var bar = document.createElement('div');
+    bar.className = 'ktabs3';
+    bar.setAttribute('role', 'tablist');
+    order.forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.textContent = o[1];
+      b.setAttribute('aria-selected', i ? 'false' : 'true');
+      if (!i) o[0].classList.add('kon');
+      b.onclick = function () {
+        order.forEach(function (p, j) {
+          p[0].classList.toggle('kon', j === i);
+          bar.children[j].setAttribute('aria-selected', j === i ? 'true' : 'false');
+        });
+        setTimeout(cleanAll, 0);
+      };
+      bar.appendChild(b);
+    });
+    t.insertBefore(bar, t.firstChild);
+  }
+
+  /* category next to the date on the small Most read / Most recent tiles */
+  function cats() {
+    [].forEach.call(document.querySelectorAll('.kxs3 > .kx-tile'), function (a) {
+      var meta = a.querySelector('.kx-meta'), c = a.querySelector(':scope > .kx-cat');
+      if (!meta || !c || meta.querySelector('.kx-catm')) return;
+      var m = document.createElement('span');
+      m.className = 'kx-catm';
+      m.textContent = c.textContent;
+      meta.insertBefore(m, meta.firstChild);
+    });
+  }
+
+  /* Where to start: category beside the date */
+  function startCats() {
+    [].forEach.call(document.querySelectorAll('.kstart5 > a.k5'), function (a) {
+      var d = a.querySelector('.k5-d'), c = a.querySelector(':scope > .kx-cat');
+      if (!d || !c || d.querySelector('.kx-catm')) return;
+      var m = document.createElement('span');
+      m.className = 'kx-catm';
+      m.textContent = c.textContent;
+      d.insertBefore(m, d.firstChild);
+    });
+  }
+
+  /* series pages: parts in order (Part 1 first unless "Latest part first" is chosen), via CSS order */
+  function seriesOrder() {
+    [].forEach.call(document.querySelectorAll('.static-page ol.kser-items'), function (ol) {
+      var ctl = ol.previousElementSibling, k = 0;
+      while (ctl && !ctl.classList.contains('kctl') && k++ < 3) ctl = ctl.previousElementSibling;
+      var apply = function () {
+        var desc = false, lang = ol.__klang || 'all';
+        if (ctl) [].forEach.call(ctl.querySelectorAll('button'), function (b) {
+          var on = b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on') || b.getAttribute('aria-selected') === 'true';
+          if (!on) return;
+          if (/latest/i.test(b.textContent)) desc = true;
+        });
+        [].forEach.call(ol.children, function (li) {
+          if (!li.dataset.kn) { var n = li.querySelector('.kser-n'); li.dataset.kn = n ? parseInt(n.textContent, 10) || 0 : 0; }
+          var n2 = +li.dataset.kn;
+          li.style.order = desc ? -n2 : n2;
+          var ne = li.lang === 'ne';
+          li.classList.toggle('kf-hide', (lang === 'ne' && !ne) || (lang === 'en' && ne));
+        });
+      };
+      if (!ol.__kso) {
+        var kids = [].slice.call(ol.children), hasNe = kids.some(function (l) { return l.lang === 'ne'; }), hasEn = kids.some(function (l) { return l.lang !== 'ne'; });
+        if (hasNe && hasEn && !ol.previousElementSibling.classList.contains('kf-lang') && !(ctl && ctl.nextElementSibling && ctl.nextElementSibling.classList.contains('kf-lang'))) {
+          var sw = document.createElement('div');
+          sw.className = 'kf-lang';
+          sw.setAttribute('role', 'group');
+          [['all', 'All'], ['ne', 'नेपाली'], ['en', 'English']].forEach(function (o, i) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = o[1]; b.setAttribute('data-l', o[0]); b.setAttribute('aria-pressed', i ? 'false' : 'true');
+            b.onclick = function () {
+              ol.__klang = o[0];
+              [].forEach.call(sw.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+              apply();
+            };
+            sw.appendChild(b);
+          });
+          ol.parentNode.insertBefore(sw, ol);
+        }
+      }
+      apply();
+      if (ol.__kso) return;
+      ol.__kso = 1;
+      if (ctl) ctl.addEventListener('click', function () { setTimeout(apply, 30); setTimeout(apply, 300); });
+      new MutationObserver(function () { clearTimeout(ol.__kst); ol.__kst = setTimeout(apply, 60); }).observe(ol, { childList: true });
+    });
+  }
+
+  /* panels on series rows and Where to start tiles: fill 'What you'll find' from the post summary */
+  function fillPanels() {
+    var hosts = document.querySelectorAll('.kstart5 > a.k5, .k3list > a.k5');
+    var ps = document.querySelectorAll('.static-page ol.kser-items > li > .kx-pn, .kstart5 > a.k5 > .kx-pn, .k3list > a.k5 > .kx-pn');
+    if (!ps.length && !hosts.length) return;
+    sums().then(function (m) {
+      [].forEach.call(hosts, function (a) {
+        if (a.querySelector(':scope > .kx-pn')) return;
+        var s = snip(m[pth(a.href)]);
+        if (!s) return;
+        var pn = document.createElement('div'); pn.className = 'kx-pn';
+        var b = document.createElement('b'); b.textContent = 'What you\u2019ll find';
+        var p = document.createElement('p'); p.textContent = s;
+        var go = document.createElement('span'); go.className = 'kx-go'; go.textContent = document.documentElement.lang === 'ne' ? '\u092a\u0922\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u203a' : 'Read \u203a';
+        pn.appendChild(b); pn.appendChild(p); pn.appendChild(go);
+        a.appendChild(pn); a.classList.add('kx-host');
+      });
+      ps = document.querySelectorAll('.static-page ol.kser-items > li > .kx-pn, .kstart5 > a.k5 > .kx-pn, .k3list > a.k5 > .kx-pn');
+      [].forEach.call(ps, function (pn) {
+        var host = pn.parentNode, a = host.matches('a') ? host : host.querySelector('h2 a, a[href]');
+        if (!a) return;
+        var s = snip(m[pth(a.href)]);
+        var p = pn.querySelector('p');
+        if (!s) return;
+        if (!p) { p = document.createElement('p'); var b = pn.querySelector('b'); pn.insertBefore(p, b ? b.nextSibling : pn.firstChild); }
+        if (p.textContent.length < s.length * 0.6 || !p.textContent.trim()) p.textContent = s;
+        p.style.removeProperty('display');
+      });
+    });
+  }
+
+  /* footer lists: category beside the date, and a correct "1-10 of N" counter (ten per page on desktop, five on phones) */
+  function listCats() {
+    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs > li'), function (li) {
+      var d = li.querySelector('p.d'), c = li.querySelector(':scope > .kx-cat');
+      if (!d || !c || d.querySelector('.kx-catm')) return;
+      var m = document.createElement('span');
+      m.className = 'kx-catm';
+      m.textContent = c.textContent;
+      d.insertBefore(m, d.firstChild);
+    });
+  }
+  function pagers() {
+    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs, .kxs3:not(.kxl)'), function (s) {
+      if (s.__kp) return;
+      var bar = s.nextElementSibling, k = 0;
+      while (bar && !bar.classList.contains('kx-bar') && k++ < 3) bar = bar.nextElementSibling;
+      var N = bar && bar.querySelector('.kb-n');
+      if (!N) return;
+      s.__kp = 1;
+      /* "a-b of n": the tiles that are fully in view */
+      var fix = function () {
+        var tiles = [].filter.call(s.children, function (c) { return c.matches('li, .kx-tile'); });
+        var n = tiles.length, w = s.getBoundingClientRect();
+        if (!n || !w.width) return;
+        var a = 0, b = 0;
+        tiles.forEach(function (c, i) {
+          var r = c.getBoundingClientRect();
+          if (r.left >= w.left - 3 && r.right <= w.right + 3) { if (!a) a = i + 1; b = i + 1; }
+        });
+        if (!a) return;
+        var txt = a + '\u2013' + b + ' of ' + n;
+        if (N.textContent !== txt) N.textContent = txt;
+      };
+      new MutationObserver(fix).observe(N, { childList: true, characterData: true, subtree: true });
+      s.addEventListener('scroll', function () { setTimeout(fix, 60); }, { passive: true });
+      window.addEventListener('resize', function () { setTimeout(fix, 200); });
+      fix();
+    });
+  }
+
+  /* hover panel ("What you'll find") on Featured & pinned cards, which the older code skips */
+  var SUM = null;
+  function pth(h) { try { return new URL(h, location.origin).pathname; } catch (e) { return ''; } }
+  function snip(x) {
+    x = (x || '').replace(/\s+/g, ' ').trim();
+    if (x.length <= 200) return x;
+    var c = x.slice(0, 200), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('\u0964 '), c.lastIndexOf('? '));
+    if (i > 90) return c.slice(0, i + 1);
+    i = c.lastIndexOf(' ');
+    return c.slice(0, i > 0 ? i : 200) + '\u2026';
+  }
+  function sums() {
+    if (SUM) return SUM;
+    SUM = fetch('/feeds/posts/summary?alt=json&max-results=500').then(function (r) { return r.json(); }).then(function (j) {
+      var m = {};
+      ((j.feed || {}).entry || []).forEach(function (e) {
+        var l = (e.link || []).filter(function (k) { return k.rel === 'alternate'; })[0];
+        if (l) m[pth(l.href)] = ((e.summary || {}).$t || '');
+      });
+      return m;
+    }).catch(function () { return {}; });
+    return SUM;
+  }
+  function featPanels() {
+    var hosts = document.querySelectorAll('.kx-fp .fp-hero, .kx-fp .fp-part, .pin-pair article.kps, .pin-pair .kps-body');
+    if (!hosts.length) return;
+    sums().then(function (m) {
+      [].forEach.call(hosts, function (h) {
+        if (h.querySelector(':scope > .kx-pn') || h.classList.contains('kx-hid')) return;
+        var a = h.matches('a') ? h : h.querySelector('a[href]');
+        if (!a) return;
+        var s = snip(m[pth(a.href)]);
+        if (!s) return;
+        var pn = document.createElement('div');
+        pn.className = 'kx-pn';
+        var b = document.createElement('b'); b.textContent = 'What you\u2019ll find';
+        var p = document.createElement('p'); p.textContent = s;
+        var go = document.createElement('span'); go.className = 'kx-go'; go.textContent = document.documentElement.lang === 'ne' ? '\u092a\u0922\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u203a' : 'Read \u203a';
+        pn.appendChild(b); pn.appendChild(p); pn.appendChild(go);
+        h.appendChild(pn);
+        h.classList.add('kx-host');
+      });
+    });
+  }
+
+  /* Shitala Maju banner: lines of the bhajan on hover / first tap (text is from the article itself) */
+  function lyrics() {
+    var m = [].filter.call(document.querySelectorAll('.kx-fp .fp-main'), function (e) { return /शीतला/.test(e.textContent) && !e.querySelector(':scope > .kx-lyr'); })[0];
+    if (!m) return;
+    var d = document.createElement('div');
+    d.className = 'kx-lyr';
+    var lines = [
+      ['b', 'शीतला माजु भजन'],
+      ['p', 'स्वामि जुजुया धर्म मदया कचिमचा वाके छोत, वनेमाल तामाखुसि पारि<br>नेपालया छत्रपति श्री रणबहादुर, परजान अति दु:ख सिल<br>मते मते सितला माजु सहश्र बिनति छिके, याहुने लोक उधार।'],
+      ['p', 'स्वामी राजामा धर्म नभएर बच्चाहरू निकालिए, तामाकोसीपारि जानुपर्‍यो।<br>नेपालका छत्रपति श्री रणबहादुर, प्रजाले अति दुःख पाए।<br>नगर, नगर शीतला माजु, हजार बिन्ती छ, यो लोकको उद्धार गर।', 'nw'],
+      ['span', 'दुई सय वर्ष पुरानो नेवारी लोकगीत \u203a']
+    ];
+    lines.forEach(function (l) { var e = document.createElement(l[0]); e.innerHTML = l[1]; if (l[2]) e.className = l[2]; d.appendChild(e); });
+    m.appendChild(d);
+    m.classList.add('kx-host');
+  }
+
+  /* touch screens: first tap on a Featured / pinned card opens its panel, second tap follows the link */
+  document.addEventListener('click', function (e) {
+    var h = e.target.closest && e.target.closest('.kx-fp .kx-host, .kstart5 > a.k5, .k3list > a.k5');
+    if (!h || e.target.closest('.kx-go') || !window.matchMedia('(hover:none)').matches) return;
+    if (!h.classList.contains('kx-open')) {
+      e.preventDefault();
+      [].forEach.call(document.querySelectorAll('.kx-open'), function (o) { o.classList.remove('kx-open'); });
+      h.classList.add('kx-open');
+    }
+  }, true);
+
+  /* Most recent first, then Most read */
+  function flip() {
+    var heads = [].filter.call(document.querySelectorAll('.home-main .sec-h'), function (h) { return h.offsetParent !== null; });
+    var read = null, recent = null, next = null;
+    heads.forEach(function (h, i) {
+      var t = (h.textContent || '').trim();
+      if (!read && /^Most read/i.test(t)) read = h;
+      else if (!recent && /^Most recent/i.test(t)) { recent = h; next = heads[i + 1] || null; }
+    });
+    if (!read || !recent || read.parentNode !== recent.parentNode) return false;
+    if (read.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_PRECEDING) return true; /* already flipped */
+    var parent = read.parentNode, group = [], n = recent;
+    while (n && n !== next) { group.push(n); n = n.nextElementSibling; }
+    group.forEach(function (g) { parent.insertBefore(g, read); });
+    return true;
+  }
+
+  /* order on the home page: Featured & pinned, Series, Most recent, Most read */
+  function order() {
+    var home = document.getElementById('kafka-home');
+    if (!home) return false;
+    var kids = [].slice.call(home.children);
+    var txt = function (e) { return (e.textContent || '').trim(); };
+    var sH = kids.filter(function (e) { return e.classList.contains('sec-h') && /^Series/i.test(txt(e)); })[0];
+    var rH = kids.filter(function (e) { return e.classList.contains('sec-h') && /^Most recent/i.test(txt(e)); })[0];
+    var most = document.getElementById('kh-most');
+    if (!sH || !rH || !most || most.parentNode !== home) return false;
+    if (home.__ord) return true;
+    var iS = kids.indexOf(sH), iR = kids.indexOf(rH);
+    if (iS < iR) { home.__ord = 1; return true; }
+    var series = kids.slice(iS);
+    var recent = kids.slice(iR, iS);
+    series.forEach(function (e) { home.insertBefore(e, rH); });
+    recent.forEach(function (e) { home.appendChild(e); });
+    home.appendChild(most);
+    home.__ord = 1;
+    return true;
+  }
+
+  function init() {
+    cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics();
+    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);
+    featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
+    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); startCats(); seriesOrder(); fillPanels(); lyrics(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+    var f = 0;
+    (function again() { if (!order() && ++f < 40) setTimeout(again, 400); })();
+    watch();
+    var n = 0;
+    (function again() { tabs(); if (++n < 20 && !document.querySelector('.three > .ktabs3')) setTimeout(again, 300); })();
+    window.addEventListener('resize', function () { tabs(); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { tabs(); cleanAll(); }, 250); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

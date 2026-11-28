@@ -243,6 +243,14 @@
       var N = bar && bar.querySelector('.kb-n');
       if (!N) return;
       s.__kp = 1;
+      /* the core script rewrites its own .kb-n text on every scroll; writing over it made the label blink.
+         Keep the core one hidden and show ours next to it, which only this code writes. */
+      var P = document.createElement('span');
+      P.className = 'kf-bn';
+      var cs = getComputedStyle(N);
+      P.style.cssText = 'font:' + cs.font + ';color:' + cs.color + ';letter-spacing:' + cs.letterSpacing + ';text-transform:' + cs.textTransform + ';white-space:nowrap';
+      N.classList.add('kf-h');
+      N.parentNode.insertBefore(P, N.nextSibling);
       /* "a-b of n": the tiles that are fully in view */
       var fix = function () {
         var tiles = [].filter.call(s.children, function (c) { return c.matches('li, .kx-tile') && (c.offsetWidth > 0 || !s.classList.contains('kxl')); });
@@ -255,9 +263,8 @@
         });
         if (!a) return;
         var txt = a + '\u2013' + b + ' of ' + n;
-        if (N.textContent !== txt) N.textContent = txt;
+        if (P.textContent !== txt) P.textContent = txt;
       };
-      new MutationObserver(fix).observe(N, { childList: true, characterData: true, subtree: true });
       s.addEventListener('scroll', function () { setTimeout(fix, 60); }, { passive: true });
       window.addEventListener('resize', function () { setTimeout(fix, 200); });
       fix();
@@ -508,12 +515,27 @@
     for (var i = 0; i < e.length; i++) e[i].classList.add('kx2col');
   }
 
+  /* topic strips (History etc.): the same small corner number as on the label pages, written by us only */
+  function chips() {
+    [].forEach.call(document.querySelectorAll('.kxs3.kxt'), function (s) {
+      var i = 0;
+      [].forEach.call(s.children, function (t) {
+        if (!t.classList.contains('kx-tile')) return;
+        i++;
+        var cv = t.querySelector('.kx-cv'); if (!cv) return;
+        var kn = cv.querySelector('.kf-n');
+        if (!kn) { kn = document.createElement('i'); kn.className = 'kf-n'; cv.appendChild(kn); }
+        if (kn.textContent !== String(i)) kn.textContent = i;
+      });
+    });
+  }
+
   function init() {
     twoCol(); setInterval(twoCol, 1000); fullList(); setInterval(fullList, 500);
-    cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics();
-    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);
+    cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics();
+    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
-    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); startCats(); seriesOrder(); fillPanels(); lyrics(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
     (function again() { if (!order() && ++f < 40) setTimeout(again, 400); })();
     watch();

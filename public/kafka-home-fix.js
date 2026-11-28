@@ -74,6 +74,62 @@
     });
   }
 
+  /* hover panel ("What you'll find") on Featured & pinned cards, which the older code skips */
+  var SUM = null;
+  function pth(h) { try { return new URL(h, location.origin).pathname; } catch (e) { return ''; } }
+  function snip(x) {
+    x = (x || '').replace(/\s+/g, ' ').trim();
+    if (x.length <= 200) return x;
+    var c = x.slice(0, 200), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('\u0964 '), c.lastIndexOf('? '));
+    if (i > 90) return c.slice(0, i + 1);
+    i = c.lastIndexOf(' ');
+    return c.slice(0, i > 0 ? i : 200) + '\u2026';
+  }
+  function sums() {
+    if (SUM) return SUM;
+    SUM = fetch('/feeds/posts/summary?alt=json&max-results=500').then(function (r) { return r.json(); }).then(function (j) {
+      var m = {};
+      ((j.feed || {}).entry || []).forEach(function (e) {
+        var l = (e.link || []).filter(function (k) { return k.rel === 'alternate'; })[0];
+        if (l) m[pth(l.href)] = ((e.summary || {}).$t || '');
+      });
+      return m;
+    }).catch(function () { return {}; });
+    return SUM;
+  }
+  function featPanels() {
+    var hosts = document.querySelectorAll('.kx-fp .fp-hero, .kx-fp .fp-part, .pin-pair article.kps, .pin-pair .kps-body');
+    if (!hosts.length) return;
+    sums().then(function (m) {
+      [].forEach.call(hosts, function (h) {
+        if (h.querySelector(':scope > .kx-pn') || h.classList.contains('kx-hid')) return;
+        var a = h.matches('a') ? h : h.querySelector('a[href]');
+        if (!a) return;
+        var s = snip(m[pth(a.href)]);
+        if (!s) return;
+        var pn = document.createElement('div');
+        pn.className = 'kx-pn';
+        var b = document.createElement('b'); b.textContent = 'What you\u2019ll find';
+        var p = document.createElement('p'); p.textContent = s;
+        var go = document.createElement('span'); go.className = 'kx-go'; go.textContent = document.documentElement.lang === 'ne' ? '\u092a\u0922\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u203a' : 'Read \u203a';
+        pn.appendChild(b); pn.appendChild(p); pn.appendChild(go);
+        h.appendChild(pn);
+        h.classList.add('kx-host');
+      });
+    });
+  }
+
+  /* touch screens: first tap on a Featured / pinned card opens its panel, second tap follows the link */
+  document.addEventListener('click', function (e) {
+    var h = e.target.closest && e.target.closest('.kx-fp .kx-host');
+    if (!h || e.target.closest('.kx-go') || !window.matchMedia('(hover:none)').matches) return;
+    if (!h.classList.contains('kx-open')) {
+      e.preventDefault();
+      [].forEach.call(document.querySelectorAll('.kx-fp .kx-open'), function (o) { o.classList.remove('kx-open'); });
+      h.classList.add('kx-open');
+    }
+  }, true);
+
   /* Most recent first, then Most read */
   function flip() {
     var heads = [].filter.call(document.querySelectorAll('.home-main .sec-h'), function (h) { return h.offsetParent !== null; });
@@ -93,6 +149,7 @@
 
   function init() {
     cats();
+    featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
     new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(cats, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
     (function again() { if (!flip() && ++f < 30) setTimeout(again, 400); })();

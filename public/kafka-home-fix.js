@@ -402,6 +402,22 @@
     });
     applyFull({ el: el, tiles: tiles }, reset || added);
     el.__kt = tiles;
+    /* the Nepali/English switch: core hides and re-shows it depending on which 20 posts it holds.
+       Decide it from the whole label instead: shown when the label has both languages. */
+    var hasNe = tiles.some(function (t) { return t.__l === 'ne'; }), hasEn = tiles.some(function (t) { return t.__l === 'en'; });
+    var swc = document.querySelector('.kctl .klsw');
+    if (swc) {
+      var want = hasNe && hasEn;
+      if (want && swc.style.display) swc.style.removeProperty('display');
+      else if (!want && swc.style.display !== 'none') swc.style.setProperty('display', 'none', 'important');
+      var kc = swc.parentNode;
+      if (!kc.__ko2) {
+        kc.__ko2 = 1;
+        var t2;
+        new MutationObserver(function () { clearTimeout(t2); t2 = setTimeout(function () { syncFull(lab, es, true); }, 0); })
+          .observe(kc, { attributes: true, attributeFilter: ['style', 'class'], subtree: true, childList: true });
+      }
+    }
     if (!el.__ko) {
       el.__ko = 1;
       var tm;

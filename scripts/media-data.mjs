@@ -30,6 +30,16 @@ async function getJson(url) {
   }
 }
 
+// The owner's own films and songs (same list as OWN_FILMS in kafka-post.js v202). They replace the R2 film for that post.
+const OWN = {
+  '/2026/04/the-name-i-once-wore.html': {
+    src: 'https://assets.kafka.blog/films/the-name-i-once-wore.mp4?v=1',
+    poster: 'https://assets.kafka.blog/films/the-name-i-once-wore.jpg?v=1',
+    title: 'The Name I Once Wore (original song) | Basava', lang: 'en', duration: 169, durationIso: 'PT2M49S',
+    uploadDate: '2026-04-06', keywords: ['The Name I Once Wore', 'original song', 'Basava', 'Kafkaintherun'],
+  },
+};
+
 // Same rules as the film player in kafka-post.js (fromFlat)
 function typeOf(cat) { cat = String(cat || ''); return cat === 'documentaries' ? 'documentary' : /^letters/.test(cat) ? 'story' : 'poem'; }
 
@@ -46,16 +56,17 @@ export async function buildMediaData({ posts, out, site }) {
     // Films come from two places: the R2 list, and the older captions entries that carry their own src (e.g. Manusi).
     const all = { ...films0 };
     for (const [p, c] of Object.entries(cmap)) if (!all[p] && c && c.src) all[p] = { slug: c.slug, l: c.lang, v16: '' };
+    for (const p of Object.keys(OWN)) all[p] = { own: true, v16: '' };
     for (const [p, e] of Object.entries(all)) {
-      if (!e || (!e.v16 && !(cmap[p] && cmap[p].src))) continue;
+      if (!e || (!e.v16 && !e.own && !(cmap[p] && cmap[p].src))) continue;
       const post = byPath[p];
       if (!post) { stats.noPost++; console.warn('media-data: film has no post on the site: ' + p); continue; }
       const [f, html] = read(p);
       if (!html) continue;
-      const c = cmap[p] || {};
+      const c = OWN[p] || cmap[p] || {};
       const ogImg = (html.match(/<meta content="([^"]+)" property="og:image"/) || [])[1] || post.featuredImage || '';
       // R2's 16:9 file wins; a src in the captions file is only a fallback for films R2 does not list (same rule as kafka-post.js v200)
-      const wide = e.v16 ? AUDIO + e.v16 : '';
+      const wide = e.own ? '' : e.v16 ? AUDIO + e.v16 : '';
       const src = wide || c.src;
       const poster = (wide && c.src && c.src !== wide ? '' : c.poster) || ogImg;
       const lang = c.lang || e.l || 'en';

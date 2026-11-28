@@ -152,6 +152,8 @@
       while (ctl && !ctl.classList.contains('kctl') && k++ < 3) ctl = ctl.previousElementSibling;
       var apply = function () {
         var desc = false, lang = ol.__klang || 'all';
+        var ck = ctl && ctl.querySelector('.klsw');
+        if (ck && document.querySelector('.kf-lang') && ck.style.display !== 'none') ck.style.setProperty('display', 'none', 'important');
         if (ctl) [].forEach.call(ctl.querySelectorAll('button'), function (b) {
           var on = b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on') || b.getAttribute('aria-selected') === 'true';
           if (!on) return;

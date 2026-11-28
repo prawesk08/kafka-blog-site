@@ -334,3 +334,4 @@ aside.side>.sbio,aside.side>.feedbox,aside.side .kxrow{display:none!important}
 @layer kfix{@media (max-width:700px){
 .kxs3.kxl,.kxs3.kxl.kx2col{grid-auto-columns:calc(100% - 26px)!important}
 }}
+@layer kfix{.static-page .kctl:has(+ .kf-lang) .klsw,.static-page .kctl+.kf-lang~.klsw{display:none!important}}

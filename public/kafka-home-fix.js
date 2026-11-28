@@ -91,12 +91,69 @@
   }
 
   /* series pages: parts in order (Part 1 first unless "Latest part first" is chosen), via CSS order */
+
+  /* series rows: each row can show its Nepali or its English version (the counterpart is linked inside the row) */
+  function showLang(li, L) {
+    var pl = li.__o ? li.__o.pl : (li.lang === 'ne' ? 'ne' : 'en');
+    if (!li.__o) {
+      var cl0 = li.querySelector('.kser-ne'), a0 = cl0 && cl0.querySelector('a'), h0 = li.querySelector('h2 a');
+      li.__cp = a0 && h0 ? { href: a0.getAttribute('href'), title: a0.textContent.trim() } : null;
+      li.__pl = pl;
+    }
+    var want = L === 'all' ? pl : L;
+    var cp = li.__cp;
+    if (want === pl) { restoreRow(li); li.classList.remove('kf-hide'); return; }
+    if (!cp) { restoreRow(li); li.classList.add('kf-hide'); return; }
+    li.classList.remove('kf-hide');
+    if (li.__o && li.__o.cur === want) return;
+    restoreRow(li);
+    var h2 = li.querySelector('h2'), ha = h2 && h2.querySelector('a'), pic = li.querySelector('a.kser-pic'), cl = li.querySelector('.kser-ne'), ca = cl && cl.querySelector('a');
+    var sub = li.querySelector('p.kt-sub'), desc = li.querySelector(':scope > p:not(.kt-sub):not(.kser-ne)');
+    var go = li.querySelector('.kx-pn .kx-go'), pnp = li.querySelector('.kx-pn p'), tr = li.querySelector('.kser-acts .ka-tr'), ls = li.querySelector('.kser-acts .ka-listen'), fb = li.querySelector('.kser-acts .kfilm-btn');
+    var o = li.__o = { pl: pl, cur: want, lang: li.lang, kt: li.classList.contains('kt-ne'), hh: ha && ha.getAttribute('href'), ht: ha && ha.textContent, ph: pic && pic.getAttribute('href'), ca: ca && [ca.getAttribute('href'), ca.textContent, cl.lang], pre: cl && cl.firstChild && cl.firstChild.nodeType === 3 ? cl.firstChild.nodeValue : null, sub: sub && sub.style.display, dn: (function () { var t = desc && [].filter.call(desc.childNodes, function (n) { return n.nodeType === 3; })[0]; return t ? t.nodeValue : ''; })(), tr: tr && [tr.getAttribute('href'), tr.getAttribute('hreflang'), tr.getAttribute('aria-label'), tr.title], ls: ls && ls.getAttribute('href'), fb: fb && fb.style.display, pnp: pnp && pnp.textContent, go: go && go.getAttribute('href') };
+    li.lang = want; if (h2) h2.lang = want; li.classList.toggle('kt-ne', want === 'ne');
+    if (ha) { ha.setAttribute('href', cp.href); ha.textContent = cp.title; }
+    if (pic) pic.setAttribute('href', cp.href);
+    if (sub) sub.style.setProperty('display', 'none', 'important');
+    if (ca) { ca.setAttribute('href', o.hh); ca.textContent = o.ht; cl.lang = pl; if (cl.firstChild && cl.firstChild.nodeType === 3) cl.firstChild.nodeValue = want === 'ne' ? 'In English: ' : 'नेपालीमा: '; }
+    if (tr) { tr.setAttribute('href', o.hh); tr.setAttribute('hreflang', pl); tr.setAttribute('aria-label', pl === 'ne' ? 'नेपालीमा पढ्नुहोस्' : 'Read in English'); tr.title = tr.getAttribute('aria-label'); }
+    if (ls && o.ls) ls.setAttribute('href', cp.href + '#klisten');
+    if (fb) fb.style.setProperty('display', 'none', 'important');
+    if (go) go.setAttribute('href', cp.href);
+    var setTxt = function (t) {
+      if (desc) { var tn = [].filter.call(desc.childNodes, function (n) { return n.nodeType === 3; })[0]; if (tn) tn.nodeValue = t; else desc.insertBefore(document.createTextNode(t), desc.firstChild); }
+      if (pnp) pnp.textContent = t;
+    };
+    setTxt('');
+    sums().then(function (m) { if (li.__o && li.__o.cur === want) { var t = snip(m[pth(cp.href)]); if (t) setTxt(t); } });
+  }
+  function restoreRow(li) {
+    var o = li.__o; if (!o) return;
+    li.__o = null;
+    var h2 = li.querySelector('h2'), ha = h2 && h2.querySelector('a'), pic = li.querySelector('a.kser-pic'), cl = li.querySelector('.kser-ne'), ca = cl && cl.querySelector('a');
+    var sub = li.querySelector('p.kt-sub'), desc = li.querySelector(':scope > p:not(.kt-sub):not(.kser-ne)');
+    var go = li.querySelector('.kx-pn .kx-go'), pnp = li.querySelector('.kx-pn p'), tr = li.querySelector('.kser-acts .ka-tr'), ls = li.querySelector('.kser-acts .ka-listen'), fb = li.querySelector('.kser-acts .kfilm-btn');
+    li.lang = o.lang; if (h2) h2.lang = o.lang; li.classList.toggle('kt-ne', o.kt);
+    if (ha) { ha.setAttribute('href', o.hh); ha.textContent = o.ht; }
+    if (pic) pic.setAttribute('href', o.ph);
+    if (sub) sub.style.removeProperty('display');
+    if (ca && o.ca) { ca.setAttribute('href', o.ca[0]); ca.textContent = o.ca[1]; cl.lang = o.ca[2]; if (cl.firstChild && cl.firstChild.nodeType === 3 && o.pre !== null) cl.firstChild.nodeValue = o.pre; }
+    if (tr && o.tr) { tr.setAttribute('href', o.tr[0]); if (o.tr[1]) tr.setAttribute('hreflang', o.tr[1]); tr.setAttribute('aria-label', o.tr[2]); tr.title = o.tr[3]; }
+    if (ls && o.ls) ls.setAttribute('href', o.ls);
+    if (fb) fb.style.removeProperty('display');
+    if (go && o.go) go.setAttribute('href', o.go);
+    if (desc) { var tn = [].filter.call(desc.childNodes, function (n) { return n.nodeType === 3; })[0]; if (tn) tn.nodeValue = o.dn; }
+    if (pnp && o.pnp !== null) pnp.textContent = o.pnp;
+  }
+
   function seriesOrder() {
     [].forEach.call(document.querySelectorAll('.static-page ol.kser-items'), function (ol) {
       var ctl = ol.previousElementSibling, k = 0;
       while (ctl && !ctl.classList.contains('kctl') && k++ < 3) ctl = ctl.previousElementSibling;
       var apply = function () {
         var desc = false, lang = ol.__klang || 'all';
+        var ck = ctl && ctl.querySelector('.klsw');
+        if (ck && document.querySelector('.kf-lang') && ck.style.display !== 'none') ck.style.setProperty('display', 'none', 'important');
         if (ctl) [].forEach.call(ctl.querySelectorAll('button'), function (b) {
           var on = b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on') || b.getAttribute('aria-selected') === 'true';
           if (!on) return;
@@ -106,13 +163,12 @@
           if (!li.dataset.kn) { var n = li.querySelector('.kser-n'); li.dataset.kn = n ? parseInt(n.textContent, 10) || 0 : 0; }
           var n2 = +li.dataset.kn;
           li.style.order = desc ? -n2 : n2;
-          var ne = li.lang === 'ne';
-          li.classList.toggle('kf-hide', (lang === 'ne' && !ne) || (lang === 'en' && ne));
+          showLang(li, lang);
         });
       };
       if (!ol.__kso) {
         var kids = [].slice.call(ol.children), hasNe = kids.some(function (l) { return l.lang === 'ne'; }), hasEn = kids.some(function (l) { return l.lang !== 'ne'; });
-        if (hasNe && hasEn && !ol.previousElementSibling.classList.contains('kf-lang') && !(ctl && ctl.nextElementSibling && ctl.nextElementSibling.classList.contains('kf-lang'))) {
+        if ((hasNe && hasEn || kids.some(function (l) { return l.querySelector('.kser-ne a'); })) && !ol.previousElementSibling.classList.contains('kf-lang') && !(ctl && ctl.nextElementSibling && ctl.nextElementSibling.classList.contains('kf-lang'))) {
           var sw = document.createElement('div');
           sw.className = 'kf-lang';
           sw.setAttribute('role', 'group');

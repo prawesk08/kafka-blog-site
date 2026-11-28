@@ -180,7 +180,7 @@
     });
   }
   function pagers() {
-    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs, .kxs3:not(.kxl)'), function (s) {
+    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs, .kxs3'), function (s) {
       if (s.__kp) return;
       var bar = s.nextElementSibling, k = 0;
       while (bar && !bar.classList.contains('kx-bar') && k++ < 3) bar = bar.nextElementSibling;
@@ -189,7 +189,7 @@
       s.__kp = 1;
       /* "a-b of n": the tiles that are fully in view */
       var fix = function () {
-        var tiles = [].filter.call(s.children, function (c) { return c.matches('li, .kx-tile'); });
+        var tiles = [].filter.call(s.children, function (c) { return c.matches('li, .kx-tile') && (c.offsetWidth > 0 || !s.classList.contains('kxl')); });
         var n = tiles.length, w = s.getBoundingClientRect();
         if (!n || !w.width) return;
         var a = 0, b = 0;
@@ -320,6 +320,82 @@
     return true;
   }
 
+
+  /* label pages: the strip only holds the newest 20 posts. Load the whole label so the
+     Nepali/English switch and the order switch cover every post. */
+  var FULL = {};
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function lang(e) {
+    var t = (e.category || []).map(function (c) { return c.term; });
+    if (t.indexOf('lang-ne') > -1 || t.indexOf('Nepali') > -1) return 'ne';
+    if (t.indexOf('lang-en') > -1 || t.indexOf('English') > -1) return 'en';
+    return 'x';
+  }
+  function applyFull(st) {
+    var mb = document.querySelector('.klsw button[aria-pressed=true]');
+    var mode = mb ? mb.getAttribute('data-m') : 'all';
+    var ob = document.querySelector('.kord button[aria-pressed=true]');
+    var rev = ob && ob.getAttribute('data-dir') === 'rev';
+    var n = st.tiles.length, rank = 0, ord = st.tiles.slice();
+    if (rev) ord.reverse();
+    ord.forEach(function (t, i) {
+      var ok = mode === 'all' || t.__l === mode;
+      t.classList.remove('klsw-off');
+      t.style.setProperty('display', ok ? '' : 'none', ok ? '' : 'important');
+      t.style.order = i;
+      if (ok) { rank++; var nn = t.querySelector('.kx-n'); if (nn) nn.textContent = rank; }
+    });
+    st.el.scrollLeft = 0;
+  }
+  function fullList() {
+    var m = location.pathname.match(/^\/search\/label\/([^\/]+)\/?$/);
+    var st0 = document.querySelector('.kxs3.kxl');
+    if (!m || !st0 || !st0.children.length || !document.querySelector('.kctl')) return;
+    var lab = m[1];
+    if (FULL[lab]) return;
+    FULL[lab] = 1;
+    fetch('/feeds/posts/summary/-/' + lab + '?alt=json&max-results=500').then(function (r) { return r.json(); }).then(function (j) {
+      var es = (j.feed && j.feed.entry) || [];
+      var el = document.querySelector('.kxs3.kxl');
+      if (!el || !es.length) return;
+      var have = {}, tpl = el.children[0];
+      [].forEach.call(el.children, function (t) { var a = t.querySelector('a.tt'); if (a) have[pth(a.href)] = t; });
+      var tiles = [];
+      es.forEach(function (e) {
+        var l = (e.link || []).filter(function (x) { return x.rel === 'alternate'; })[0];
+        if (!l) return;
+        var path = pth(l.href), t = have[path];
+        if (!t) {
+          t = tpl.cloneNode(true);
+          var title = (e.title && e.title.$t) || '', d = new Date(e.published.$t);
+          var img = e.media$thumbnail && e.media$thumbnail.url ? e.media$thumbnail.url.replace(/\/s\d+(-c)?\//, '/s160/') : '';
+          var sn = ((e.summary && e.summary.$t) || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+          [].forEach.call(t.querySelectorAll('a[href]'), function (a) { a.href = l.href; });
+          var cv = t.querySelector('.kx-cv'); if (cv) cv.setAttribute('aria-label', title);
+          var im = t.querySelector('.kx-cv img'); if (im && img) im.src = img;
+          var tt = t.querySelector('a.tt'); if (tt) tt.textContent = title;
+          var sp = t.querySelector('.kx-sn'); if (sp) sp.textContent = sn;
+          var pn = t.querySelector('.kx-pn p'); if (pn) pn.textContent = sn;
+          var dd = t.querySelector('.kx-meta .d');
+          if (dd) { dd.textContent = d.getDate() + ' ' + MON[d.getMonth()] + ' ’' + String(d.getFullYear()).slice(2); dd.title = d.toDateString(); }
+          var cats = (e.category || []).map(function (c) { return c.term; }).filter(function (c) { return !/^(lang-|pair-|top$)/.test(c); });
+          var ct = cats[0] || lab;
+          [].forEach.call(t.querySelectorAll('.kx-cat, .kx-catm'), function (x) { x.textContent = ct; });
+          if (img) { t.style.setProperty('--pbg', 'url("' + img.replace('/s160/', '/s800/') + '")'); }
+          var pnn = t.querySelector('.kx-pn'); if (pnn && img) pnn.style.background = 'linear-gradient(rgba(26,18,14,.5),rgba(26,18,14,.64)),url("' + img.replace('/s160/', '/s800/') + '") center/cover no-repeat,#3a2f28';
+          el.appendChild(t);
+        }
+        t.__l = lang(e);
+        tiles.push(t);
+      });
+      var st = { el: el, tiles: tiles };
+      applyFull(st);
+      document.addEventListener('click', function (ev) {
+        if (ev.target.closest && ev.target.closest('.kctl')) { setTimeout(function () { applyFull(st); }, 30); setTimeout(function () { applyFull(st); }, 250); }
+      }, true);
+    }).catch(function () { FULL[lab] = 0; });
+  }
+
   function twoCol() {
     if (!/\/search\/label\/(Poetry|Literature|Letters|Stories)\b/i.test(location.pathname)) return;
     var e = document.querySelectorAll('.kxs3.kxl');
@@ -327,7 +403,7 @@
   }
 
   function init() {
-    twoCol(); setInterval(twoCol, 1000);
+    twoCol(); setInterval(twoCol, 1000); fullList(); setInterval(fullList, 1500);
     cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics();
     var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);

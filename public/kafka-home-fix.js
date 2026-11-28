@@ -78,6 +78,66 @@
     });
   }
 
+  /* Where to start: category beside the date */
+  function startCats() {
+    [].forEach.call(document.querySelectorAll('.kstart5 > a.k5'), function (a) {
+      var d = a.querySelector('.k5-d'), c = a.querySelector(':scope > .kx-cat');
+      if (!d || !c || d.querySelector('.kx-catm')) return;
+      var m = document.createElement('span');
+      m.className = 'kx-catm';
+      m.textContent = c.textContent;
+      d.insertBefore(m, d.firstChild);
+    });
+  }
+
+  /* series pages: parts in order (Part 1 first unless "Latest part first" is chosen), via CSS order */
+  function seriesOrder() {
+    [].forEach.call(document.querySelectorAll('.static-page ol.kser-items'), function (ol) {
+      var ctl = ol.previousElementSibling, k = 0;
+      while (ctl && !ctl.classList.contains('kctl') && k++ < 3) ctl = ctl.previousElementSibling;
+      var apply = function () {
+        var desc = false, lang = 'all';
+        if (ctl) [].forEach.call(ctl.querySelectorAll('button'), function (b) {
+          var on = b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on') || b.getAttribute('aria-selected') === 'true';
+          if (!on) return;
+          if (/latest/i.test(b.textContent)) desc = true;
+          if (/नेपाली|nepali/i.test(b.textContent)) lang = 'ne';
+          if (/^\s*english/i.test(b.textContent)) lang = 'en';
+        });
+        [].forEach.call(ol.children, function (li) {
+          if (!li.dataset.kn) { var n = li.querySelector('.kser-n'); li.dataset.kn = n ? parseInt(n.textContent, 10) || 0 : 0; }
+          var n2 = +li.dataset.kn;
+          li.style.order = desc ? -n2 : n2;
+          var ne = li.lang === 'ne';
+          li.classList.toggle('kf-hide', (lang === 'ne' && !ne) || (lang === 'en' && ne));
+        });
+      };
+      apply();
+      if (ol.__kso) return;
+      ol.__kso = 1;
+      if (ctl) ctl.addEventListener('click', function () { setTimeout(apply, 30); setTimeout(apply, 300); });
+      new MutationObserver(function () { clearTimeout(ol.__kst); ol.__kst = setTimeout(apply, 60); }).observe(ol, { childList: true });
+    });
+  }
+
+  /* panels on series rows and Where to start tiles: fill 'What you'll find' from the post summary */
+  function fillPanels() {
+    var ps = document.querySelectorAll('.static-page ol.kser-items > li > .kx-pn, .kstart5 > a.k5 > .kx-pn');
+    if (!ps.length) return;
+    sums().then(function (m) {
+      [].forEach.call(ps, function (pn) {
+        var host = pn.parentNode, a = host.matches('a') ? host : host.querySelector('h2 a, a[href]');
+        if (!a) return;
+        var s = snip(m[pth(a.href)]);
+        var p = pn.querySelector('p');
+        if (!s) return;
+        if (!p) { p = document.createElement('p'); var b = pn.querySelector('b'); pn.insertBefore(p, b ? b.nextSibling : pn.firstChild); }
+        if (p.textContent.length < s.length * 0.6 || !p.textContent.trim()) p.textContent = s;
+        p.style.removeProperty('display');
+      });
+    });
+  }
+
   /* footer lists: category beside the date, and a correct "1-10 of N" counter (ten per page on desktop, five on phones) */
   function listCats() {
     [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs > li'), function (li) {
@@ -214,10 +274,10 @@
   }
 
   function init() {
-    cats(); listCats(); pagers();
-    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); if (++lt > 25) clearInterval(li2); }, 800);
+    cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels();
+    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); if (++lt > 40) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
-    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); startCats(); seriesOrder(); fillPanels(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
     (function again() { if (!order() && ++f < 40) setTimeout(again, 400); })();
     watch();

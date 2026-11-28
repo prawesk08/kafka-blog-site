@@ -371,22 +371,22 @@ aside.side>.sbio,aside.side>.feedbox,aside.side .kxrow{display:none!important}
 @layer kfix{.kxs3.kxl>.kx-tile .kx-catm,.kxs3.kxt>.kx-tile .kx-catm{flex:0 0 auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important}}
 /* series rows: the date line ("November 2026 · English By बासभ") gets its own line, so it can't sit on top of the excerpt */
 @layer kfix{
-.static-page ol.kser-items>li>p.kser-date{grid-column:3!important;grid-row:3!important;margin:1px 0 0!important;padding:0!important;font-size:10.5px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;position:static!important;color:#8a4a41!important}
-.static-page ol.kser-items>li>p.kser-date .kx-by{display:none!important}
-.static-page ol.kser-items>li>p:not(.kt-sub):not(.kser-date){grid-row:4!important}
-.static-page ol.kser-items>li>.kser-n,.static-page ol.kser-items>li>a.kser-pic,.static-page ol.kser-items>li>.kser-acts{grid-row:1 / span 4!important}
+html body .static-page ol.kser-items>li>p.kser-date{grid-column:3!important;grid-row:3!important;margin:1px 0 0!important;padding:0!important;font-size:10.5px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;position:static!important;color:#8a4a41!important}
+html body .static-page ol.kser-items>li>p.kser-date .kx-by{display:none!important}
+html body .static-page ol.kser-items>li>p:not(.kt-sub):not(.kser-date){grid-row:4!important}
+html body .static-page ol.kser-items>li>.kser-n,html body .static-page ol.kser-items>li>a.kser-pic,html body .static-page ol.kser-items>li>.kser-acts{grid-row:1 / span 4!important}
 }
-@layer kfix{@media (max-width:640px){.static-page ol.kser-items>li>.kser-acts{grid-row:5!important}}}
+@layer kfix{@media (max-width:640px){html body .static-page ol.kser-items>li>.kser-acts{grid-row:5!important}}}
 /* series rows: same small corner number on the photo as the tile grids (no gold circle column) */
 @layer kfix{
-.static-page ol.kser-items>li{grid-template-columns:76px minmax(0,1fr) auto!important}
-.static-page ol.kser-items>li>a.kser-pic{grid-column:1!important}
-.static-page ol.kser-items>li>h2,.static-page ol.kser-items>li>p.kt-sub,.static-page ol.kser-items>li>p.kser-date,.static-page ol.kser-items>li>p:not(.kt-sub):not(.kser-date){grid-column:2!important}
-.static-page ol.kser-items>li>.kser-acts{grid-column:3!important}
-.static-page ol.kser-items>li>.kser-n{position:absolute!important;top:11px!important;left:12px!important;width:auto!important;height:auto!important;min-width:0!important;padding:1px 4px!important;border-radius:6px!important;background:rgba(40,28,24,.45)!important;color:rgba(255,255,255,.92)!important;font:600 8px/1.3 Inter,system-ui,sans-serif!important;border:0!important;box-shadow:none!important;z-index:2!important;pointer-events:none!important}
+html body .static-page ol.kser-items>li{grid-template-columns:76px minmax(0,1fr) auto!important}
+html body .static-page ol.kser-items>li>a.kser-pic{grid-column:1!important}
+html body .static-page ol.kser-items>li>h2,html body .static-page ol.kser-items>li>p.kt-sub,html body .static-page ol.kser-items>li>p.kser-date,html body .static-page ol.kser-items>li>p:not(.kt-sub):not(.kser-date){grid-column:2!important}
+html body .static-page ol.kser-items>li>.kser-acts{grid-column:3!important}
+html body .static-page ol.kser-items>li>.kser-n{position:absolute!important;top:11px!important;left:12px!important;width:auto!important;height:auto!important;min-width:0!important;padding:1px 4px!important;border-radius:6px!important;background:rgba(40,28,24,.45)!important;color:rgba(255,255,255,.92)!important;font:600 8px/1.3 Inter,system-ui,sans-serif!important;border:0!important;box-shadow:none!important;z-index:2!important;pointer-events:none!important}
 }
 @layer kfix{@media (max-width:640px){
-.static-page ol.kser-items>li{grid-template-columns:60px minmax(0,1fr)!important}
-.static-page ol.kser-items>li>.kser-acts{grid-column:2!important}
-.static-page ol.kser-items>li>.kser-n{top:9px!important;left:10px!important}
+html body .static-page ol.kser-items>li{grid-template-columns:60px minmax(0,1fr)!important}
+html body .static-page ol.kser-items>li>.kser-acts{grid-column:2!important}
+html body .static-page ol.kser-items>li>.kser-n{top:9px!important;left:10px!important}
 }}

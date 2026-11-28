@@ -275,9 +275,9 @@ aside.side>.sbio,aside.side>.feedbox,aside.side .kxrow{display:none!important}
 .kprof .kp-hd{margin:2px 0 0!important;font:600 13px/1.2 Inter,system-ui,sans-serif!important;color:#8a4a41}
 .kprof .kp-q{margin:10px 0 0!important;font:italic 400 15px/1.35 Lora,Georgia,serif!important;color:#4a3b34}
 .kprof .kp-q q{quotes:"\201C" "\201D"}
-.kprof .kp-soc{display:flex;gap:10px;margin:12px 0 0!important;padding:0!important;align-items:center}
-.kprof .kp-soc a.sico{display:inline-flex!important;width:32px!important;height:32px!important;margin:0!important;border:0!important;background:none!important;padding:0!important}
-.kprof .kp-soc a.sico svg{width:32px!important;height:32px!important;display:block}
+.kprof .kp-soc{display:flex;gap:7px;margin:8px 0 0!important;padding:0!important;align-items:center}
+.kprof .kp-soc a.sico{display:inline-flex!important;width:20px!important;height:20px!important;margin:0!important;border:0!important;background:none!important;padding:0!important}
+.kprof .kp-soc a.sico svg{width:20px!important;height:20px!important;display:block}
 
 /* ---------- 15. shelf cards (Series, Movies, Books, Songs): poster on the left, centred vertically, inside the card ---------- */
 .kshelf-strip>.kafka-item{width:auto!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;box-sizing:border-box!important;padding-left:92px!important;padding-right:14px!important}

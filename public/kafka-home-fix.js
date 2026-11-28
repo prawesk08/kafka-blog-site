@@ -110,7 +110,7 @@
     var h2 = li.querySelector('h2'), ha = h2 && h2.querySelector('a'), pic = li.querySelector('a.kser-pic'), cl = li.querySelector('.kser-ne'), ca = cl && cl.querySelector('a');
     var sub = li.querySelector('p.kt-sub'), desc = li.querySelector(':scope > p:not(.kt-sub):not(.kser-ne)');
     var go = li.querySelector('.kx-pn .kx-go'), pnp = li.querySelector('.kx-pn p'), tr = li.querySelector('.kser-acts .ka-tr'), ls = li.querySelector('.kser-acts .ka-listen'), fb = li.querySelector('.kser-acts .kfilm-btn');
-    var o = li.__o = { pl: pl, cur: want, lang: li.lang, kt: li.classList.contains('kt-ne'), hh: ha && ha.getAttribute('href'), ht: ha && ha.textContent, ph: pic && pic.getAttribute('href'), ca: ca && [ca.getAttribute('href'), ca.textContent, cl.lang], pre: cl && cl.firstChild && cl.firstChild.nodeType === 3 ? cl.firstChild.nodeValue : null, sub: sub && sub.style.display, desc: desc && desc.textContent, tr: tr && [tr.getAttribute('href'), tr.getAttribute('hreflang'), tr.getAttribute('aria-label'), tr.title], ls: ls && ls.getAttribute('href'), fb: fb && fb.style.display, pnp: pnp && pnp.textContent, go: go && go.getAttribute('href') };
+    var o = li.__o = { pl: pl, cur: want, lang: li.lang, kt: li.classList.contains('kt-ne'), hh: ha && ha.getAttribute('href'), ht: ha && ha.textContent, ph: pic && pic.getAttribute('href'), ca: ca && [ca.getAttribute('href'), ca.textContent, cl.lang], pre: cl && cl.firstChild && cl.firstChild.nodeType === 3 ? cl.firstChild.nodeValue : null, sub: sub && sub.style.display, dn: (function () { var t = desc && [].filter.call(desc.childNodes, function (n) { return n.nodeType === 3; })[0]; return t ? t.nodeValue : ''; })(), tr: tr && [tr.getAttribute('href'), tr.getAttribute('hreflang'), tr.getAttribute('aria-label'), tr.title], ls: ls && ls.getAttribute('href'), fb: fb && fb.style.display, pnp: pnp && pnp.textContent, go: go && go.getAttribute('href') };
     li.lang = want; if (h2) h2.lang = want; li.classList.toggle('kt-ne', want === 'ne');
     if (ha) { ha.setAttribute('href', cp.href); ha.textContent = cp.title; }
     if (pic) pic.setAttribute('href', cp.href);
@@ -142,7 +142,7 @@
     if (ls && o.ls) ls.setAttribute('href', o.ls);
     if (fb) fb.style.display = o.fb || '';
     if (go && o.go) go.setAttribute('href', o.go);
-    if (desc && o.desc !== null) { var tn = [].filter.call(desc.childNodes, function (n) { return n.nodeType === 3; })[0]; if (tn) tn.nodeValue = o.desc.replace(/In English:.*$|नेपालीमा:.*$/, ''); }
+    if (desc) { var tn = [].filter.call(desc.childNodes, function (n) { return n.nodeType === 3; })[0]; if (tn) tn.nodeValue = o.dn; }
     if (pnp && o.pnp !== null) pnp.textContent = o.pnp;
   }
 

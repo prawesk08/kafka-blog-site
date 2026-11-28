@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { posts, pages, SITE, BLOG, allLabels, plainText } from '../src/lib/site.js';
 import { buildMediaData } from './media-data.mjs';
+import { seoPages, itemCover, NOINDEX } from './seo-pages.mjs';
 
 const OUT = 'dist';
 const w = (p, s) => { const f = path.join(OUT, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
@@ -104,7 +105,11 @@ const lastmod = (p) => { const u = new Date(p.updated), d = new Date(p.published
 const imgLocs = (p) => { const set = new Set(); for (const m of String(p.body || '').matchAll(/<img\b[^>]*?\ssrc=["']([^"']+)["']/gi)) { const u = m[1].replace(/&amp;/g, '&'); if (/^https?:\/\//.test(u)) set.add(u); } if (p.featuredImage) set.add(p.featuredImage); return [...set].slice(0, 1000); };
 const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 w('sitemap.xml', `<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9' xmlns:image='http://www.google.com/schemas/sitemap-image/1.1'>${posts.map((p) => `<url><loc>${p.href}</loc><lastmod>${lastmod(p)}</lastmod>${imgLocs(p).map((u) => `<image:image><image:loc>${xmlEsc(u)}</image:loc></image:image>`).join('')}</url>`).join('')}</urlset>`);
-w('sitemap-pages.xml', `<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'><url><loc>${SITE}/</loc></url>${pages.map((p) => `<url><loc>${p.href}</loc><lastmod>${new Date(p.updated).toISOString()}</lastmod></url>`).join('')}</urlset>`);
+// Pages sitemap: home, section pages and every item page (album, song, book, movie, show) with its cover image.
+// Data-only pages (x-feed) stay out.
+const pageImg = (p) => { const c = itemCover(p.body); const u = c ? c.src : p.featuredImage; return u && /^https?:\/\//.test(u) ? u : ''; };
+const sitePages = pages.filter((p) => !NOINDEX.has(p.path));
+w('sitemap-pages.xml', `<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9' xmlns:image='http://www.google.com/schemas/sitemap-image/1.1'><url><loc>${SITE}/</loc><lastmod>${new Date(Math.max(...posts.map((p) => Date.parse(p.updated)))).toISOString()}</lastmod></url>${sitePages.map((p) => `<url><loc>${p.href}</loc><lastmod>${new Date(p.updated).toISOString()}</lastmod>${pageImg(p) ? `<image:image><image:loc>${xmlEsc(pageImg(p))}</image:loc></image:image>` : ''}</url>`).join('')}</urlset>`);
 w('robots.txt', `User-agent: Mediapartners-Google\nDisallow: \n\nUser-agent: *\nDisallow: /search\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-pages.xml\nSitemap: https://assets.kafka.blog/video-sitemap.xml\n`);
 w('ads.txt', 'google.com, pub-9227280103943233, DIRECT, f08c47fec0942fa0\n');
 
@@ -138,6 +143,7 @@ for (const p of [...posts, ...pages]) {
   if (h !== o) fs.writeFileSync(f, h);
 }
 console.log(`postbuild: ${nLang} Nepali pages marked lang=ne, ${nLd} pages got WebPage JSON-LD`);
+seoPages({ posts, pages, out: OUT, site: SITE, blogTitle: BLOG.title });
 
 // ---------- audio and video data: video sitemap for every film, JSON-LD written into the pages ----------
 const media = await buildMediaData({ posts, out: OUT, site: SITE });

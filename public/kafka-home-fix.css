@@ -21,7 +21,7 @@
 .kxs3:not(.kxl)>.kx-tile:first-child{grid-row:1 / span var(--kr)!important;height:auto!important;max-height:none!important}
 
 /* small tiles: photo tints a see-through white canvas (no yellow), title on at most two lines, then category and date */
-.kxs3:not(.kxl)>.kx-tile:not(:first-child){background:linear-gradient(rgba(255,255,255,.74),rgba(255,255,255,.74)),var(--pbg) center/cover!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child){background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),var(--pbg) center/cover!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important}
 .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-tx a.tt{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;line-height:1.2!important;font-size:11px!important;font-weight:600!important}
 .kxs3:not(.kxl)>.kx-tile[lang=ne]:not(:first-child) .kx-tx a.tt{font-size:10.5px!important}
 .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta{display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:hidden!important;min-width:0!important;font-size:9px!important}
@@ -54,7 +54,7 @@
   display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;column-gap:9px!important;align-items:center!important;
   padding:0 9px 0 6px!important;overflow:hidden!important;border-radius:12px!important;
   border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important;
-  background:linear-gradient(rgba(255,255,255,.74),rgba(255,255,255,.74)),var(--kbg) center/cover!important;
+  background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),var(--kbg) center/cover!important;
 }
 .three .col ol.klist.kxs>li>a.pic{grid-column:1!important;grid-row:1!important;display:block!important;position:relative!important;inset:auto!important;width:48px!important;height:40px!important;margin:0!important;overflow:hidden!important;border-radius:8px!important;border:0!important;box-shadow:none!important}
 .three .col ol.klist.kxs>li>a.pic img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}

@@ -86,25 +86,30 @@
     });
   }
   function pagers() {
-    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs'), function (s) {
+    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs, .kxs3:not(.kxl)'), function (s) {
       if (s.__kp) return;
       var bar = s.nextElementSibling, k = 0;
       while (bar && !bar.classList.contains('kx-bar') && k++ < 3) bar = bar.nextElementSibling;
       var N = bar && bar.querySelector('.kb-n');
       if (!N) return;
       s.__kp = 1;
+      /* "a-b of n": the tiles that are fully in view */
       var fix = function () {
-        var rows = parseInt(getComputedStyle(s).getPropertyValue('--kr'), 10) || 10;
-        var n = s.querySelectorAll(':scope > li').length;
-        if (!n || !s.clientWidth) return;
-        var page = Math.round(s.scrollLeft / (s.clientWidth + 6));
-        var a = page * rows + 1, b = Math.min(n, a + rows - 1);
+        var tiles = [].filter.call(s.children, function (c) { return c.matches('li, .kx-tile'); });
+        var n = tiles.length, w = s.getBoundingClientRect();
+        if (!n || !w.width) return;
+        var a = 0, b = 0;
+        tiles.forEach(function (c, i) {
+          var r = c.getBoundingClientRect();
+          if (r.left >= w.left - 3 && r.right <= w.right + 3) { if (!a) a = i + 1; b = i + 1; }
+        });
+        if (!a) return;
         var txt = a + '\u2013' + b + ' of ' + n;
         if (N.textContent !== txt) N.textContent = txt;
       };
       new MutationObserver(fix).observe(N, { childList: true, characterData: true, subtree: true });
-      s.addEventListener('scroll', fix, { passive: true });
-      window.addEventListener('resize', fix);
+      s.addEventListener('scroll', function () { setTimeout(fix, 60); }, { passive: true });
+      window.addEventListener('resize', function () { setTimeout(fix, 200); });
       fix();
     });
   }

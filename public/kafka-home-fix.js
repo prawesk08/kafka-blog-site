@@ -320,7 +320,14 @@
     return true;
   }
 
+  function twoCol() {
+    if (!/\/search\/label\/(Poetry|Literature|Letters|Stories)\b/i.test(location.pathname)) return;
+    var e = document.querySelectorAll('.kxs3.kxl');
+    for (var i = 0; i < e.length; i++) e[i].classList.add('kx2col');
+  }
+
   function init() {
+    twoCol(); setInterval(twoCol, 1000);
     cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics();
     var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);

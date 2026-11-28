@@ -308,3 +308,4 @@ aside.side>.sbio,aside.side>.feedbox,aside.side .kxrow{display:none!important}
 .kxs3.kxl>.kx-tile .kx-meta .d{font-size:9px!important}
 .kxs3.kxl .kx-sn,.kxs3.kxl>.kx-tile>.kx-cat{display:none!important}
 }
+@layer kfix{.kxs3.kxl.kx2col{grid-auto-columns:calc((100% - var(--kg))/2)!important}}

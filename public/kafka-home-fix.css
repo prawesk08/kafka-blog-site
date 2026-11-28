@@ -102,4 +102,15 @@
   aside.side>.box{padding-top:1px!important;padding-bottom:1px!important}
   aside.side .kxrow{display:none!important}
 }
+
+/* ---------- 7. footer columns: tabs only on phones; side by side on wider screens ---------- */
+@media (min-width:701px){
+  .three>.ktabs3{display:none!important}
+  .three>.col{display:block!important;visibility:visible!important}
+}
+@media (max-width:700px){
+  .three>.ktabs3{display:flex!important;gap:6px;margin:0 0 8px;overflow-x:auto}
+  .three>.ktabs3>button{flex:1 0 auto;font:600 12px/1 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:1px solid rgba(123,45,38,.25);background:rgba(255,255,255,.7);color:#7b2d26;cursor:pointer}
+  .three>.ktabs3>button[aria-selected=true]{background:#f3e3df;border-color:#b98a82}
+}
 }

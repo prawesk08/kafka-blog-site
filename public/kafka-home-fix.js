@@ -34,8 +34,12 @@
 
   /* tabs */
   function tabs() {
-    if (!window.matchMedia('(max-width:700px)').matches) return;
     var t = document.querySelector('.three');
+    if (!window.matchMedia('(max-width:700px)').matches) {
+      /* wide screen: drop the tabs, show all columns */
+      if (t) { var old = t.querySelector(':scope > .ktabs3'); if (old) old.remove(); [].forEach.call(t.querySelectorAll(':scope > .col.kon'), function (c) { c.classList.remove('kon'); }); }
+      return;
+    }
     if (!t || t.querySelector(':scope > .ktabs3')) return;
     var cols = [].filter.call(t.children, function (c) { return c.classList.contains('col'); });
     if (cols.length < 3) return;

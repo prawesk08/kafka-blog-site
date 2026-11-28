@@ -153,7 +153,6 @@
       var apply = function () {
         var desc = false, lang = ol.__klang || 'all';
         var ck = ctl && ctl.querySelector('.klsw');
-        if (ck && document.querySelector('.kf-lang') && ck.style.display !== 'none') ck.style.setProperty('display', 'none', 'important');
         if (ctl) [].forEach.call(ctl.querySelectorAll('button'), function (b) {
           var on = b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on') || b.getAttribute('aria-selected') === 'true';
           if (!on) return;
@@ -410,6 +409,9 @@
     });
     if (reset) st.el.scrollLeft = 0;
   }
+  function sigOf(el) {
+    return el.children.length + '|' + [].map.call(el.children, function (c) { return (c.classList.contains('klsw-off') ? 1 : 0) + (c.classList.contains('klang-off') ? 1 : 0) + (c.classList.contains('kx-hid') ? 1 : 0) + c.style.display + c.style.order; }).join(',');
+  }
   function syncFull(lab, es, force, reset) {
     var el = document.querySelector('.kxs3.kxl');
     if (!el || !el.children.length) return;
@@ -467,7 +469,7 @@
        Decide it from the whole label instead: shown when the label has both languages. */
     var hasNe = tiles.some(function (t) { return t.__l === 'ne'; }), hasEn = tiles.some(function (t) { return t.__l === 'en'; });
     var swc = document.querySelector('.kctl .klsw');
-    if (swc) {
+    if (swc && !document.querySelector('.kf-lang')) { /* on pages with our own row switch, the stylesheet hides the core one: one owner */
       var want = hasNe && hasEn;
       if (want && swc.style.display) swc.style.removeProperty('display');
       else if (!want && swc.style.display !== 'none') swc.style.setProperty('display', 'none', 'important');
@@ -484,7 +486,10 @@
       var tm;
       new MutationObserver(function (ms) {
         if (!ms.some(function (m) { var t = m.target; return !(t.nodeType === 1 && t.classList.contains('kx-n')) && !(t.nodeType === 3); })) return;
-        clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); }, 0); })
+        /* the core script rewrites tile classes/styles every 700 ms; only react when what we control (hidden / order) has changed */
+        var sig = sigOf(el);
+        if (sig === el.__sig) return;
+        clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); el.__sig = sigOf(el); }, 0); })
         .observe(el, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true });
     }
   }

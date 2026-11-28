@@ -406,3 +406,4 @@ html body .kxs3.kxl>.kx-tile .kx-meta .d,html body .kxs3.kxt>.kx-tile .kx-meta .
 html body .kxs3.kxl>.kx-tile .kx-meta .kx-catm::after,html body .kxs3.kxt>.kx-tile .kx-meta .kx-catm::after{content:""!important}
 html body .kxs3.kxl>.kx-tile .kx-meta .kx-catm,html body .kxs3.kxt>.kx-tile .kx-meta .kx-catm{font-size:7.5px!important;margin-right:2px!important}
 }}
+@layer kfix{html body:has(.kf-lang) .static-page .kctl .klsw{display:none!important}}

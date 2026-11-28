@@ -1,56 +1,82 @@
 /* Homepage fixes (Nov 2026): Most read / Most recent / Where to start keep one clean tile shape in every
-   orientation, and the landscape header is compact. Everything sits in @layer kfix: !important rules in a
-   layer beat the older unlayered !important rules, so the huge id-chain selectors in kafka-collections.css
-   do not need to be matched. */
+   orientation and on desktop, the footer lists are slim rows, and the landscape header is compact.
+   Everything sits in @layer kfix: !important rules in a layer beat the older unlayered !important rules,
+   so the huge id-chain selectors in kafka-collections.css do not need to be matched. */
 @layer kfix {
 
 /* ---------- 1. Most read / Most recent: one big tile first, equal small rectangles after, scrolls sideways ---------- */
-@media (max-width:1100px){
-  .kxs3:not(.kxl){
-    --kr:3;--kh:56px;--kg:8px;
-    display:grid!important;grid-auto-flow:column!important;
-    grid-template-columns:none!important;
-    grid-template-rows:repeat(var(--kr),var(--kh))!important;
-    grid-auto-columns:calc((100% - var(--kg))/2)!important;
-    gap:var(--kg)!important;
-    overflow-x:auto!important;overflow-y:hidden!important;
-    scroll-snap-type:x proximity!important;overscroll-behavior-x:contain!important;
-  }
-  .kxs3:not(.kxl)>.kx-tile{grid-row:auto!important;grid-column:auto!important;height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;margin:0!important;scroll-snap-align:start!important}
-  .kxs3:not(.kxl)>.kx-tile:first-child{grid-row:1 / span var(--kr)!important;height:auto!important;max-height:none!important}
-  /* small tiles: title on at most two lines, then category and date (the author drops out to make room) */
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-tx a.tt{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;line-height:1.2!important;font-size:11px!important;font-weight:600!important}
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta{display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:hidden!important;min-width:0!important}
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta .kx-by{display:none!important}
-  .kxs3:not(.kxl)>.kx-tile .kx-catm{display:none!important}
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-catm{display:inline!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;font:700 8px/1 Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#7b2d26!important}
-  /* quieter type: small tiles and the big tile */
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta .d,.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta p{font-size:9px!important;letter-spacing:0!important}
-  .kxs3:not(.kxl)>.kx-tile[lang=ne]:not(:first-child) .kx-tx a.tt{font-size:10.5px!important}
-  .kxs3:not(.kxl)>.kx-tile:first-child .kx-tx a.tt{font-size:15px!important;line-height:1.25!important}
-  .kxs3:not(.kxl)>.kx-tile:first-child .kx-sn{font-size:11px!important;line-height:1.4!important}
-  .kxs3:not(.kxl)>.kx-tile:first-child .kx-meta .d,.kxs3:not(.kxl)>.kx-tile:first-child .kx-meta p{font-size:10px!important}
-  .kxs3:not(.kxl)>.kx-tile .kx-cat{font-size:9px!important}
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-catm::after{content:" \00b7"!important;color:#a8665b!important}
+.kxs3:not(.kxl){
+  --kr:3;--kh:56px;--kg:8px;
+  display:grid!important;grid-auto-flow:column!important;
+  grid-template-columns:none!important;
+  grid-template-rows:repeat(var(--kr),var(--kh))!important;
+  grid-auto-columns:calc((100% - var(--kg))/2)!important;
+  gap:var(--kg)!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x proximity!important;overscroll-behavior-x:contain!important;
 }
-@media (min-width:641px) and (max-width:1100px){
-  .kxs3:not(.kxl){grid-auto-columns:calc((100% - 2*var(--kg))/3)!important}
-}
+@media (min-width:641px){.kxs3:not(.kxl){grid-auto-columns:calc((100% - 2*var(--kg))/3)!important}}
+@media (min-width:1101px){.kxs3:not(.kxl){grid-auto-columns:calc((100% - 3*var(--kg))/4)!important}}
+.kxs3:not(.kxl)>.kx-tile{grid-row:auto!important;grid-column:auto!important;height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;margin:0!important;scroll-snap-align:start!important}
+.kxs3:not(.kxl)>.kx-tile:first-child{grid-row:1 / span var(--kr)!important;height:auto!important;max-height:none!important}
 
-/* ---------- 2. same for the Recent / Most read lists in the phone tabs ---------- */
-@media (max-width:700px){
-  .three .col ol.klist.kxs{
-    --kc:2;--kr:3;--kh:56px;--kg:8px;
-    display:grid!important;grid-auto-flow:column!important;
-    grid-template-rows:repeat(var(--kr),var(--kh))!important;grid-template-columns:none!important;
-    grid-auto-columns:calc((100% - (var(--kc) - 1)*var(--kg))/var(--kc))!important;gap:var(--kg)!important;
-    overflow-x:auto!important;overflow-y:hidden!important;
-    scroll-snap-type:x proximity!important;overscroll-behavior-x:contain!important;
-  }
-  .three .col ol.klist.kxs>li{grid-row:auto!important;grid-column:auto!important;height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;margin:0!important;scroll-snap-align:start!important}
-}
+/* small tiles: photo tints a see-through white canvas (no yellow), title on at most two lines, then category and date */
+.kxs3:not(.kxl)>.kx-tile:not(:first-child){background:linear-gradient(rgba(255,255,255,.74),rgba(255,255,255,.74)),var(--pbg) center/cover!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-tx a.tt{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;line-height:1.2!important;font-size:11px!important;font-weight:600!important}
+.kxs3:not(.kxl)>.kx-tile[lang=ne]:not(:first-child) .kx-tx a.tt{font-size:10.5px!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta{display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:hidden!important;min-width:0!important;font-size:9px!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta .kx-by{display:none!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta .d,.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta p{font-size:9px!important;letter-spacing:0!important}
+.kxs3:not(.kxl)>.kx-tile .kx-catm{display:none!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-catm{display:inline!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;font:700 8px/1 Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#7b2d26!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-catm::after{content:" \00b7"!important;color:#a8665b!important}
+/* big tile: quieter type */
+.kxs3:not(.kxl)>.kx-tile:first-child .kx-tx a.tt{font-size:15px!important;line-height:1.25!important}
+.kxs3:not(.kxl)>.kx-tile:first-child .kx-sn{font-size:11px!important;line-height:1.4!important}
+.kxs3:not(.kxl)>.kx-tile:first-child .kx-meta .d,.kxs3:not(.kxl)>.kx-tile:first-child .kx-meta p{font-size:10px!important}
+.kxs3:not(.kxl)>.kx-tile .kx-cat{font-size:9px!important}
 
-/* ---------- 3. Where to start: six tiles, same grid for All / नेपाली / English, portrait or landscape ---------- */
+/* ---------- 2. footer lists (Recent posts / Most read): slim horizontal rows, 10 on desktop and 5 on phones ---------- */
+.three .col ol.klist.kxs{
+  --kr:10;--kh:52px;--kg:6px;
+  display:grid!important;grid-auto-flow:column!important;
+  grid-template-rows:repeat(var(--kr),var(--kh))!important;grid-template-columns:none!important;
+  grid-auto-columns:100%!important;gap:var(--kg)!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x mandatory!important;overscroll-behavior-x:contain!important;
+  counter-reset:k 0!important;
+}
+@media (max-width:700px){.three .col ol.klist.kxs{--kr:5;--kh:56px}}
+.three .col ol.klist.kxs>li{
+  grid-row:auto!important;grid-column:auto!important;
+  height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;
+  scroll-snap-align:start!important;box-sizing:border-box!important;position:relative!important;
+  display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;column-gap:9px!important;align-items:center!important;
+  padding:0 9px 0 6px!important;overflow:hidden!important;border-radius:12px!important;
+  border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 8px rgba(70,50,40,.1)!important;
+  background:linear-gradient(rgba(255,255,255,.74),rgba(255,255,255,.74)),var(--kbg) center/cover!important;
+}
+.three .col ol.klist.kxs>li>a.pic{grid-column:1!important;grid-row:1!important;display:block!important;position:relative!important;inset:auto!important;width:48px!important;height:40px!important;margin:0!important;overflow:hidden!important;border-radius:8px!important;border:0!important;box-shadow:none!important}
+.three .col ol.klist.kxs>li>a.pic img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.three .col ol.klist.kxs>li>div:not(.kx-pn){grid-column:2!important;grid-row:1!important;position:static!important;min-width:0!important;padding:0!important;margin:0!important;background:none!important;color:inherit!important;display:block!important}
+.three .col ol.klist.kxs>li a.tt{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:11.5px!important;line-height:1.2!important;white-space:normal!important;color:#2a211b!important;font-weight:600!important}
+.three .col ol.klist.kxs>li[lang=ne] a.tt{font-size:11px!important}
+.three .col ol.klist.kxs>li p.d{margin:2px 0 0!important;font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;letter-spacing:0!important}
+.three .col ol.klist.kxs>li .kx-sn,.three .col ol.klist.kxs>li>.kx-cat,.three .col ol.klist.kxs>li p.d .kx-by{display:none!important}
+.three .col ol.klist.kxs>li .kx-catm{font:700 8px/1 Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#7b2d26!important}
+.three .col ol.klist.kxs>li .kx-catm::after{content:" \00b7 "!important;color:#a8665b!important}
+.three .col ol.klist.kxs>li::after{display:none!important;content:none!important}
+.three .col ol.klist.kxs>li::before{content:counter(k)!important;position:absolute!important;left:3px!important;top:3px!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;width:16px!important;height:16px!important;min-width:0!important;border-radius:50%!important;background:rgba(255,255,255,.92)!important;border:1px solid #c9a24a!important;color:#9a7420!important;font:700 9px/1 Inter,system-ui,sans-serif!important;margin:0!important;padding:0!important}
+
+/* ---------- 3. 'What you'll find' panel fits the small tiles; Featured / pinned cards get the same hover panel ---------- */
+.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn,.three .col ol.klist.kxs>li>.kx-pn{padding:4px 8px!important;gap:1px!important;overflow:hidden!important;justify-content:center!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>b,.three .col ol.klist.kxs>li>.kx-pn>b{font-size:8px!important;line-height:1.1!important;margin:0!important;letter-spacing:.08em!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>p,.three .col ol.klist.kxs>li>.kx-pn>p{font-size:9px!important;line-height:1.25!important;margin:0!important;-webkit-line-clamp:2!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>.kx-go,.three .col ol.klist.kxs>li>.kx-pn>.kx-go{margin:1px 0 0!important;padding:0 8px!important;font-size:8.5px!important;line-height:1.3!important}
+.kx-fp .kx-host{position:relative!important;overflow:hidden!important}
+.kx-fp .fp-part.kx-host>.kx-pn>p{-webkit-line-clamp:3!important}
+
+/* ---------- 4. Where to start: six tiles, same grid for All / नेपाली / English, portrait or landscape ---------- */
 .kstart5{
   --kc:2;--kh:64px;--kg:8px;
   display:grid!important;grid-auto-flow:row!important;
@@ -65,20 +91,10 @@
 @media (min-width:641px) and (max-width:1100px){.kstart5{--kc:3}}
 .kstart5+.kx-pg,.kstart5+.kx-bar{display:none!important}
 
-/* ---------- 4. compact header in landscape (short screens) ---------- */
+/* ---------- 5. compact header in landscape (short screens) ---------- */
 @media (orientation:landscape) and (max-height:520px) and (max-width:1100px){
   html body section.wrap>.hero{min-height:0!important;height:auto!important}
 }
-
-/* ---------- 5. 'What you'll find' panel fits the small tiles; Featured / pinned cards get the same hover panel ---------- */
-@media (max-width:1100px){
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn{padding:4px 8px!important;gap:1px!important;overflow:hidden!important;justify-content:center!important}
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>b{font-size:8px!important;line-height:1.1!important;margin:0!important;letter-spacing:.08em!important}
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>p{font-size:9px!important;line-height:1.25!important;margin:0!important;-webkit-line-clamp:2!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
-  .kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>.kx-go{margin:1px 0 0!important;padding:0 8px!important;font-size:8.5px!important;line-height:1.3!important}
-}
-.kx-fp .kx-host{position:relative!important;overflow:hidden!important}
-.kx-fp .fp-part.kx-host>.kx-pn>p{-webkit-line-clamp:3!important}
 
 /* ---------- 6. bottom tools box (search, subscribe, shortcuts) takes less room on phones ---------- */
 @media (max-width:1100px){

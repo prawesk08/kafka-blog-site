@@ -74,6 +74,41 @@
     });
   }
 
+  /* footer lists: category beside the date, and a correct "1-10 of N" counter (ten per page on desktop, five on phones) */
+  function listCats() {
+    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs > li'), function (li) {
+      var d = li.querySelector('p.d'), c = li.querySelector(':scope > .kx-cat');
+      if (!d || !c || d.querySelector('.kx-catm')) return;
+      var m = document.createElement('span');
+      m.className = 'kx-catm';
+      m.textContent = c.textContent;
+      d.insertBefore(m, d.firstChild);
+    });
+  }
+  function pagers() {
+    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs'), function (s) {
+      if (s.__kp) return;
+      var bar = s.nextElementSibling, k = 0;
+      while (bar && !bar.classList.contains('kx-bar') && k++ < 3) bar = bar.nextElementSibling;
+      var N = bar && bar.querySelector('.kb-n');
+      if (!N) return;
+      s.__kp = 1;
+      var fix = function () {
+        var rows = parseInt(getComputedStyle(s).getPropertyValue('--kr'), 10) || 10;
+        var n = s.querySelectorAll(':scope > li').length;
+        if (!n || !s.clientWidth) return;
+        var page = Math.round(s.scrollLeft / (s.clientWidth + 6));
+        var a = page * rows + 1, b = Math.min(n, a + rows - 1);
+        var txt = a + '\u2013' + b + ' of ' + n;
+        if (N.textContent !== txt) N.textContent = txt;
+      };
+      new MutationObserver(fix).observe(N, { childList: true, characterData: true, subtree: true });
+      s.addEventListener('scroll', fix, { passive: true });
+      window.addEventListener('resize', fix);
+      fix();
+    });
+  }
+
   /* hover panel ("What you'll find") on Featured & pinned cards, which the older code skips */
   var SUM = null;
   function pth(h) { try { return new URL(h, location.origin).pathname; } catch (e) { return ''; } }
@@ -148,9 +183,10 @@
   }
 
   function init() {
-    cats();
+    cats(); listCats(); pagers();
+    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); if (++lt > 25) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
-    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(cats, 120); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
     (function again() { if (!flip() && ++f < 30) setTimeout(again, 400); })();
     watch();

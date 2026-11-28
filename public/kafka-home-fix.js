@@ -326,10 +326,10 @@
   var FULL = {};
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function lang(e) {
-    var t = (e.category || []).map(function (c) { return c.term; });
-    if (t.indexOf('lang-ne') > -1 || t.indexOf('Nepali') > -1) return 'ne';
-    if (t.indexOf('lang-en') > -1 || t.indexOf('English') > -1) return 'en';
-    return 'x';
+    /* the label on a few posts is wrong (an English poem filed as Nepali): trust the writing itself */
+    var txt = ((e.title && e.title.$t) || '') + ' ' + ((e.summary && e.summary.$t) || '').slice(0, 300);
+    if (/[ऀ-ॿ]/.test(txt)) return 'ne';
+    return 'en';
   }
   function applyFull(st, reset) {
     var mb = document.querySelector('.klsw button[aria-pressed=true]');
@@ -340,10 +340,12 @@
     if (rev) ord.reverse();
     ord.forEach(function (t, i) {
       var ok = mode === 'all' || t.__l === mode;
-      t.classList.remove('klsw-off');
-      t.style.setProperty('display', ok ? '' : 'none', ok ? '' : 'important');
-      t.style.order = i;
-      if (ok) { rank++; var nn = t.querySelector('.kx-n'); if (nn) nn.textContent = rank; }
+      if (t.classList.contains('klsw-off')) t.classList.remove('klsw-off');
+      var cur = t.style.getPropertyValue('display');
+      if (ok && cur) t.style.removeProperty('display');
+      else if (!ok && cur !== 'none') t.style.setProperty('display', 'none', 'important');
+      if (t.style.order !== String(i)) t.style.order = i;
+      if (ok) { rank++; var nn = t.querySelector('.kx-n'); if (nn && nn.textContent !== String(rank)) nn.textContent = rank; }
     });
     if (reset) st.el.scrollLeft = 0;
   }
@@ -374,6 +376,7 @@
         if (dd) { dd.textContent = d.getDate() + ' ' + MON[d.getMonth()] + ' ’' + String(d.getFullYear()).slice(2); dd.title = d.toDateString(); }
         var cats = (e.category || []).map(function (c) { return c.term; }).filter(function (c) { return !/^(lang-|pair-|top$)/.test(c); });
         var ct = cats[0] || lab;
+        if (lang(e) === 'en') ct = ct.replace(/^Nepali\b/, 'English'); else ct = ct.replace(/^English\b/, 'Nepali');
         [].forEach.call(t.querySelectorAll('.kx-cat, .kx-catm'), function (x) { x.textContent = ct; });
         if (img) {
           var big = img.replace('/s160/', '/s800/');
@@ -383,10 +386,20 @@
         el.appendChild(t);
       }
       t.__l = lang(e);
+      [].forEach.call(t.querySelectorAll('.kx-cat, .kx-catm'), function (x) {
+        var v = x.textContent, w = t.__l === 'en' ? v.replace(/^Nepali\b/, 'English') : v.replace(/^English\b/, 'Nepali');
+        if (w !== v) x.textContent = w;
+      });
       tiles.push(t);
     });
     applyFull({ el: el, tiles: tiles }, reset || added);
     el.__kt = tiles;
+    if (!el.__ko) {
+      el.__ko = 1;
+      var tm;
+      new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); }, 0); })
+        .observe(el, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true });
+    }
   }
   function fullList() {
     var m = location.pathname.match(/^\/search\/label\/([^\/]+)\/?$/);

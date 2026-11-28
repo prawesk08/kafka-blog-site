@@ -492,11 +492,12 @@
   }
   function fullList() {
     var m = location.pathname.match(/^\/search\/label\/([^\/]+)\/?$/);
-    if (!m || !document.querySelector('.kxs3.kxl') || !document.querySelector('.kctl')) return;
-    var lab = m[1], F = FULL[lab];
+    var arch = !m && /^\/search\/?$/.test(location.pathname) && !/[?&]q=/.test(location.search); /* the Archive: every post */
+    if ((!m && !arch) || !document.querySelector('.kxs3.kxl') || !document.querySelector('.kctl')) return;
+    var lab = m ? m[1] : '__all', F = FULL[lab];
     if (!F) {
       F = FULL[lab] = { es: null };
-      fetch('/feeds/posts/summary/-/' + lab + '?alt=json&max-results=500').then(function (r) { return r.json(); }).then(function (j) {
+      fetch((m ? '/feeds/posts/summary/-/' + lab : '/feeds/posts/summary') + '?alt=json&max-results=500').then(function (r) { return r.json(); }).then(function (j) {
         F.es = (j.feed && j.feed.entry) || [];
         syncFull(lab, F.es);
       }).catch(function () { delete FULL[lab]; });
@@ -517,7 +518,7 @@
 
   /* topic strips (History etc.): the same small corner number as on the label pages, written by us only */
   function chips() {
-    var lab = /^\/search\/label\//.test(location.pathname); /* label pages number their own tiles (filtered ranks) */
+    var lab = /^\/search\/label\//.test(location.pathname) || (/^\/search\/?$/.test(location.pathname) && !/[?&]q=/.test(location.search)); /* label pages number their own tiles (filtered ranks) */
     [].forEach.call(document.querySelectorAll(lab ? '.kxs3.kxt' : '.kxs3.kxt, .kxs3.kxl'), function (s) {
       var i = 0;
       [].forEach.call(s.children, function (t) {

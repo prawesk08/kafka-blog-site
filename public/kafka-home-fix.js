@@ -345,7 +345,7 @@
       if (ok && cur) t.style.removeProperty('display');
       else if (!ok && cur !== 'none') t.style.setProperty('display', 'none', 'important');
       if (t.style.order !== String(i)) t.style.order = i;
-      if (ok) { rank++; var nn = t.querySelector('.kx-n'); if (nn && nn.textContent !== String(rank)) nn.textContent = rank; }
+      if (ok) rank++;
     });
     if (reset) st.el.scrollLeft = 0;
   }
@@ -386,6 +386,14 @@
         el.appendChild(t);
       }
       t.__l = lang(e);
+      /* own the number badge: the core script rewrites .kx-n over and over, which flickers */
+      var cvx = t.querySelector('.kx-cv');
+      if (cvx) {
+        var kn = cvx.querySelector('.kf-n');
+        if (!kn) { kn = document.createElement('i'); kn.className = 'kf-n'; cvx.appendChild(kn); }
+        var num = String(tiles.length + 1);
+        if (kn.textContent !== num) kn.textContent = num;
+      }
       [].forEach.call(t.querySelectorAll('.kx-cat, .kx-catm'), function (x) {
         var v = x.textContent, w = t.__l === 'en' ? v.replace(/^Nepali\b/, 'English') : v.replace(/^English\b/, 'Nepali');
         if (w !== v) x.textContent = w;
@@ -397,7 +405,9 @@
     if (!el.__ko) {
       el.__ko = 1;
       var tm;
-      new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); }, 0); })
+      new MutationObserver(function (ms) {
+        if (!ms.some(function (m) { var t = m.target; return !(t.nodeType === 1 && t.classList.contains('kx-n')) && !(t.nodeType === 3); })) return;
+        clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); }, 0); })
         .observe(el, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true });
     }
   }

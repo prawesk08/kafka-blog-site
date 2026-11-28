@@ -114,11 +114,11 @@
     li.lang = want; if (h2) h2.lang = want; li.classList.toggle('kt-ne', want === 'ne');
     if (ha) { ha.setAttribute('href', cp.href); ha.textContent = cp.title; }
     if (pic) pic.setAttribute('href', cp.href);
-    if (sub) sub.style.display = 'none';
+    if (sub) sub.style.setProperty('display', 'none', 'important');
     if (ca) { ca.setAttribute('href', o.hh); ca.textContent = o.ht; cl.lang = pl; if (cl.firstChild && cl.firstChild.nodeType === 3) cl.firstChild.nodeValue = want === 'ne' ? 'In English: ' : 'नेपालीमा: '; }
     if (tr) { tr.setAttribute('href', o.hh); tr.setAttribute('hreflang', pl); tr.setAttribute('aria-label', pl === 'ne' ? 'नेपालीमा पढ्नुहोस्' : 'Read in English'); tr.title = tr.getAttribute('aria-label'); }
     if (ls && o.ls) ls.setAttribute('href', cp.href + '#klisten');
-    if (fb) fb.style.display = 'none';
+    if (fb) fb.style.setProperty('display', 'none', 'important');
     if (go) go.setAttribute('href', cp.href);
     var setTxt = function (t) {
       if (desc) { var tn = [].filter.call(desc.childNodes, function (n) { return n.nodeType === 3; })[0]; if (tn) tn.nodeValue = t; else desc.insertBefore(document.createTextNode(t), desc.firstChild); }
@@ -136,11 +136,11 @@
     li.lang = o.lang; if (h2) h2.lang = o.lang; li.classList.toggle('kt-ne', o.kt);
     if (ha) { ha.setAttribute('href', o.hh); ha.textContent = o.ht; }
     if (pic) pic.setAttribute('href', o.ph);
-    if (sub) sub.style.display = o.sub || '';
+    if (sub) sub.style.removeProperty('display');
     if (ca && o.ca) { ca.setAttribute('href', o.ca[0]); ca.textContent = o.ca[1]; cl.lang = o.ca[2]; if (cl.firstChild && cl.firstChild.nodeType === 3 && o.pre !== null) cl.firstChild.nodeValue = o.pre; }
     if (tr && o.tr) { tr.setAttribute('href', o.tr[0]); if (o.tr[1]) tr.setAttribute('hreflang', o.tr[1]); tr.setAttribute('aria-label', o.tr[2]); tr.title = o.tr[3]; }
     if (ls && o.ls) ls.setAttribute('href', o.ls);
-    if (fb) fb.style.display = o.fb || '';
+    if (fb) fb.style.removeProperty('display');
     if (go && o.go) go.setAttribute('href', o.go);
     if (desc) { var tn = [].filter.call(desc.childNodes, function (n) { return n.nodeType === 3; })[0]; if (tn) tn.nodeValue = o.dn; }
     if (pnp && o.pnp !== null) pnp.textContent = o.pnp;

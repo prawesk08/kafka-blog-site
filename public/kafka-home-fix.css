@@ -113,4 +113,20 @@
   .three>.ktabs3>button{flex:1 0 auto;font:600 12px/1 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:1px solid rgba(123,45,38,.25);background:rgba(255,255,255,.7);color:#7b2d26;cursor:pointer}
   .three>.ktabs3>button[aria-selected=true]{background:#f3e3df;border-color:#b98a82}
 }
+
+/* ---------- 8. Featured & pinned: banner takes one half, the two parts the other half (side by side on desktop, stacked on phones) ---------- */
+.kx-fp .fp-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;align-items:stretch!important}
+.kx-fp .fp-row>.fp-main{min-height:320px!important;height:auto!important;margin:0!important}
+.kx-fp .fp-row>.fp-parts{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:1fr 1fr!important;gap:12px!important;margin:0!important}
+.kx-fp .fp-part{min-height:0!important;margin:0!important;overflow:hidden!important}
+.kx-fp .fp-part p,.kx-fp .fp-part .fp-s{display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+@media (max-width:700px){
+  .kx-fp .fp-row{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:1fr 1fr!important}
+  .kx-fp .fp-row>.fp-main{min-height:300px!important}
+  .kx-fp .fp-row>.fp-parts{min-height:300px!important}
+}
+
+/* ---------- 9. clear divider around the Photographs gallery ---------- */
+.home-main>#photos{margin-top:30px!important;padding-top:16px!important;border-top:1px solid rgba(123,45,38,.22)!important}
+.home-main>#kafka-gallery{margin-bottom:30px!important;padding-bottom:30px!important;border-bottom:1px solid rgba(123,45,38,.22)!important}
 }

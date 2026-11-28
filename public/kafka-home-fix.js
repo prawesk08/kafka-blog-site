@@ -191,13 +191,35 @@
     return true;
   }
 
+  /* order on the home page: Featured & pinned, Series, Most recent, Most read */
+  function order() {
+    var home = document.getElementById('kafka-home');
+    if (!home) return false;
+    var kids = [].slice.call(home.children);
+    var txt = function (e) { return (e.textContent || '').trim(); };
+    var sH = kids.filter(function (e) { return e.classList.contains('sec-h') && /^Series/i.test(txt(e)); })[0];
+    var rH = kids.filter(function (e) { return e.classList.contains('sec-h') && /^Most recent/i.test(txt(e)); })[0];
+    var most = document.getElementById('kh-most');
+    if (!sH || !rH || !most || most.parentNode !== home) return false;
+    if (home.__ord) return true;
+    var iS = kids.indexOf(sH), iR = kids.indexOf(rH);
+    if (iS < iR) { home.__ord = 1; return true; }
+    var series = kids.slice(iS);
+    var recent = kids.slice(iR, iS);
+    series.forEach(function (e) { home.insertBefore(e, rH); });
+    recent.forEach(function (e) { home.appendChild(e); });
+    home.appendChild(most);
+    home.__ord = 1;
+    return true;
+  }
+
   function init() {
     cats(); listCats(); pagers();
     var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); if (++lt > 25) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
     new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
-    (function again() { if (!flip() && ++f < 30) setTimeout(again, 400); })();
+    (function again() { if (!order() && ++f < 40) setTimeout(again, 400); })();
     watch();
     var n = 0;
     (function again() { tabs(); if (++n < 20 && !document.querySelector('.three > .ktabs3')) setTimeout(again, 300); })();

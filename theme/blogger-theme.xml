@@ -347,9 +347,9 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 </b:if>
 
 <header class='site-header'><div class='top'>
-  <a class='logo' expr:href='data:blog.homepageUrl'><img alt='Kafkaintherun' data-art='logo' data-w='280' height='86' width='150'/></a>
+  <a aria-label='Kafkaintherun home' class='logo' expr:href='data:blog.homepageUrl'><img alt='Kafkaintherun' data-art='logo' data-w='280' height='86' width='150'/></a>
   <div class='hdr-id'><p class='hid-name'><a expr:href='data:blog.homepageUrl'>Kafkaintherun</a></p><p class='hid-sub'>a directory of <em>random</em> things</p></div>
-  <a class='hdr-badge' expr:href='data:blog.homepageUrl'><img alt='who tells the birds where to fly?' data-art='birds' data-w='320' height='144' src='https://img.kafka.blog/googleusercontent.com/d/1NzJOfwl-j-KOxVIzm5x7FCLc11q3zGwz=w320-rw' width='320'/></a>
+  <a aria-label='Kafkaintherun home' class='hdr-badge' expr:href='data:blog.homepageUrl'><img alt='who tells the birds where to fly?' data-art='birds' data-w='320' height='144' src='https://img.kafka.blog/googleusercontent.com/d/1NzJOfwl-j-KOxVIzm5x7FCLc11q3zGwz=w320-rw' width='320'/></a>
   </div></header>
 <div class='knav-sticky' id='knav-sticky'>
   <style>@keyframes knShow{to{visibility:visible}}.knav-sticky .knav-inner:not([data-k209])&gt;*{visibility:hidden!important;animation:knShow 0s 3s forwards}</style><div class='knav-inner'>
@@ -2118,7 +2118,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 </div>
 
 <footer class='footer'>
-  <nav aria-label='Page end' class='kendnav'><a class='kend-home' href='/'><svg aria-hidden='true' viewBox='0 0 24 24'><path d='M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z' fill='none' stroke='currentColor' stroke-linejoin='round' stroke-width='2'/></svg><span>Home</span></a><button class='kend-top' type='button'><svg aria-hidden='true' viewBox='0 0 24 24'><path d='M12 19V5M5.5 11.5 12 5l6.5 6.5' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2'/></svg><span>Back to top</span></button></nav>
+  <nav aria-label='Page end' class='kendnav'><a aria-label='Home' class='kend-home' href='/'><svg aria-hidden='true' viewBox='0 0 24 24'><path d='M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z' fill='none' stroke='currentColor' stroke-linejoin='round' stroke-width='2'/></svg><span>Home</span></a><button aria-label='Back to top' class='kend-top' type='button'><svg aria-hidden='true' viewBox='0 0 24 24'><path d='M12 19V5M5.5 11.5 12 5l6.5 6.5' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2'/></svg><span>Back to top</span></button></nav>
   <div aria-hidden='true' class='foot-doodles'><img alt='' data-doodle='moon'/><img alt='' data-doodle='woman'/><img alt='' data-doodle='tea'/></div>
   <div class='foot-line'><span>Kafkaintherun, by <span lang='ne'>ब&#2366;सभ</span></span><span><a href='https://x.com/naharchowck'>X</a><a href='https://www.instagram.com/naharchowck/'>Instagram</a><a class='rss-link' href='https://feedly.com/i/subscription/feed%2Fhttps%3A%2F%2Fwww.kafka.blog%2Ffeeds%2Fposts%2Fdefault' rel='noopener' target='_blank' title='Follow in a feed reader'>RSS</a></span></div>
 </footer>

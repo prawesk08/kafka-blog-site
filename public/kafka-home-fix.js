@@ -345,7 +345,7 @@
       if (ok && cur) t.style.removeProperty('display');
       else if (!ok && cur !== 'none') t.style.setProperty('display', 'none', 'important');
       if (t.style.order !== String(i)) t.style.order = i;
-      if (ok) rank++;
+      if (ok) { rank++; var kn = t.querySelector('.kf-n'); if (kn && kn.textContent !== String(rank)) kn.textContent = rank; }
     });
     if (reset) st.el.scrollLeft = 0;
   }

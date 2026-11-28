@@ -96,13 +96,11 @@
       var ctl = ol.previousElementSibling, k = 0;
       while (ctl && !ctl.classList.contains('kctl') && k++ < 3) ctl = ctl.previousElementSibling;
       var apply = function () {
-        var desc = false, lang = 'all';
+        var desc = false, lang = ol.__klang || 'all';
         if (ctl) [].forEach.call(ctl.querySelectorAll('button'), function (b) {
           var on = b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on') || b.getAttribute('aria-selected') === 'true';
           if (!on) return;
           if (/latest/i.test(b.textContent)) desc = true;
-          if (/नेपाली|nepali/i.test(b.textContent)) lang = 'ne';
-          if (/^\s*english/i.test(b.textContent)) lang = 'en';
         });
         [].forEach.call(ol.children, function (li) {
           if (!li.dataset.kn) { var n = li.querySelector('.kser-n'); li.dataset.kn = n ? parseInt(n.textContent, 10) || 0 : 0; }
@@ -112,6 +110,25 @@
           li.classList.toggle('kf-hide', (lang === 'ne' && !ne) || (lang === 'en' && ne));
         });
       };
+      if (!ol.__kso) {
+        var kids = [].slice.call(ol.children), hasNe = kids.some(function (l) { return l.lang === 'ne'; }), hasEn = kids.some(function (l) { return l.lang !== 'ne'; });
+        if (hasNe && hasEn && !ol.previousElementSibling.classList.contains('kf-lang') && !(ctl && ctl.nextElementSibling && ctl.nextElementSibling.classList.contains('kf-lang'))) {
+          var sw = document.createElement('div');
+          sw.className = 'kf-lang';
+          sw.setAttribute('role', 'group');
+          [['all', 'All'], ['ne', 'नेपाली'], ['en', 'English']].forEach(function (o, i) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = o[1]; b.setAttribute('data-l', o[0]); b.setAttribute('aria-pressed', i ? 'false' : 'true');
+            b.onclick = function () {
+              ol.__klang = o[0];
+              [].forEach.call(sw.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+              apply();
+            };
+            sw.appendChild(b);
+          });
+          ol.parentNode.insertBefore(sw, ol);
+        }
+      }
       apply();
       if (ol.__kso) return;
       ol.__kso = 1;

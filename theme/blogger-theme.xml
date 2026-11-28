@@ -1402,6 +1402,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
       </b:section>
     </main>
     <aside aria-label='Sidebar' class='side'>
+      <div class="box kprof"><div class="kp-top"><img alt="बासभ" class="kp-ph" data-art="basava" data-w="200"><div class="kp-id"><p class="kp-nm">बासभ</p><p class="kp-hd">@naharchowck</p></div></div><p class="kp-q"><q>who tells the birds where to fly</q></p><p class="kp-soc"><a aria-label="X: @naharchowck" class="sico" href="https://x.com/naharchowck" rel="me"><svg viewBox="0 0 24 24"><rect fill="#000" height="24" rx="5" width="24"></rect><path d="M6 6h3.6l3 4.2L16.2 6H18l-4.5 5.3L18.6 18H15l-3.2-4.5L8 18H6.2l4.7-5.5z" fill="#fff"></path></svg></a><a aria-label="Instagram: @naharchowck" class="sico" href="https://www.instagram.com/naharchowck/" rel="me"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><radialGradient cx="30%" cy="107%" id="igg3" r="150%"><stop offset="0" stop-color="#fdf497"></stop><stop offset=".05" stop-color="#fdf497"></stop><stop offset=".45" stop-color="#fd5949"></stop><stop offset=".6" stop-color="#d6249f"></stop><stop offset=".9" stop-color="#285AEB"></stop></radialGradient></defs><rect fill="url(#igg3)" height="24" rx="6" width="24"></rect><rect fill="none" height="13" rx="4" stroke="#fff" stroke-width="1.7" width="13" x="5.5" y="5.5"></rect><circle cx="12" cy="12" fill="none" r="3.2" stroke="#fff" stroke-width="1.7"></circle><circle cx="16.1" cy="7.9" fill="#fff" r="1"></circle></svg></a><a aria-label="TikTok: @naharchowck" class="sico" href="https://www.tiktok.com/@naharchowck" rel="me"><svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="#1A1A18" height="24" rx="6" width="24"></rect><path d="M14 5.5v8.2a2.6 2.6 0 1 1-2.2-2.57" fill="none" stroke="#FBFAF7" stroke-linecap="round" stroke-width="1.7"></path><path d="M14 5.5c.6 1.9 2 3 3.9 3.1" fill="none" stroke="#FBFAF7" stroke-linecap="round" stroke-width="1.7"></path></svg></a><a aria-label="Substack: naharchowck" class="sico" href="https://naharchowck.substack.com/" rel="me noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="#ff6719" height="24" rx="5" width="24"></rect><path d="M6 7h12M6 10.2h12" stroke="#fff" stroke-linecap="round" stroke-width="1.7"></path><path d="M6 13.4h12v6.1l-6-3.4-6 3.4z" fill="#fff"></path></svg></a><a aria-label="Email naharchowck@gmail.com" class="sico" href="mailto:naharchowck@gmail.com"><svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="#7b2d26" height="24" rx="6" width="24"></rect><rect fill="none" height="9.8" rx="1.8" stroke="#fff" stroke-width="1.6" width="14" x="5" y="7.2"></rect><path d="M5.7 8.4 12 13.1l6.3-4.7" fill="none" stroke="#fff" stroke-linejoin="round" stroke-width="1.6"></path></svg></a></p></div>
       <div class='box'><p class='h'><img alt='' data-doodle='moon'/>Search the blog</p>
         <form action='/search' class='search' method='get' role='search'><input aria-label='Search posts' name='q' placeholder='Search posts' type='search'/><button type='submit'>Search</button></form></div>
       <div class='box sbio desk'><img alt='बासभ' data-art='basava' data-w='200'/><p class='nm'>ब&#2366;सभ</p><div class='kbio'><p class='tags'><span class='tr tr1'><span class='tag t1' style='--w:13'>Immunotherapy</span><span class='tag t2' style='--w:17'>Molecular Biology</span><span class='tag t1 t5' style='--w:9'>Evolution</span></span><span class='tr tr2'><span class='tag t3' style='--w:17'>Occasional Writer</span><span class='tag t4' style='--w:23'>Occasional Photographer</span></span></p><p class='line'>Stories from <mark>history</mark>, <mark class='m2'>science</mark>, and the <em>in-between</em>.</p><p class='line quest'>Still in search of <span class='zz'>sleep</span>, <span class='wob'>sanity</span> and the Shire.</p><p class='kq'><svg aria-hidden='true' class='cage' viewBox='0 0 44 52'><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-width='2'><path d='M17 4h4M19 4v5'/><path d='M7 24a12 13 0 0 1 24 0v20H7z'/><path d='M13 13v31M19 11v33M25 13v31'/><path d='M4 44h30'/></g><path d='M33 10c2-3 5-4 8-3c-2 1-3 2-3 4c2-1 4 0 5 1c-3 1-6 1-8 0c-1 0-2-1-2-2z' fill='currentColor'/></svg><span><q>A cage went in search of a bird.</q><cite>Kafka</cite></span></p></div></div>
@@ -2152,8 +2153,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script defer='defer' src='https://assets.kafka.blog/kafka-ui.js?v=188'/>
 <link href='https://assets.kafka.blog/kafka-collections.css?v=121' rel='stylesheet'/>
 <script defer='defer' src='https://assets.kafka.blog/kafka-collections.js?v=121'/>
-<link href='/kafka-home-fix.css?v=7' rel='stylesheet'/>
-<script defer='defer' src='/kafka-home-fix.js?v=7'/>
+<link href='/kafka-home-fix.css?v=8' rel='stylesheet'/>
+<script defer='defer' src='/kafka-home-fix.js?v=8'/>
 <script defer='defer' src='https://assets.kafka.blog/kafka-audio-schema.js?v=6'/>
 <script>//<![CDATA[
 /* v169 list artwork: covers and poster tiles on Books, Movies, Songs, Series */
@@ -2355,7 +2356,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function show(l){
    var path=l==='ne'?'/-/Nepali':l==='en'?'/-/English':'';
    box.classList.add('is-loading');
-   (cache[l]?Promise.resolve(cache[l]):feed(path,1,matchMedia('(max-width:640px)').matches?18:18)).then(function(list){cache[l]=list;
+   (cache[l]?Promise.resolve(cache[l]):feed(path,1,matchMedia('(max-width:640px)').matches?30:30)).then(function(list){cache[l]=list;
     var more=l==='ne'?'/search/label/Nepali':l==='en'?'/search/label/English':'/search';
     box.innerHTML=list.map(function(p){var ne=isNe(p.title);return '<a class="k5" href="'+esc(p.url)+'"><span class="k5-img" style="background-image:url(\''+esc((p.img||'').replace(/([=/])w480-rw/,'$1w180-rw'))+'\')"></span><span class="k5-b"><span class="k5-t"'+(ne?' lang="ne"':'')+'>'+esc(p.title)+'</span><span class="k5-d">'+esc(p.date)+'</span></span></a>'}).join('')+'<a class="k5-more" href="'+more+'">'+(l==='ne'?'सबै नेपाली लेख ›':l==='en'?'All English posts ›':'Everything ›')+'</a>';
     box.classList.remove('is-loading');
@@ -2495,7 +2496,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  var cache={};
  function rk(list,pop,l){var seen={},out=[];pop.filter(function(p){return p.lang===l}).concat(list).forEach(function(p){if(p&&!seen[p.url]){seen[p.url]=1;out.push(p)}});return out}
  function feed(lang){var k=lang||'all';if(cache[k])return cache[k];
-  cache[k]=fetch('/feeds/posts/summary'+(lang==='ne'?'/-/Nepali':lang==='en'?'/-/English':'')+'?alt=json&max-results=15').then(function(r){return r.json()}).then(function(j){
+  cache[k]=fetch('/feeds/posts/summary'+(lang==='ne'?'/-/Nepali':lang==='en'?'/-/English':'')+'?alt=json&max-results=30').then(function(r){return r.json()}).then(function(j){
    return ((j.feed&&j.feed.entry)||[]).map(function(e){var l=(e.link||[]).filter(function(x){return x.rel==='alternate'})[0];
     return {url:l?l.href:'',title:(e.title&&e.title.$t)||'',img:thumb(e.media$thumbnail&&e.media$thumbnail.url),date:fdate(e.published&&e.published.$t)}})}).catch(function(){delete cache[k];return []});
   return cache[k]}
@@ -2508,23 +2509,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  /* Most read: Blogger's own popular-posts list (server-rendered in #kafka-pop), filled in from the post list */
  function popular(){return allPosts().then(function(m){var seen={};return [].map.call(document.querySelectorAll('#kafka-pop a'),function(a){var h=a.getAttribute('href');return (h&&m.by[pathOf(h)])||m.bt[norm(a.textContent)]||null}).filter(function(p){if(!p||seen[p.url])return false;seen[p.url]=1;return true})})}
  function row(p){var ne=isNe(p.title);return '<a class="k5" href="'+esc(p.url)+'"><span class="k5-img"'+(p.img?' style="background-image:url(\''+esc(p.img)+'\')"':'')+'></span><span class="k5-b"><span class="k5-t"'+(ne?' lang="ne"':'')+'>'+esc(p.title)+'</span><span class="k5-d">'+esc(p.date)+'</span></span></a>'}
- function col(cls,ne,en,list,more,moreTxt,note){return '<div class="k3col '+cls+'"><p class="k3h"><span lang="ne">'+ne+'</span> <span class="k3en">'+en+'</span></p>'+list.map(row).join('')+(note||'')+(more?'<a class="k5-more" href="'+more+'">'+moreTxt+'</a>':'')+'</div>'}
+ function col(cls,ne,en,list,more,moreTxt,note){return '<div class="k3col '+cls+'"><p class="k3h"><span lang="ne">'+ne+'</span> <span class="k3en">'+en+'</span></p>'+'<div class="k3list">'+list.map(row).join('')+'</div>'+(note||'')+(more?'<a class="k5-more" href="'+more+'">'+moreTxt+'</a>':'')+'</div>'}
  var box=null,cur=null,tok=0;
  function draw(l){
   if(!box)return;cur=l;var my=++tok;box.classList.add('is-loading');
   if(l==='ne'||l==='en'){
    Promise.all([feed(l),popular()]).then(function(rr){var list=rr[0],pop=rr[1];if(my!==tok)return;
-    var lp=pop.filter(function(p){return p.lang===l}).slice(0,5),seen={};lp.forEach(function(p){seen[p.url]=1});var rest=list.filter(function(p){return !seen[p.url]});rest.slice(0,10).forEach(function(p){seen[p.url]=1});
-    var fill=rest.slice(10).filter(function(p){return !seen[p.url]}).slice(0,5-lp.length);
+    var lp=pop.filter(function(p){return p.lang===l}).slice(0,15),seen={};lp.forEach(function(p){seen[p.url]=1});var rest=list.filter(function(p){return !seen[p.url]});
+    var fill=[];
     var L=l==='ne';
-    box.innerHTML=col('k3a',L?'नयाँ':'नयाँ','Top picks',rest.slice(0,5),L?'/search/label/Nepali':'/search/label/English',L?'सबै नेपाली लेख ›':'All English posts ›')
-     +col('k3b','अघिल्ला','More',rest.slice(5,10),'/search?max-results=20',L?'सबै लेख ›':'Everything ›')
-     +'<div class="k3col k3c"><p class="k3h"><span lang="ne">धेरै पढिएका</span> <span class="k3en">Most read</span></p>'+lp.map(row).join('')
-       +(fill.length?'<p class="k3sub">'+(L?'पुरानो सङ्ग्रहबाट':'From the archive')+'</p>'+fill.map(row).join(''):'')+'<a class="k5-more" href="#kafka-top">'+(L?'थप ›':'More ›')+'</a></div>';
+    box.innerHTML=col('k3a',L?'नयाँ':'नयाँ','Top picks',rest.slice(0,15),L?'/search/label/Nepali':'/search/label/English',L?'सबै नेपाली लेख ›':'All English posts ›')
+     +col('k3b','अघिल्ला','More',rest.slice(15,30),'/search?max-results=20',L?'सबै लेख ›':'Everything ›')
+     +'<div class="k3col k3c"><p class="k3h"><span lang="ne">धेरै पढिएका</span> <span class="k3en">Most read</span></p>'+'<div class="k3list">'+lp.map(row).join('')+'</div>'+'<a class="k5-more" href="#kafka-top">'+(L?'थप ›':'More ›')+'</a></div>';
      box.classList.remove('is-loading');
    });
   }else{
-   Promise.all([feed('ne'),feed('en'),popular()]).then(function(r){var pop=r[2];if(my!==tok)return;var mr=pop.slice(0,5),sn={};mr.forEach(function(p){sn[p.url]=1});var nx=function(a){return a.filter(function(p){return !sn[p.url]}).slice(0,5)};
+   Promise.all([feed('ne'),feed('en'),popular()]).then(function(r){var pop=r[2];if(my!==tok)return;var mr=pop.slice(0,15),sn={};mr.forEach(function(p){sn[p.url]=1});var nx=function(a){return a.filter(function(p){return !sn[p.url]}).slice(0,15)};
     box.innerHTML=col('k3a','नेपाली','Nepali',nx(r[0]),'/search/label/Nepali','सबै नेपाली लेख ›')
      +col('k3b','अङ्ग्रेजी','English',nx(r[1]),'/search/label/English','All English posts ›')
      +col('k3c','धेरै पढिएका','Most read',mr,'#kafka-top','More ›');

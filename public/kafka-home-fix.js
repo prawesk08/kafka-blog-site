@@ -139,9 +139,22 @@
 
   /* panels on series rows and Where to start tiles: fill 'What you'll find' from the post summary */
   function fillPanels() {
-    var ps = document.querySelectorAll('.static-page ol.kser-items > li > .kx-pn, .kstart5 > a.k5 > .kx-pn');
-    if (!ps.length) return;
+    var hosts = document.querySelectorAll('.kstart5 > a.k5, .k3list > a.k5');
+    var ps = document.querySelectorAll('.static-page ol.kser-items > li > .kx-pn, .kstart5 > a.k5 > .kx-pn, .k3list > a.k5 > .kx-pn');
+    if (!ps.length && !hosts.length) return;
     sums().then(function (m) {
+      [].forEach.call(hosts, function (a) {
+        if (a.querySelector(':scope > .kx-pn')) return;
+        var s = snip(m[pth(a.href)]);
+        if (!s) return;
+        var pn = document.createElement('div'); pn.className = 'kx-pn';
+        var b = document.createElement('b'); b.textContent = 'What you\u2019ll find';
+        var p = document.createElement('p'); p.textContent = s;
+        var go = document.createElement('span'); go.className = 'kx-go'; go.textContent = document.documentElement.lang === 'ne' ? '\u092a\u0922\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u203a' : 'Read \u203a';
+        pn.appendChild(b); pn.appendChild(p); pn.appendChild(go);
+        a.appendChild(pn); a.classList.add('kx-host');
+      });
+      ps = document.querySelectorAll('.static-page ol.kser-items > li > .kx-pn, .kstart5 > a.k5 > .kx-pn, .k3list > a.k5 > .kx-pn');
       [].forEach.call(ps, function (pn) {
         var host = pn.parentNode, a = host.matches('a') ? host : host.querySelector('h2 a, a[href]');
         if (!a) return;
@@ -240,13 +253,30 @@
     });
   }
 
+  /* Shitala Maju banner: lines of the bhajan on hover / first tap (text is from the article itself) */
+  function lyrics() {
+    var m = [].filter.call(document.querySelectorAll('.kx-fp .fp-main'), function (e) { return /शीतला/.test(e.textContent) && !e.querySelector(':scope > .kx-lyr'); })[0];
+    if (!m) return;
+    var d = document.createElement('div');
+    d.className = 'kx-lyr';
+    var lines = [
+      ['b', 'शीतला माजु भजन'],
+      ['p', 'स्वामि जुजुया धर्म मदया कचिमचा वाके छोत, वनेमाल तामाखुसि पारि<br>नेपालया छत्रपति श्री रणबहादुर, परजान अति दु:ख सिल<br>मते मते सितला माजु सहश्र बिनति छिके, याहुने लोक उधार।'],
+      ['p', 'स्वामी राजामा धर्म नभएर बच्चाहरू निकालिए, तामाकोसीपारि जानुपर्‍यो।<br>नेपालका छत्रपति श्री रणबहादुर, प्रजाले अति दुःख पाए।<br>नगर, नगर शीतला माजु, हजार बिन्ती छ, यो लोकको उद्धार गर।', 'nw'],
+      ['span', 'दुई सय वर्ष पुरानो नेवारी लोकगीत \u203a']
+    ];
+    lines.forEach(function (l) { var e = document.createElement(l[0]); e.innerHTML = l[1]; if (l[2]) e.className = l[2]; d.appendChild(e); });
+    m.appendChild(d);
+    m.classList.add('kx-host');
+  }
+
   /* touch screens: first tap on a Featured / pinned card opens its panel, second tap follows the link */
   document.addEventListener('click', function (e) {
-    var h = e.target.closest && e.target.closest('.kx-fp .kx-host');
+    var h = e.target.closest && e.target.closest('.kx-fp .kx-host, .kstart5 > a.k5, .k3list > a.k5');
     if (!h || e.target.closest('.kx-go') || !window.matchMedia('(hover:none)').matches) return;
     if (!h.classList.contains('kx-open')) {
       e.preventDefault();
-      [].forEach.call(document.querySelectorAll('.kx-fp .kx-open'), function (o) { o.classList.remove('kx-open'); });
+      [].forEach.call(document.querySelectorAll('.kx-open'), function (o) { o.classList.remove('kx-open'); });
       h.classList.add('kx-open');
     }
   }, true);
@@ -291,10 +321,10 @@
   }
 
   function init() {
-    cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels();
-    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); if (++lt > 40) clearInterval(li2); }, 800);
+    cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics();
+    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
-    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); startCats(); seriesOrder(); fillPanels(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); startCats(); seriesOrder(); fillPanels(); lyrics(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
     (function again() { if (!order() && ++f < 40) setTimeout(again, 400); })();
     watch();

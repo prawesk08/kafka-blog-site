@@ -61,7 +61,9 @@ export async function buildMediaData({ posts, out, site }) {
       const lang = c.lang || e.l || 'en';
       const title = c.title || e.title || post.title;
       // Same text as the page's meta description: short and specific. The long YouTube-style text stays on YouTube.
-      const description = post.description || post.snippets?.short || c.description || post.title;
+      // A written film description (no pasted post URL) wins; otherwise the page's meta description, short and specific.
+      const written = c.description && !/https?:\/\//.test(c.description) ? c.description : '';
+      const description = written || post.description || post.snippets?.short || c.description || post.title;
       const keywords = c.keywords || [];
       const uploaded = c.uploadDate || '2026-11-27';
       const url = post.href;

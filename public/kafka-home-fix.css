@@ -1,0 +1,72 @@
+/* Homepage fixes (Nov 2026): Most read / Most recent / Where to start keep one clean tile shape in every
+   orientation, and the landscape header is compact. Everything sits in @layer kfix: !important rules in a
+   layer beat the older unlayered !important rules, so the huge id-chain selectors in kafka-collections.css
+   do not need to be matched. */
+@layer kfix {
+
+/* ---------- 1. Most read / Most recent: one big tile first, equal small rectangles after, scrolls sideways ---------- */
+@media (max-width:1100px){
+  .kxs3:not(.kxl){
+    --kr:3;--kh:56px;--kg:8px;
+    display:grid!important;grid-auto-flow:column!important;
+    grid-template-columns:none!important;
+    grid-template-rows:repeat(var(--kr),var(--kh))!important;
+    grid-auto-columns:calc((100% - var(--kg))/2)!important;
+    gap:var(--kg)!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    scroll-snap-type:x proximity!important;overscroll-behavior-x:contain!important;
+  }
+  .kxs3:not(.kxl)>.kx-tile{grid-row:auto!important;grid-column:auto!important;height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;margin:0!important;scroll-snap-align:start!important}
+  .kxs3:not(.kxl)>.kx-tile:first-child{grid-row:1 / span var(--kr)!important;height:auto!important;max-height:none!important}
+  /* small tiles: title on at most two lines, then category and date (the author drops out to make room) */
+  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-tx a.tt{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;line-height:1.2!important;font-size:11px!important;font-weight:600!important}
+  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta{display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:hidden!important;min-width:0!important}
+  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta .kx-by{display:none!important}
+  .kxs3:not(.kxl)>.kx-tile .kx-catm{display:none!important}
+  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-catm{display:inline!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;font:700 8px/1 Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#7b2d26!important}
+  /* quieter type: small tiles and the big tile */
+  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta .d,.kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-meta p{font-size:9px!important;letter-spacing:0!important}
+  .kxs3:not(.kxl)>.kx-tile[lang=ne]:not(:first-child) .kx-tx a.tt{font-size:10.5px!important}
+  .kxs3:not(.kxl)>.kx-tile:first-child .kx-tx a.tt{font-size:15px!important;line-height:1.25!important}
+  .kxs3:not(.kxl)>.kx-tile:first-child .kx-sn{font-size:11px!important;line-height:1.4!important}
+  .kxs3:not(.kxl)>.kx-tile:first-child .kx-meta .d,.kxs3:not(.kxl)>.kx-tile:first-child .kx-meta p{font-size:10px!important}
+  .kxs3:not(.kxl)>.kx-tile .kx-cat{font-size:9px!important}
+  .kxs3:not(.kxl)>.kx-tile:not(:first-child) .kx-catm::after{content:" \00b7"!important;color:#a8665b!important}
+}
+@media (min-width:641px) and (max-width:1100px){
+  .kxs3:not(.kxl){grid-auto-columns:calc((100% - 2*var(--kg))/3)!important}
+}
+
+/* ---------- 2. same for the Recent / Most read lists in the phone tabs ---------- */
+@media (max-width:700px){
+  .three .col ol.klist.kxs{
+    --kc:2;--kr:3;--kh:56px;--kg:8px;
+    display:grid!important;grid-auto-flow:column!important;
+    grid-template-rows:repeat(var(--kr),var(--kh))!important;grid-template-columns:none!important;
+    grid-auto-columns:calc((100% - (var(--kc) - 1)*var(--kg))/var(--kc))!important;gap:var(--kg)!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    scroll-snap-type:x proximity!important;overscroll-behavior-x:contain!important;
+  }
+  .three .col ol.klist.kxs>li{grid-row:auto!important;grid-column:auto!important;height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;margin:0!important;scroll-snap-align:start!important}
+}
+
+/* ---------- 3. Where to start: six tiles, same grid for All / नेपाली / English, portrait or landscape ---------- */
+.kstart5{
+  --kc:2;--kh:64px;--kg:8px;
+  display:grid!important;grid-auto-flow:row!important;
+  grid-template-columns:repeat(var(--kc),minmax(0,1fr))!important;
+  grid-template-rows:none!important;grid-auto-rows:var(--kh)!important;
+  gap:var(--kg)!important;overflow:visible!important;
+}
+.kstart5>a.k5{grid-row:auto!important;grid-column:auto!important;height:var(--kh)!important;min-height:0!important;max-height:var(--kh)!important;width:auto!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+.kstart5>a.k5:nth-child(n+7){display:none!important}
+.kstart5>a.k5-more{grid-column:1/-1!important;height:auto!important;max-height:none!important;display:block!important;text-align:center!important;padding:6px 0!important}
+.kstart5 .kx-pn{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;max-height:100%!important;overflow:hidden!important}
+@media (min-width:641px) and (max-width:1100px){.kstart5{--kc:3}}
+.kstart5+.kx-pg,.kstart5+.kx-bar{display:none!important}
+
+/* ---------- 4. compact header in landscape (short screens) ---------- */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1100px){
+  html body section.wrap>.hero{min-height:0!important;height:auto!important}
+}
+}

@@ -180,7 +180,7 @@
     });
   }
   function pagers() {
-    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs, .kxs3:not(.kxl)'), function (s) {
+    [].forEach.call(document.querySelectorAll('.three .col ol.klist.kxs, .kxs3'), function (s) {
       if (s.__kp) return;
       var bar = s.nextElementSibling, k = 0;
       while (bar && !bar.classList.contains('kx-bar') && k++ < 3) bar = bar.nextElementSibling;
@@ -189,7 +189,7 @@
       s.__kp = 1;
       /* "a-b of n": the tiles that are fully in view */
       var fix = function () {
-        var tiles = [].filter.call(s.children, function (c) { return c.matches('li, .kx-tile'); });
+        var tiles = [].filter.call(s.children, function (c) { return c.matches('li, .kx-tile') && (c.offsetWidth > 0 || !s.classList.contains('kxl')); });
         var n = tiles.length, w = s.getBoundingClientRect();
         if (!n || !w.width) return;
         var a = 0, b = 0;
@@ -320,7 +320,114 @@
     return true;
   }
 
+
+  /* label pages: the strip only holds the newest 20 posts. Load the whole label so the
+     Nepali/English switch and the order switch cover every post. */
+  var FULL = {};
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function lang(e) {
+    /* the label on a few posts is wrong (an English poem filed as Nepali): trust the writing itself */
+    var txt = ((e.title && e.title.$t) || '') + ' ' + ((e.summary && e.summary.$t) || '').slice(0, 300);
+    if (/[ऀ-ॿ]/.test(txt)) return 'ne';
+    return 'en';
+  }
+  function applyFull(st, reset) {
+    var mb = document.querySelector('.klsw button[aria-pressed=true]');
+    var mode = mb ? mb.getAttribute('data-m') : 'all';
+    var ob = document.querySelector('.kord button[aria-pressed=true]');
+    var rev = ob && ob.getAttribute('data-dir') === 'rev';
+    var n = st.tiles.length, rank = 0, ord = st.tiles.slice();
+    if (rev) ord.reverse();
+    ord.forEach(function (t, i) {
+      var ok = mode === 'all' || t.__l === mode;
+      if (t.classList.contains('klsw-off')) t.classList.remove('klsw-off');
+      var cur = t.style.getPropertyValue('display');
+      if (ok && cur) t.style.removeProperty('display');
+      else if (!ok && cur !== 'none') t.style.setProperty('display', 'none', 'important');
+      if (t.style.order !== String(i)) t.style.order = i;
+      if (ok) { rank++; var nn = t.querySelector('.kx-n'); if (nn && nn.textContent !== String(rank)) nn.textContent = rank; }
+    });
+    if (reset) st.el.scrollLeft = 0;
+  }
+  function syncFull(lab, es, force, reset) {
+    var el = document.querySelector('.kxs3.kxl');
+    if (!el || !el.children.length) return;
+    var have = {}, tpl = el.__tpl || el.children[0];
+    el.__tpl = tpl;
+    [].forEach.call(el.children, function (t) { var a = t.querySelector('a.tt'); if (a) have[pth(a.href)] = t; });
+    var tiles = [], added = 0;
+    es.forEach(function (e) {
+      var l = (e.link || []).filter(function (x) { return x.rel === 'alternate'; })[0];
+      if (!l) return;
+      var path = pth(l.href), t = have[path];
+      if (!t) {
+        added++;
+        t = tpl.cloneNode(true);
+        var title = (e.title && e.title.$t) || '', d = new Date(e.published.$t);
+        var img = e.media$thumbnail && e.media$thumbnail.url ? e.media$thumbnail.url.replace(/\/s\d+(-c)?\//, '/s160/') : '';
+        var sn = ((e.summary && e.summary.$t) || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+        [].forEach.call(t.querySelectorAll('a[href]'), function (a) { a.href = l.href; });
+        var cv = t.querySelector('.kx-cv'); if (cv) cv.setAttribute('aria-label', title);
+        var im = t.querySelector('.kx-cv img'); if (im && img) im.src = img;
+        var tt = t.querySelector('a.tt'); if (tt) tt.textContent = title;
+        var sp = t.querySelector('.kx-sn'); if (sp) sp.textContent = sn;
+        var pn = t.querySelector('.kx-pn p'); if (pn) pn.textContent = sn;
+        var dd = t.querySelector('.kx-meta .d');
+        if (dd) { dd.textContent = d.getDate() + ' ' + MON[d.getMonth()] + ' ’' + String(d.getFullYear()).slice(2); dd.title = d.toDateString(); }
+        var cats = (e.category || []).map(function (c) { return c.term; }).filter(function (c) { return !/^(lang-|pair-|top$)/.test(c); });
+        var ct = cats[0] || lab;
+        if (lang(e) === 'en') ct = ct.replace(/^Nepali\b/, 'English'); else ct = ct.replace(/^English\b/, 'Nepali');
+        [].forEach.call(t.querySelectorAll('.kx-cat, .kx-catm'), function (x) { x.textContent = ct; });
+        if (img) {
+          var big = img.replace('/s160/', '/s800/');
+          t.style.setProperty('--pbg', 'url("' + big + '")');
+          var pnn = t.querySelector('.kx-pn'); if (pnn) pnn.style.background = 'linear-gradient(rgba(26,18,14,.5),rgba(26,18,14,.64)),url("' + big + '") center/cover no-repeat,#3a2f28';
+        }
+        el.appendChild(t);
+      }
+      t.__l = lang(e);
+      [].forEach.call(t.querySelectorAll('.kx-cat, .kx-catm'), function (x) {
+        var v = x.textContent, w = t.__l === 'en' ? v.replace(/^Nepali\b/, 'English') : v.replace(/^English\b/, 'Nepali');
+        if (w !== v) x.textContent = w;
+      });
+      tiles.push(t);
+    });
+    applyFull({ el: el, tiles: tiles }, reset || added);
+    el.__kt = tiles;
+    if (!el.__ko) {
+      el.__ko = 1;
+      var tm;
+      new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); }, 0); })
+        .observe(el, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true });
+    }
+  }
+  function fullList() {
+    var m = location.pathname.match(/^\/search\/label\/([^\/]+)\/?$/);
+    if (!m || !document.querySelector('.kxs3.kxl') || !document.querySelector('.kctl')) return;
+    var lab = m[1], F = FULL[lab];
+    if (!F) {
+      F = FULL[lab] = { es: null };
+      fetch('/feeds/posts/summary/-/' + lab + '?alt=json&max-results=500').then(function (r) { return r.json(); }).then(function (j) {
+        F.es = (j.feed && j.feed.entry) || [];
+        syncFull(lab, F.es);
+      }).catch(function () { delete FULL[lab]; });
+      document.addEventListener('click', function (ev) {
+        if (!(ev.target.closest && ev.target.closest('.kctl')) || !F.es) return;
+        [30, 250, 700].forEach(function (ms) { setTimeout(function () { syncFull(lab, F.es, true, true); }, ms); });
+      }, true);
+      return;
+    }
+    if (F.es) syncFull(lab, F.es);
+  }
+
+  function twoCol() {
+    if (!/\/search\/label\/(Poetry|Literature|Letters|Stories)\b/i.test(location.pathname)) return;
+    var e = document.querySelectorAll('.kxs3.kxl');
+    for (var i = 0; i < e.length; i++) e[i].classList.add('kx2col');
+  }
+
   function init() {
+    twoCol(); setInterval(twoCol, 1000); fullList(); setInterval(fullList, 500);
     cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics();
     var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);

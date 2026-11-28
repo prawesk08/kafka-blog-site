@@ -410,6 +410,9 @@
     });
     if (reset) st.el.scrollLeft = 0;
   }
+  function sigOf(el) {
+    return el.children.length + '|' + [].map.call(el.children, function (c) { return (c.classList.contains('klsw-off') ? 1 : 0) + (c.classList.contains('klang-off') ? 1 : 0) + (c.classList.contains('kx-hid') ? 1 : 0) + c.style.display + c.style.order; }).join(',');
+  }
   function syncFull(lab, es, force, reset) {
     var el = document.querySelector('.kxs3.kxl');
     if (!el || !el.children.length) return;
@@ -484,7 +487,10 @@
       var tm;
       new MutationObserver(function (ms) {
         if (!ms.some(function (m) { var t = m.target; return !(t.nodeType === 1 && t.classList.contains('kx-n')) && !(t.nodeType === 3); })) return;
-        clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); }, 0); })
+        /* the core script rewrites tile classes/styles every 700 ms; only react when what we control (hidden / order) has changed */
+        var sig = sigOf(el);
+        if (sig === el.__sig) return;
+        clearTimeout(tm); tm = setTimeout(function () { syncFull(lab, es, true); el.__sig = sigOf(el); }, 0); })
         .observe(el, { attributes: true, attributeFilter: ['class', 'style'], subtree: true, childList: true });
     }
   }

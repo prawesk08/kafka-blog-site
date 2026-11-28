@@ -319,3 +319,6 @@ aside.side>.sbio,aside.side>.feedbox,aside.side .kxrow{display:none!important}
 .kxs3.kxl>.kx-tile>.kx-pn>p,.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>p,.three .col ol.klist.kxs>li>.kx-pn>p,.kxs3.kxt>.kx-tile:first-child>.kx-pn>p,.kstart5>a.k5>.kx-pn>p,.k3list>a.k5>.kx-pn>p{grid-column:1!important;grid-row:2!important;text-align:left!important;align-self:start!important;-webkit-line-clamp:2!important}
 .kxs3.kxl>.kx-tile>.kx-pn>.kx-go,.kxs3:not(.kxl)>.kx-tile:not(:first-child)>.kx-pn>.kx-go,.three .col ol.klist.kxs>li>.kx-pn>.kx-go,.kxs3.kxt>.kx-tile:first-child>.kx-pn>.kx-go,.kstart5>a.k5>.kx-pn>.kx-go,.k3list>a.k5>.kx-pn>.kx-go{grid-column:2!important;grid-row:1 / span 2!important;align-self:center!important;justify-self:end!important;position:static!important;margin:0!important;white-space:nowrap!important;padding:2px 9px!important;font-size:9px!important}
 }
+@layer kfix{
+.kx-pn>.kx-go,a.kx-go,.kstart5>a.k5>.kx-pn>.kx-go,.k3list>a.k5>.kx-pn>.kx-go,.kxs3 .kx-tile>.kx-pn>.kx-go{background:#a8665b!important;color:#fff!important;border:1px solid #a8665b!important;border-radius:999px!important;font-weight:700!important;text-decoration:none!important}
+}

@@ -386,6 +386,15 @@
         el.appendChild(t);
       }
       t.__l = lang(e);
+      /* own the number badge: the core script rewrites .kx-n over and over, which flickers */
+      var cvx = t.querySelector('.kx-cv');
+      if (cvx) {
+        var oldn = cvx.querySelector('.kx-n'); if (oldn) oldn.remove();
+        var kn = cvx.querySelector('.kf-n');
+        if (!kn) { kn = document.createElement('i'); kn.className = 'kf-n'; cvx.appendChild(kn); }
+        var num = String(tiles.length + 1);
+        if (kn.textContent !== num) kn.textContent = num;
+      }
       [].forEach.call(t.querySelectorAll('.kx-cat, .kx-catm'), function (x) {
         var v = x.textContent, w = t.__l === 'en' ? v.replace(/^Nepali\b/, 'English') : v.replace(/^English\b/, 'Nepali');
         if (w !== v) x.textContent = w;

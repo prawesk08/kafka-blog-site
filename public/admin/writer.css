@@ -7,8 +7,9 @@
 .kw-cl{position:relative;display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 6px;border:1px solid #cfd6e1;border-radius:5px;background:#fff;font:700 14px Georgia,serif;cursor:pointer}
 .kw-col{width:22px;height:20px;padding:0;border:0;background:none;cursor:pointer}
 .kw-hl span{background:#fff3a3;padding:0 3px}
-.kw-editor{min-height:460px}
-.kw-editor .ql-editor{min-height:460px;padding:26px 34px;font:400 18px/1.75 Lora,Georgia,serif;color:#1f2933;overflow-y:visible}
+.kw-editor{min-height:480px}
+.kw-editor .ql-editor{min-height:480px;padding:28px 36px;font:400 18px/1.8 Lora,'Noto Sans Devanagari',Georgia,serif;color:#1f1c18;overflow-y:visible}
+.kw-editor .ql-editor.ql-blank::before{color:#b7afa4;font-style:normal}
 .kw-editor .ql-editor img{max-width:100%;height:auto}
 .kw-editor .ql-editor p,.kw-editor .ql-editor h1,.kw-editor .ql-editor h2,.kw-editor .ql-editor h3{margin:0 0 1em}
 .kw-editor .ql-editor h1{font:700 2rem/1.2 Fraunces,Georgia,serif}.kw-editor .ql-editor h2{font:700 1.6rem/1.25 Fraunces,Georgia,serif}.kw-editor .ql-editor h3{font:600 1.3rem/1.3 Fraunces,Georgia,serif}

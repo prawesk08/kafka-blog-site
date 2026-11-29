@@ -40,6 +40,10 @@ const OWN = {
   },
 };
 
+// Films kept off the video sitemap and the Watch & Listen list. Empty: the owner wants every film listed (2026-11-29).
+const FILM_SKIP = new Set([]);
+const WL_PAGE = '/p/watch-and-listen.html';
+
 // Same rules as the film player in kafka-post.js (fromFlat)
 function typeOf(cat) { cat = String(cat || ''); return cat === 'documentaries' ? 'documentary' : /^letters/.test(cat) ? 'story' : 'poem'; }
 
@@ -49,6 +53,7 @@ export async function buildMediaData({ posts, out, site }) {
   const read = (p) => { const f = path.join(out, p.replace(/^\//, '')); return fs.existsSync(f) ? [f, fs.readFileSync(f, 'utf8')] : [null, null]; };
   const stats = { films: 0, noThumb: 0, noPost: 0, audio: 0 };
   const sitemap = [];
+  const listed = []; // films for the Watch & Listen ItemList
 
   {
     const cmap = (caps && caps.videos) || {};
@@ -98,6 +103,8 @@ export async function buildMediaData({ posts, out, site }) {
       }
       if (h !== html) fs.writeFileSync(f, h);
       stats.films++;
+      if (FILM_SKIP.has(p)) { stats.skipped = (stats.skipped || 0) + 1; continue; }
+      listed.push({ url, name: c.title || e.title || post.title, date: uploaded });
       if (!poster) { stats.noThumb++; console.warn('media-data: no thumbnail for ' + p + ', left out of the video sitemap'); continue; }
       const tags = keywords.slice(0, 32).map((k) => `      <video:tag>${esc(k)}</video:tag>`).join('\n');
       sitemap.push(`  <url>
@@ -134,11 +141,22 @@ ${tags}
     }
   }
 
+  // Watch & Listen: write the film ItemList into the page itself (id kpl-schema, so kafka-playlists.js skips its runtime copy).
+  if (listed.length) {
+    const [wf, wh] = read(WL_PAGE);
+    if (wh && !wh.includes('id="kpl-schema"')) {
+      listed.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Watch and Listen: films by Basava (बासभ)', url: site + WL_PAGE, numberOfItems: listed.length,
+        itemListElement: listed.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: x.url, name: x.name })) };
+      fs.writeFileSync(wf, wh.replace('</head>', `<script id="kpl-schema" type="application/ld+json">${ldText(ld)}</script></head>`));
+    }
+  }
+
   let sitemapWritten = false;
   if (sitemap.length) {
     fs.writeFileSync(path.join(out, 'video-sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${sitemap.join('\n')}\n</urlset>\n`);
     sitemapWritten = true;
   }
-  console.log(`media-data: ${stats.films} films (${sitemap.length} in video sitemap, ${stats.noThumb} without thumbnail, ${stats.noPost} without a post), ${stats.audio} audio pages`);
+  console.log(`media-data: ${stats.films} films (${sitemap.length} in video sitemap, ${stats.noThumb} without thumbnail, ${stats.noPost} without a post, ${stats.skipped || 0} skipped), ${listed.length} on Watch & Listen, ${stats.audio} audio pages`);
   return { sitemapWritten, films: sitemap.length };
 }

@@ -2146,13 +2146,13 @@ function start(){run();var t=0;new MutationObserver(function(){if(t)return;t=set
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
 //]]></script>
 <!-- v164: externalized theme JS hosted on Cloudflare Pages (assets.kafka.blog) -->
-<script defer='defer' src='https://assets.kafka.blog/kafka-core.js?v=243'/>
+<script defer='defer' src='https://assets.kafka.blog/kafka-core.js?v=244'/>
 <b:if cond='data:view.isPost'>
-<script defer='defer' src='https://assets.kafka.blog/kafka-post.js?v=202'/>
+<script defer='defer' src='https://assets.kafka.blog/kafka-post.js?v=205'/>
 </b:if>
 <script defer='defer' src='https://assets.kafka.blog/kafka-ui.js?v=188'/>
-<link href='https://assets.kafka.blog/kafka-collections.css?v=121' rel='stylesheet'/>
-<script defer='defer' src='https://assets.kafka.blog/kafka-collections.js?v=125'/>
+<link href='https://assets.kafka.blog/kafka-collections.css?v=122' rel='stylesheet'/>
+<script defer='defer' src='https://assets.kafka.blog/kafka-collections.js?v=127'/>
 <link href='/kafka-home-fix.css?v=30' rel='stylesheet'/>
 <script defer='defer' src='/kafka-home-fix.js?v=31'/>
 <script defer='defer' src='https://assets.kafka.blog/kafka-audio-schema.js?v=6'/>

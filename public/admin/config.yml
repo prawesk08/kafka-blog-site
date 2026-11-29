@@ -38,7 +38,7 @@ collections:
           - { name: language, label: Language, widget: select, options: [{ label: English, value: lang-en }, { label: Nepali, value: lang-ne }], default: lang-en }
           - { name: twin, label: "Bilingual twin URL (EN ↔ ने)", widget: string, required: false, hint: "Path of the paired English or Nepali post, e.g. /2026/11/roman-britannia-bhag-4-lamo-bidai.html" }
           - { name: series, label: "Series name", widget: string, required: false, hint: "e.g. Roman Britannia, Sumer, Smallpox in Nepal" }
-          - { name: series_part, label: "Series part number (Part 1 first)", widget: number, value_type: int, min: 1, required: false }
+          - { name: series_part, label: "Series part number (Part 1 first)", widget: string, required: false, hint: "e.g. 1, 2, 3" }
           - { name: tags, label: Tags, widget: list, required: false, hint: "Extra labels such as Kathmandu, Music. Press Enter after each." }
           - { name: dropcap, label: "Large first letter (drop cap)", widget: boolean, default: false, required: false }
       - name: image
@@ -62,7 +62,7 @@ collections:
         fields:
           - { name: synopsis, label: Synopsis, widget: text, required: false, hint: "Two sentences shown on cards and lists." }
           - { name: social, label: "Social media share message", widget: text, required: false, hint: "The text people see when shared on Facebook, WhatsApp, X, Instagram, or YouTube." }
-          - { name: share_channels, label: "Share connections", widget: select, multiple: true, required: false, options: ["Substack / RSS (follow.it)", "YouTube (@naharchowck)", "Instagram Reels (@naharchowck)", "TikTok Draft Inbox", "X / Bluesky", "Facebook"] }
+          - { name: share_channels, label: "Share connections", widget: select, multiple: true, default: [], required: false, options: ["Substack / RSS (follow.it)", "YouTube (@naharchowck)", "Instagram Reels (@naharchowck)", "TikTok Draft Inbox", "X / Bluesky", "Facebook"] }
       - name: seo
         label: "SEO & search metadata"
         widget: object

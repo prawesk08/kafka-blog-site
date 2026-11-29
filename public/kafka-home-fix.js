@@ -468,7 +468,7 @@
     var hasNe = tiles.some(function (t) { return t.__l === 'ne'; }), hasEn = tiles.some(function (t) { return t.__l === 'en'; });
     var swc = document.querySelector('.kctl .klsw');
     if (swc) {
-      var want = hasNe && hasEn;
+      var want = hasNe && hasEn && !document.querySelector('.kf-lang'); /* a series page has its own .kf-lang switch; showing both made the row jump 44px every few seconds */
       if (want && swc.style.display) swc.style.removeProperty('display');
       else if (!want && swc.style.display !== 'none') swc.style.setProperty('display', 'none', 'important');
       var kc = swc.parentNode;

@@ -27,6 +27,8 @@ try{Object.defineProperty(window,"KAFKA_CFG",{configurable:true,enumerable:true,
 
 {(D.view.isHomepage) ? (<Fragment><link as="image" fetchpriority="high" href="https://assets.kafka.blog/band/kafka-header-home@2x.webp" media="(min-resolution: 2dppx) and (min-width: 850px), (min-width: 1700px)" rel="preload" type="image/webp"></Fragment>) : null}
 
+<style is:inline>html.kxw .with-side{visibility:hidden}</style>
+<script is:inline>(function(){var p=location.pathname;if(p!=="/p/science.html"&&p!=="/p/history.html")return;var d=document.documentElement;d.classList.add("kxw");var done=0,t,mo=new MutationObserver(function(){if(!t&&document.querySelector(".kx-topics")&&document.querySelector(".kctl")&&document.querySelector(".page-meta"))t=setTimeout(go,250)});function go(){if(done)return;done=1;d.classList.remove("kxw");try{mo.disconnect()}catch(e){}}mo.observe(d,{childList:true,subtree:true});setTimeout(go,3500)})()</script>
 {(D.view.isPost && D.view.featuredImage) ? (<Fragment><link as="image" href={D.view.featuredImage} fetchpriority="high" rel="preload"></Fragment>) : null}
 {(D.view.isHomepage) ? (<Fragment><script is:inline>//
 try{if((!localStorage.getItem('kafka-seen')||sessionStorage.getItem('kafka-first'))&&!localStorage.getItem('kafka-welcome-off'))document.documentElement.classList.add('kfirst')}catch(e){}

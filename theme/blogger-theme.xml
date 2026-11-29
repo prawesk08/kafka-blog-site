@@ -21,6 +21,11 @@ try{Object.defineProperty(window,"KAFKA_CFG",{configurable:true,enumerable:true,
 <link href='https://img.kafka.blog' rel='dns-prefetch'/>
 <!-- v180: retina header art fetched early on the homepage, so it is ready before first paint -->
 <b:if cond='data:view.isHomepage'><link as='image' fetchpriority='high' href='https://assets.kafka.blog/band/kafka-header-home@2x.webp' media='(min-resolution: 2dppx) and (min-width: 850px), (min-width: 1700px)' rel='preload' type='image/webp'/></b:if>
+<!-- v1 (steady): hold the Science/History body until the topic tiles are built, so nothing drops -->
+<style>html.kxw .with-side{visibility:hidden}</style>
+<script>//<![CDATA[
+(function(){var p=location.pathname;if(p!=="/p/science.html"&&p!=="/p/history.html")return;var d=document.documentElement;d.classList.add("kxw");var done=0,t,mo=new MutationObserver(function(){if(!t&&document.querySelector(".kx-topics")&&document.querySelector(".kctl")&&document.querySelector(".page-meta"))t=setTimeout(go,250)});function go(){if(done)return;done=1;d.classList.remove("kxw");try{mo.disconnect()}catch(e){}}mo.observe(d,{childList:true,subtree:true});setTimeout(go,3500)})()
+//]]></script>
 <!-- v186: preload post featured image for faster mobile LCP -->
 <b:if cond='data:view.isPost and data:view.featuredImage'><link as='image' expr:href='data:view.featuredImage' fetchpriority='high' rel='preload'/></b:if>
 <b:if cond='data:view.isHomepage'><script>//<![CDATA[

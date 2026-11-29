@@ -259,26 +259,91 @@ async function oauthCallback(env, url, request) {
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Set-Cookie': 'k_oauth=; Path=/api; Max-Age=0' } });
 }
 
-// ---------------- visitor counts (Stats tab in /admin/) ----------------
-// A tiny script in every page sends one POST per real page view (bots rarely run it). We keep only a day,
-// a path and a count; no cookies, no IP addresses, nothing personal.
+// ---------------- visitor counts & rich analytics (Stats tab in /admin/) ----------------
+// A tiny script in every page sends one POST per real page view (bots rarely run it).
+// We store aggregate counts by day, hour, country, device, referrer, search term, and a rolling 2-hour realtime log.
+// No cookies, no IP addresses, nothing personally identifiable.
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pagespeed|curl|python|wget/i;
+let SCHEMA_READY = false;
+
+async function ensureStatsSchema(db) {
+  if (SCHEMA_READY || !db) return;
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS views_hourly (hour TEXT NOT NULL, path TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (hour, path))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS countries (day TEXT NOT NULL, code TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, code))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS search_terms (day TEXT NOT NULL, term TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, term))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS devices (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, kind))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS rt_hits (ts INTEGER NOT NULL, path TEXT NOT NULL, country TEXT NOT NULL, host TEXT NOT NULL, device TEXT NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_rt_hits_ts ON rt_hits(ts)'),
+  ]).catch(() => {});
+  SCHEMA_READY = true;
+}
+
+function detectDevice(ua) {
+  if (/ipad|tablet|playbook|silk/i.test(ua)) return 'Tablet';
+  if (/mobi|iphone|ipod|android/i.test(ua)) return 'Phone';
+  return 'Desktop';
+}
+
+function extractSearchTerm(rawPath, rawRef) {
+  try {
+    const pUrl = new URL(rawPath, SITE);
+    if (pUrl.pathname === '/search' || pUrl.pathname === '/search/') {
+      const q = (pUrl.searchParams.get('q') || '').trim().toLowerCase().slice(0, 120);
+      if (q) return q;
+    }
+  } catch {}
+  try {
+    if (rawRef) {
+      const rUrl = new URL(rawRef);
+      const q = (rUrl.searchParams.get('q') || rUrl.searchParams.get('query') || rUrl.searchParams.get('p') || '').trim().toLowerCase().slice(0, 120);
+      if (q) return q;
+    }
+  } catch {}
+  return '';
+}
+
 async function hit(env, ctx, request) {
   const cors = { 'Access-Control-Allow-Origin': SITE };
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' } });
-  if (request.method !== 'POST' || !env.DB || BOT.test(request.headers.get('User-Agent') || '')) return new Response(null, { status: 204, headers: cors });
+  const ua = request.headers.get('User-Agent') || '';
+  if (request.method !== 'POST' || !env.DB || BOT.test(ua)) return new Response(null, { status: 204, headers: cors });
   let b = {};
   try { b = JSON.parse(await request.text()); } catch { return new Response(null, { status: 204, headers: cors }); }
-  let path = String(b.p || '/').split(/[?#]/)[0].slice(0, 200);
+  const rawPath = String(b.p || '/');
+  let path = rawPath.split(/[?#]/)[0].slice(0, 200);
   if (!path.startsWith('/') || path.startsWith('/admin') || path.startsWith('/api')) return new Response(null, { status: 204, headers: cors });
-  const day = new Date().toISOString().slice(0, 10);
+
+  const now = new Date();
+  const ts = Math.floor(now.getTime() / 1000);
+  const day = now.toISOString().slice(0, 10);
+  const hour = now.toISOString().slice(0, 13);
+  const country = String((request.cf && request.cf.country) || 'XX').toUpperCase().slice(0, 4);
+  const device = detectDevice(ua);
+  const rawRef = String(b.r || '');
   let host = '';
-  try { host = new URL(String(b.r || '')).hostname.replace(/^www\./, ''); } catch {}
+  try { host = new URL(rawRef).hostname.replace(/^www\./, ''); } catch {}
   if (host === 'kafka.blog') host = '';
-  const up = 'INSERT INTO %T (day, %C, n) VALUES (?1, ?2, 1) ON CONFLICT(day, %C) DO UPDATE SET n = n + 1';
-  const st = [env.DB.prepare(up.replace('%T', 'views').replace(/%C/g, 'path')).bind(day, path)];
-  st.push(env.DB.prepare(up.replace('%T', 'refs').replace(/%C/g, 'host')).bind(day, host || '(direct)'));
-  ctx.waitUntil(env.DB.batch(st).catch(() => {}));
+  const refHost = host || '(direct)';
+  const term = extractSearchTerm(rawPath, rawRef);
+
+  ctx.waitUntil((async () => {
+    await ensureStatsSchema(env.DB);
+    const up = 'INSERT INTO %T (%K, %C, n) VALUES (?1, ?2, 1) ON CONFLICT(%K, %C) DO UPDATE SET n = n + 1';
+    const st = [
+      env.DB.prepare(up.replace('%T', 'views').replace(/%K/g, 'day').replace(/%C/g, 'path')).bind(day, path),
+      env.DB.prepare(up.replace('%T', 'refs').replace(/%K/g, 'day').replace(/%C/g, 'host')).bind(day, refHost),
+      env.DB.prepare(up.replace('%T', 'views_hourly').replace(/%K/g, 'hour').replace(/%C/g, 'path')).bind(hour, path),
+      env.DB.prepare(up.replace('%T', 'countries').replace(/%K/g, 'day').replace(/%C/g, 'code')).bind(day, country),
+      env.DB.prepare(up.replace('%T', 'devices').replace(/%K/g, 'day').replace(/%C/g, 'kind')).bind(day, device),
+      env.DB.prepare('INSERT INTO rt_hits (ts, path, country, host, device) VALUES (?1, ?2, ?3, ?4, ?5)').bind(ts, path, country, refHost, device),
+      env.DB.prepare('DELETE FROM rt_hits WHERE ts < ?1').bind(ts - 7200),
+    ];
+    if (term) {
+      st.push(env.DB.prepare(up.replace('%T', 'search_terms').replace(/%K/g, 'day').replace(/%C/g, 'term')).bind(day, term));
+    }
+    await env.DB.batch(st);
+  })().catch(() => {}));
   return new Response(null, { status: 204, headers: cors });
 }
 
@@ -296,17 +361,107 @@ async function allowed(request) {
   OK.set(tok, Date.now() + 600000);
   return true;
 }
+
 async function stats(env, request, url) {
   const h = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
   if (!(await allowed(request))) return new Response('{"error":"not allowed"}', { status: 401, headers: h });
   if (!env.DB) return new Response('{"error":"no database"}', { status: 500, headers: h });
-  const days = Math.min(Math.max(+url.searchParams.get('days') || 30, 1), 365);
-  const from = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
-  const [daily, top, refs, first] = await env.DB.batch([
+  await ensureStatsSchema(env.DB);
+
+  const nowMs = Date.now();
+  const nowSec = Math.floor(nowMs / 1000);
+  const rawRange = (url.searchParams.get('range') || '').toLowerCase();
+  const legacyDays = +url.searchParams.get('days');
+  const range = ['realtime', 'hour', 'day', 'week', 'month', '90d'].includes(rawRange)
+    ? rawRange
+    : (legacyDays === 7 ? 'week' : legacyDays === 90 ? '90d' : legacyDays === 1 ? 'day' : 'month');
+
+  const [liveCountR, liveFeedR, firstR] = await env.DB.batch([
+    env.DB.prepare('SELECT COUNT(*) AS n FROM rt_hits WHERE ts >= ?1').bind(nowSec - 300),
+    env.DB.prepare('SELECT ts, path, country, host, device FROM rt_hits WHERE ts >= ?1 ORDER BY ts DESC LIMIT 12').bind(nowSec - 1800),
+    env.DB.prepare('SELECT MIN(day) AS d FROM views'),
+  ]);
+  const liveNow = (liveCountR.results[0] && liveCountR.results[0].n) || 0;
+  const liveFeed = liveFeedR.results || [];
+  const since = (firstR.results[0] && firstR.results[0].d) || null;
+
+  if (range === 'realtime' || range === 'hour') {
+    const windowSec = range === 'realtime' ? 1800 : 3600;
+    const stepSec = range === 'realtime' ? 300 : 600;
+    const cutoff = nowSec - windowSec;
+    const [rowsR, topR, refsR, countriesR, devicesR, termsR] = await env.DB.batch([
+      env.DB.prepare('SELECT CAST(((ts - ?1) / ?2) AS INTEGER) AS b, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY b ORDER BY b').bind(cutoff, stepSec),
+      env.DB.prepare('SELECT path, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY path ORDER BY n DESC LIMIT 20').bind(cutoff),
+      env.DB.prepare('SELECT host, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY host ORDER BY n DESC LIMIT 12').bind(cutoff),
+      env.DB.prepare('SELECT country AS code, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY country ORDER BY n DESC LIMIT 15').bind(cutoff),
+      env.DB.prepare('SELECT device AS kind, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY device ORDER BY n DESC').bind(cutoff),
+      env.DB.prepare('SELECT term, SUM(n) AS n FROM search_terms WHERE day = ?1 GROUP BY term ORDER BY n DESC LIMIT 15').bind(new Date(nowMs).toISOString().slice(0, 10)),
+    ]);
+    const bucketCount = Math.floor(windowSec / stepSec);
+    const map = {};
+    (rowsR.results || []).forEach((x) => { map[x.b] = x.n; });
+    const buckets = [];
+    for (let i = 0; i < bucketCount; i++) {
+      const minsAgo = Math.round(((bucketCount - 1 - i) * stepSec) / 60);
+      buckets.push({ label: minsAgo === 0 ? 'Now' : `-${minsAgo}m`, n: map[i] || 0 });
+    }
+    return new Response(JSON.stringify({
+      range, since, liveNow, liveFeed, buckets,
+      top: topR.results || [], refs: refsR.results || [],
+      countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
+    }), { headers: h });
+  }
+
+  if (range === 'day') {
+    const startHourMs = nowMs - 23 * 3600 * 1000;
+    const fromHour = new Date(startHourMs).toISOString().slice(0, 13);
+    const today = new Date(nowMs).toISOString().slice(0, 10);
+    const yesterday = new Date(nowMs - 86400000).toISOString().slice(0, 10);
+    const [hourlyR, topR, refsR, countriesR, devicesR, termsR] = await env.DB.batch([
+      env.DB.prepare('SELECT hour, SUM(n) AS n FROM views_hourly WHERE hour >= ?1 GROUP BY hour ORDER BY hour').bind(fromHour),
+      env.DB.prepare('SELECT path, SUM(n) AS n FROM views_hourly WHERE hour >= ?1 GROUP BY path ORDER BY n DESC LIMIT 25').bind(fromHour),
+      env.DB.prepare('SELECT host, SUM(n) AS n FROM refs WHERE day >= ?1 GROUP BY host ORDER BY n DESC LIMIT 12').bind(yesterday),
+      env.DB.prepare('SELECT code, SUM(n) AS n FROM countries WHERE day >= ?1 GROUP BY code ORDER BY n DESC LIMIT 15').bind(yesterday),
+      env.DB.prepare('SELECT kind, SUM(n) AS n FROM devices WHERE day >= ?1 GROUP BY kind ORDER BY n DESC').bind(yesterday),
+      env.DB.prepare('SELECT term, SUM(n) AS n FROM search_terms WHERE day >= ?1 GROUP BY term ORDER BY n DESC LIMIT 15').bind(yesterday),
+    ]);
+    const map = {};
+    (hourlyR.results || []).forEach((x) => { map[x.hour] = x.n; });
+    const buckets = [];
+    for (let i = 0; i < 24; i++) {
+      const d = new Date(startHourMs + i * 3600 * 1000);
+      const key = d.toISOString().slice(0, 13);
+      buckets.push({ label: key.slice(11, 13) + ':00', key, n: map[key] || 0 });
+    }
+    return new Response(JSON.stringify({
+      range, from: today, since, liveNow, liveFeed, buckets,
+      top: topR.results || [], refs: refsR.results || [],
+      countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
+    }), { headers: h });
+  }
+
+  const days = range === 'week' ? 7 : range === '90d' ? 90 : 30;
+  const from = new Date(nowMs - (days - 1) * 86400000).toISOString().slice(0, 10);
+  const [dailyR, topR, refsR, countriesR, devicesR, termsR] = await env.DB.batch([
     env.DB.prepare('SELECT day, SUM(n) AS n FROM views WHERE day >= ?1 GROUP BY day ORDER BY day').bind(from),
     env.DB.prepare('SELECT path, SUM(n) AS n FROM views WHERE day >= ?1 GROUP BY path ORDER BY n DESC LIMIT 25').bind(from),
     env.DB.prepare('SELECT host, SUM(n) AS n FROM refs WHERE day >= ?1 GROUP BY host ORDER BY n DESC LIMIT 12').bind(from),
-    env.DB.prepare('SELECT MIN(day) AS d FROM views'),
+    env.DB.prepare('SELECT code, SUM(n) AS n FROM countries WHERE day >= ?1 GROUP BY code ORDER BY n DESC LIMIT 15').bind(from),
+    env.DB.prepare('SELECT kind, SUM(n) AS n FROM devices WHERE day >= ?1 GROUP BY kind ORDER BY n DESC').bind(from),
+    env.DB.prepare('SELECT term, SUM(n) AS n FROM search_terms WHERE day >= ?1 GROUP BY term ORDER BY n DESC LIMIT 15').bind(from),
   ]);
-  return new Response(JSON.stringify({ from, since: first.results[0] && first.results[0].d, daily: daily.results, top: top.results, refs: refs.results }), { headers: h });
+  const map = {};
+  (dailyR.results || []).forEach((x) => { map[x.day] = x.n; });
+  const t0 = Date.parse(from);
+  const buckets = [];
+  for (let i = 0; i < days; i++) {
+    const k = new Date(t0 + i * 86400000).toISOString().slice(0, 10);
+    buckets.push({ label: k.slice(5), key: k, n: map[k] || 0 });
+  }
+  return new Response(JSON.stringify({
+    range, from, since, liveNow, liveFeed, buckets,
+    daily: dailyR.results || [],
+    top: topR.results || [], refs: refsR.results || [],
+    countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
+  }), { headers: h });
 }

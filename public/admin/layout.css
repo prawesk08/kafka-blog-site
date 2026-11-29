@@ -1,16 +1,152 @@
-/* Field order in config.yml: 1 title, 2 subtitle, 3 date, 4 draft, 5-8 settings groups, 9 body */
-.kform{display:flow-root;max-width:1240px!important;width:100%;margin:0 auto!important;padding:18px 26px 60px!important}
-.kform>:nth-child(n+5):nth-child(-n+8)>label{display:none}
-.kform>:nth-child(3),.kform>:nth-child(4),.kform>:nth-child(5),.kform>:nth-child(6),.kform>:nth-child(7),.kform>:nth-child(8){float:right;clear:right;width:330px;margin:0 0 12px 24px!important}
-.kform>:nth-child(9){margin-right:358px!important}
-.kform>:nth-child(n+5):nth-child(-n+8){background:#fff;border:1px solid #e6dfcf;border-radius:6px;padding:4px 12px}
-@media (max-width:1100px){
-  .kform>:nth-child(n+3):nth-child(-n+8){float:none;width:auto;margin:0 0 12px 0!important}
-  .kform>:nth-child(9){margin-right:0!important}
+/* Substack-clean writing canvas + collapsible WordPress-style right inspector
+ * Field order in config.yml: 1 title, 2 subtitle, 3 date, 4 draft, 5-8 settings groups, 9 body
+ */
+.kform {
+  display: flow-root;
+  max-width: 1180px !important;
+  width: 100%;
+  margin: 0 auto !important;
+  padding: 26px 28px 96px !important;
+  transition: max-width 0.2s ease;
 }
-@media (max-width:700px){
-  [class*="NoPreviewContainer"],[class*="EditorContainer"],[class*="PreviewPaneContainer"]{min-width:0!important;width:100%!important;max-width:100%!important}
-  .kform{padding:12px!important;box-sizing:border-box}
-  .kform>*{float:none!important;width:auto!important;max-width:100%!important;margin:0 0 12px 0!important;box-sizing:border-box}
-  .kform input,.kform textarea,.kform select{max-width:100%;box-sizing:border-box}
+
+.kform > :nth-child(n+5):nth-child(-n+8) > label { display: none; }
+
+/* Right WordPress-style Inspector column */
+.kform > :nth-child(3),
+.kform > :nth-child(4),
+.kform > :nth-child(5),
+.kform > :nth-child(6),
+.kform > :nth-child(7),
+.kform > :nth-child(8) {
+  float: right;
+  clear: right;
+  width: 332px;
+  margin: 0 0 12px 28px !important;
+}
+
+/* Main Substack-clean writing column */
+.kform > :nth-child(1),
+.kform > :nth-child(2),
+.kform > :nth-child(9) {
+  margin-right: 364px !important;
+}
+
+/* Focus mode when right Inspector is collapsed (via bottom-right Settings button) */
+.kform.kform-focus {
+  max-width: 780px !important;
+}
+.kform.kform-focus > :nth-child(3),
+.kform.kform-focus > :nth-child(4),
+.kform.kform-focus > :nth-child(5),
+.kform.kform-focus > :nth-child(6),
+.kform.kform-focus > :nth-child(7),
+.kform.kform-focus > :nth-child(8) {
+  display: none !important;
+}
+.kform.kform-focus > :nth-child(1),
+.kform.kform-focus > :nth-child(2),
+.kform.kform-focus > :nth-child(9) {
+  margin-right: 0 !important;
+}
+
+/* Substack-style Author Pill row injected under subtitle */
+.k-author-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 18px;
+}
+.k-author-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f0ebe2;
+  border: 1px solid rgba(88, 76, 62, 0.16);
+  font: 500 13px/1.6 'Noto Sans Devanagari', Inter, sans-serif;
+  color: #2b2620;
+}
+
+/* Subtle bottom status & Settings drawer bar (Substack-style) */
+.k-ed-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 20px;
+  background: rgba(250, 248, 244, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(88, 76, 62, 0.14);
+  font: 500 12.5px Inter, sans-serif;
+  color: #6b6156;
+}
+.k-ed-footer .k-wc {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1ece4;
+  border: 1px solid rgba(88, 76, 62, 0.14);
+}
+.k-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(88, 76, 62, 0.22);
+  background: #fdfcf9;
+  color: #1f1c18;
+  font: 600 12.5px Inter, sans-serif;
+  cursor: pointer;
+}
+.k-settings-btn:hover { background: #f3efe8; }
+.k-settings-btn.on {
+  background: rgba(166, 82, 70, 0.11);
+  border-color: rgba(166, 82, 70, 0.32);
+  color: #a65246;
+}
+
+@media (max-width: 1100px) {
+  .kform > :nth-child(n+3):nth-child(-n+8) {
+    float: none;
+    width: auto;
+    margin: 0 0 12px 0 !important;
+  }
+  .kform > :nth-child(1),
+  .kform > :nth-child(2),
+  .kform > :nth-child(9) {
+    margin-right: 0 !important;
+  }
+}
+
+@media (max-width: 700px) {
+  [class*="NoPreviewContainer"],
+  [class*="EditorContainer"],
+  [class*="PreviewPaneContainer"] {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .kform {
+    padding: 12px 12px 84px !important;
+    box-sizing: border-box;
+  }
+  .kform > * {
+    float: none !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 0 12px 0 !important;
+    box-sizing: border-box;
+  }
+  .kform input, .kform textarea, .kform select {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
 }

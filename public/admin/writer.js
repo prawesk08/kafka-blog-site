@@ -108,7 +108,7 @@
       var editorEl = el('div', { class: 'kw-editor' }), src = el('textarea', { class: 'kw-src', spellcheck: 'false' });
       src.style.display = 'none';
       host.appendChild(bar); host.appendChild(editorEl); host.appendChild(src);
-      q = this.quill = new Quill(editorEl, { modules: { history: { userOnly: true } }, formats: ['bold', 'italic', 'underline', 'strike', 'link', 'header', 'list', 'indent', 'blockquote', 'align', 'color', 'background', 'font', 'size', 'lineheight', 'spaceafter', 'kpull', 'khl', 'kfig', 'kvideo', 'image', 'script'] });
+      q = this.quill = new Quill(editorEl, { placeholder: 'Start writing…', modules: { history: { userOnly: true } }, formats: ['bold', 'italic', 'underline', 'strike', 'link', 'header', 'list', 'indent', 'blockquote', 'align', 'color', 'background', 'font', 'size', 'lineheight', 'spaceafter', 'kpull', 'khl', 'kfig', 'kvideo', 'image', 'script'] });
       editorEl.classList.add('kw-body');
       if (this.props.value) q.clipboard.dangerouslyPasteHTML(this.props.value, 'silent');
       this.last = this.props.value || '';

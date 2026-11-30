@@ -11,6 +11,17 @@ import { lookup } from './redirects.js';
 const SITE = 'https://www.kafka.blog';
 
 export default {
+  // Every 15 minutes: if a post dated in the future has just come due, rebuild so it appears by itself.
+  // Only within the hour after its date, so a failing build is tried a few times and then left alone.
+  async scheduled(event, env, ctx) {
+    if (!env.DEPLOY_HOOK_URL) return;
+    try {
+      const d = await (await env.ASSETS.fetch(new URL('/_admin/index.json', SITE))).json();
+      const now = Date.now(), built = Date.parse(d.built);
+      const due = (d.posts || []).some((p) => { const t = Date.parse(p.date); return !p.draft && t > built && t <= now && now - t < 3600000; });
+      if (due) await fetch(env.DEPLOY_HOOK_URL, { method: 'POST' });
+    } catch (e) { console.warn('scheduled rebuild check failed: ' + e.message); }
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     // after the move: kafka.blog -> www.kafka.blog, like Blogger did
@@ -36,6 +47,7 @@ export default {
     if (path === '/api/auth') return oauthStart(env, url);
     if (path === '/api/hit') return hit(env, ctx, request);
     if (path === '/api/stats') return stats(env, request, url);
+    if (path === '/api/rebuild') return rebuild(env, request);
     if (path === '/api/callback') return oauthCallback(env, url, request);
     if (path.startsWith('/feeds/')) return feeds(env, url, path, q);
     if ((m0 = path.match(/^\/__proxy\/(assets|audio)\/(.*)$/))) {
@@ -389,6 +401,24 @@ async function allowed(request) {
   if (!j.permissions || !(j.permissions.push || j.permissions.admin)) return false;
   OK.set(tok, Date.now() + 600000);
   return true;
+}
+
+// The new admin's Publish button: start a rebuild of the site, so a saved post goes live without the dashboard.
+// DEPLOY_HOOK_URL is a Worker secret (the Deploy Hook made under Settings > Builds). Without it this answers
+// "not set up" and the admin simply says the post shows after the next rebuild.
+async function rebuild(env, request) {
+  const h = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+  if (request.method !== 'POST') return new Response('{"error":"POST only"}', { status: 405, headers: h });
+  if (!(await allowed(request))) return new Response('{"error":"not allowed"}', { status: 401, headers: h });
+  if (!env.DEPLOY_HOOK_URL) return new Response('{"error":"not set up"}', { status: 501, headers: h });
+  try {
+    const r = await fetch(env.DEPLOY_HOOK_URL, { method: 'POST' });
+    const j = await r.json().catch(() => ({}));
+    const ok = r.ok && j.success !== false;
+    return new Response(JSON.stringify({ ok, build: (j.result && j.result.build_uuid) || '' }), { status: ok ? 200 : 502, headers: h });
+  } catch (e) {
+    return new Response('{"error":"could not reach the build service"}', { status: 502, headers: h });
+  }
 }
 
 async function stats(env, request, url) {

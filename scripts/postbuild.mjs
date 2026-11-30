@@ -25,6 +25,8 @@ const thumb = (u) => {
   if ((m = u.match(/^(https:\/\/(?:lh\d\.googleusercontent\.com|img\.kafka\.blog\/googleusercontent\.com)\/d\/[^=?#]+)(?:=([^?#]*))?/))) return m[1] + '=s72' + (m[2] ? '-' + m[2] : '') + '-c';
   if ((m = u.match(/^(https:\/\/(?:blogger\.googleusercontent\.com|img\.kafka\.blog\/blogger\.googleusercontent\.com)\/img\/.+?)\/(s\d+|w\d+-h\d+[^/]*|[^/]*-rw)\/([^/]+)$/))) return `${m[1]}/s72-${/^s\d+$/.test(m[2]) ? 'c' : m[2] + '-c'}/${m[3]}`;
   if ((m = u.match(/^(https:\/\/(?:blogger\.googleusercontent\.com|img\.kafka\.blog\/blogger\.googleusercontent\.com)\/img\/[^=]+?)(=[^/]*)?$/))) return m[1] + '=s72-c';
+  /* pictures hosted on the site itself (/media/...) cannot be resized by URL: hand the picture over as it is, so the post still gets a cover */
+  if ((m = u.match(/^(?:https:\/\/(?:www\.)?kafka\.blog)?(\/media\/[^?#]+\.(?:webp|jpe?g|png|avif))$/i))) return SITE + m[1];
   return null;
 };
 const summary = (html) => plainText(html.replace(/<\/p>/gi, '')).replace(/\s+/g, ' ').trim().slice(0, 400);
@@ -115,6 +117,8 @@ w('robots.txt', `User-agent: Mediapartners-Google\nDisallow: \n\nUser-agent: *\n
 w('ads.txt', 'google.com, pub-9227280103943233, DIRECT, f08c47fec0942fa0\n');
 
 // ---------- list index for the Worker (search, paging) ----------
+/* the standfirst of each post that has one (the italic line under the headline), for the subtitle line on tiles */
+{ const subs = {}; for (const p of posts) { const b = String(p.body || ''); const m = b.match(/class="kafka-subtitle"[^>]*>([\s\S]*?)<\//) || b.match(/^\s*<p[^>]*>\s*<em>([\s\S]*?)<\/em>\s*<\/p>/); const t = m ? plainText(m[1]).replace(/\s+/g, ' ').trim() : ''; if (t && t.length <= 160) subs[new URL(p.href).pathname] = t; } w('post-subs.json', JSON.stringify(subs)); }
 w('_kidx.json', JSON.stringify(posts.map((p) => ({ i: p.id, u: p.href, t: p.title, d: p.date.iso8601, ds: String(p.date), l: p.labelNames, f: p.featuredImage, s: p.snippets.short, q: (p.title + ' ' + plainText(p.body).slice(0, 4000) + ' ' + p.labelNames.join(' ')).toLowerCase() }))));
 
 // ---------- page-level fixes written into the built HTML ----------

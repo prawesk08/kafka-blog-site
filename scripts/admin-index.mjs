@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
+import { execSync } from 'node:child_process';
 
 const AUDIO = 'https://audio.kafka.blog/';
 const walk = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])) : []);
@@ -81,8 +82,15 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
   const bySeries = {};
   for (const p of posts) if (p.series && !p.draft) (bySeries[p.series + '|' + p.lang] ||= []).push(p);
   for (const list of Object.values(bySeries)) list.sort((a, b) => a.date.localeCompare(b.date)).forEach((p, i) => { p.part = i + 1; });
+  // some pairs are not labelled: the theme keeps them in a path map (window.KAFKA_PATH_PAIRS)
+  let pathPairs = {};
+  try {
+    const m = /window\.KAFKA_PATH_PAIRS=(\{[^}]*\})/.exec(fs.readFileSync('src/layouts/Theme.astro', 'utf8'));
+    if (m) pathPairs = JSON.parse(m[1]);
+  } catch (e) { console.warn('admin-index: could not read the theme pair map (' + e.message + ')'); }
+  const byPath = Object.fromEntries(posts.map((p) => [p.path, p]));
   for (const p of posts) {
-    const t = p.pair ? (byPair[p.pair] || []).find((o) => o !== p) : null;
+    const t = (p.pair ? (byPair[p.pair] || []).find((o) => o !== p) : null) || byPath[pathPairs[p.path]] || null;
     p.twin = t ? { path: t.path, title: t.title } : null;
     const a = audio && audio[p.path], f = films && films[p.path];
     p.audio = a ? { f: !!a.f, m: !!a.m } : null;
@@ -111,8 +119,14 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
   const filmList = films && typeof films === 'object'
     ? Object.entries(films).map(([p, f]) => ({ path: p, title: f.title || '', lang: f.l || '', seconds: f.duration || 0, wide: !!f.v16, tall: !!f.v9 }))
     : null;
+  // which commit this build is made from, so the admin can tell when a saved post has reached the site
+  // (on a manually started build the variable holds the branch name, so only a full commit id counts)
+  const isSha = (v) => /^[0-9a-f]{40}$/.test(v);
+  let commit = process.env.WORKERS_CI_COMMIT_SHA || '';
+  if (!isSha(commit)) { try { commit = execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) { commit = ''; } }
+  if (!isSha(commit)) commit = '';
   const data = {
-    built: new Date().toISOString(),
+    built: new Date().toISOString(), commit,
     posts: posts.sort((a, b) => b.date.localeCompare(a.date)),
     pages: pages.sort((a, b) => a.title.localeCompare(b.title)),
     pics, films: filmList, audioKnown: !!audio,
@@ -120,6 +134,7 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
   const file = path.join(out, '_admin', 'index.json');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(data));
+  fs.writeFileSync(path.join(out, '_admin', 'build.json'), JSON.stringify({ built: data.built, commit }));
   console.log(`admin-index: ${posts.length} posts, ${pages.length} pages, ${pics.length} pictures`);
   return data;
 }

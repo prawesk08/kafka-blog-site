@@ -1,0 +1,541 @@
+/* The new editor (/admin/next/#/edit/<file> and #/new/<lang>), phase 2.
+   It edits the post's own HTML in place, so everything it does not touch stays exactly as it was written.
+   Rules it keeps:
+   - A post is only opened as text when its HTML survives being read and written back unchanged. If not (or if it
+     carries scripts, styles or drawings, as many pages do), it opens as HTML source instead and nothing is rewritten.
+   - If the text was not edited, the body is saved byte for byte as it was loaded.
+   - Saving commits the file to the branch the site builds from. The site shows it after the next rebuild. */
+(function () {
+  'use strict';
+  var REPO = 'prawesk08/kafka-blog-site', BRANCH = 'astro-migration', API = 'https://api.github.com/repos/' + REPO + '/contents/';
+  var yaml = window.jsyaml;
+  var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var icon = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var IC = {
+    back: icon('<path d="M15 18l-6-6 6-6"/>'), gear: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'),
+    link: icon('<path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/>'),
+    pic: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 7"/>'),
+    ul: icon('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+    ol: icon('<path d="M10 6h10M10 12h10M10 18h10M4 4v4M3 8h2M3 13h2l-2 3h2"/>'),
+    undo: icon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'), redo: icon('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>'),
+    plus: icon('<path d="M12 5v14M5 12h14"/>'), code: icon('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>'),
+  };
+
+  // ---------- text <-> bytes, front matter ----------
+  var b64dec = function (s) { var bin = atob(s.replace(/\s/g, '')), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder('utf-8').decode(u); };
+  var b64enc = function (s) { var u = new TextEncoder().encode(s), bin = ''; for (var i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin); };
+  function split(raw) {
+    var m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
+    if (!m) throw new Error('This file has no settings block at the top, so it cannot be edited here.');
+    // CORE_SCHEMA keeps dates as the text they were written as
+    return { fmText: m[1], fm: yaml.load(m[1], { schema: yaml.CORE_SCHEMA }) || {}, body: m[2] };
+  }
+  // written with the full schema, so text that looks like a date or a number keeps its quotes
+  // lists keep the indent the file already uses, so a save does not rewrite lines that did not change
+  var dump = function (fm, like) { return yaml.dump(fm, { lineWidth: -1, quotingType: "'", noRefs: true, noArrayIndent: !/^  - /m.test(like || '') }).replace(/\n$/, ''); };
+
+  // ---------- the body as an editable page ----------
+  var UNSAFE = 'script,style,svg,iframe,object,embed,form,template,noscript,link,meta';
+  var SUB_SEL = 'p.kafka-subtitle, p[style^="color:#555;font-size:1.05em"]';
+  var frag = function (html) { var t = document.createElement('template'); t.innerHTML = html; return t; };
+  // Can this HTML be read and written back without changing what a browser builds from it?
+  function roundTrips(html) {
+    var a = frag(html);
+    if (a.content.querySelector(UNSAFE)) return false;
+    var b = frag(a.innerHTML);
+    return a.content.isEqualNode(b.content);
+  }
+  var SYS = /^(lang-|pair-|series-)|^(Nepali|English)$/;
+
+  // ---------- GitHub ----------
+  function gh(token) {
+    var call = function (path, opt) {
+      opt = opt || {};
+      opt.headers = Object.assign({ Authorization: 'token ' + token, Accept: 'application/vnd.github+json' }, opt.headers || {});
+      return fetch(API + path.split('/').map(encodeURIComponent).join('/') + (opt.method ? '' : '?ref=' + BRANCH + '&t=' + Date.now()), opt).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) { var e = new Error(r.status === 404 ? 'not found' : r.status === 409 || r.status === 422 ? 'changed elsewhere' : (j.message || 'GitHub said ' + r.status)); e.status = r.status; throw e; }
+          return j;
+        });
+      });
+    };
+    return {
+      read: function (path) { return call(path).then(function (j) { return { sha: j.sha, text: b64dec(j.content || '') }; }); },
+      write: function (path, text, sha, message) {
+        var body = { message: message, content: b64enc(text), branch: BRANCH }; if (sha) body.sha = sha;
+        return call(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (j) { return j.content.sha; });
+      },
+    };
+  }
+
+  // ---------- small dialogs (no browser prompts) ----------
+  function ask(title, fields, okLabel) {
+    return new Promise(function (resolve) {
+      var d = document.createElement('dialog'); d.className = 'kx-dlg';
+      d.innerHTML = '<form method="dialog"><h2>' + esc(title) + '</h2>' + fields.map(function (f, i) {
+        if (f.note) return '<p class="t2">' + esc(f.note) + '</p>';
+        var id = 'kxf' + i;
+        return '<label class="lbl" for="' + id + '">' + esc(f.label) + '</label>' + (f.rows
+          ? '<textarea class="inp" id="' + id + '" name="' + f.name + '" rows="' + f.rows + '"' + (f.ne ? ' lang="ne"' : '') + '>' + esc(f.value || '') + '</textarea>'
+          : '<input class="inp" id="' + id + '" name="' + f.name + '" value="' + esc(f.value || '') + '" placeholder="' + esc(f.placeholder || '') + '"' + (f.list ? ' list="' + f.list + '"' : '') + '>');
+      }).join('') + '<div class="bar end"><button type="button" class="btn sm" value="cancel">Cancel</button><button type="submit" class="btn sm dark" value="ok">' + esc(okLabel || 'OK') + '</button></div></form>';
+      document.body.appendChild(d);
+      var done = function (v) { d.close(); d.remove(); resolve(v); };
+      $('button[value=cancel]', d).onclick = function () { done(null); };
+      d.addEventListener('cancel', function (e) { e.preventDefault(); done(null); });
+      $('form', d).addEventListener('submit', function (e) { e.preventDefault(); var o = {}; fields.forEach(function (f) { if (f.name) o[f.name] = $('[name="' + f.name + '"]', d).value.trim(); }); done(o); });
+      d.showModal();
+    });
+  }
+  var confirmBox = function (title, note, ok) { return ask(title, [{ note: note }], ok).then(function (v) { return !!v; }); };
+
+  // =====================================================================================================
+  function mount(app, o) {
+    var D = o.data, api = gh(o.token), isNew = !o.file;
+    var st = { file: o.file || '', sha: '', fm: {}, fmText: '', body: '', mode: 'text', view: 'write', drawer: window.innerWidth > 1100, open: 'pub', dirty: false, bodyDirty: false, saving: false, note: '', subTpl: null, menu: false, lang: o.lang || 'en', loaded: false };
+    var meta = D.posts.concat(D.pages).filter(function (p) { return p.file === o.file; })[0] || null;
+    var canvas, titleEl, subEl, srcEl, savedRange = null, lsKey = 'kx-draft:' + (o.file || 'new-' + st.lang), timer = null;
+
+    app.innerHTML = '<p class="boot">Opening…</p>';
+    // (a new post starts on the next tick, once everything below is set up)
+    if (isNew) { var blank = { fm: { title: '', date: new Date().toISOString(), labels: ['Articles', st.lang === 'ne' ? 'Nepali' : 'English', 'lang-' + st.lang], draft: true }, fmText: '', body: '<p><br></p>\n' }; setTimeout(function () { start(blank, ''); }, 0); }
+    else api.read(o.file).then(function (f) { start(split(f.text), f.sha); }).catch(function (e) { fail(e.message === 'not found' ? 'This post is not on GitHub yet. It may have been removed.' : e.message); });
+
+    function fail(msg) {
+      app.innerHTML = '<div class="signin"><h1>Could not open this post</h1><p class="err">' + esc(msg) + '</p><a class="btn" href="#/posts">Back to posts</a>' +
+        (o.oldUrl ? '<a href="' + esc(o.oldUrl) + '">Open it in the old editor</a>' : '') + '</div>';
+    }
+
+    function start(doc, sha) {
+      st.fm = doc.fm; st.fmText = doc.fmText; st.body = doc.body; st.sha = sha; st.loaded = true;
+      var labels = [].concat(st.fm.labels || []).map(String);
+      st.lang = labels.indexOf('lang-ne') >= 0 ? 'ne' : labels.indexOf('lang-en') >= 0 ? 'en' : (meta ? meta.lang : st.lang);
+      st.f = {
+        title: String(st.fm.title == null ? '' : st.fm.title), draft: !!st.fm.draft, date: String(st.fm.date || ''),
+        tags: labels.filter(function (l) { return !SYS.test(l); }),
+        pair: labels.filter(function (l) { return /^pair-/.test(l); })[0] || '', series: labels.filter(function (l) { return /^series-/.test(l); })[0] || '',
+        seo_title: st.fm.seo_title || '', description: st.fm.description || '', social: st.fm.social || '', keywords: [].concat(st.fm.keywords || []).join(', '),
+        twin: meta && meta.twin ? meta.twin.path : '', slug: '',
+      };
+      st.f0 = JSON.parse(JSON.stringify(st.f));
+      st.mode = roundTrips(st.body) ? 'text' : 'html';
+      draw();
+      // unsaved work left on this device
+      try {
+        var l = JSON.parse(localStorage.getItem(lsKey) || 'null');
+        if (l && l.sha === st.sha && (l.body !== undefined) && (l.body !== currentBody() || l.title !== st.f.title)) {
+          st.restore = l; drawNote();
+        }
+      } catch (e) {}
+    }
+
+    // ----- the body: load into the page, read back out -----
+    function fill(body) {
+      var t = frag(body), first = t.content.firstElementChild, sub = '';
+      st.subTpl = null; st.subGap = '\n';
+      if (first && first.matches(SUB_SEL)) {
+        // the grey line under the title is kept as its own field; its exact wrapper is put back on save
+        sub = first.textContent.trim(); st.subTpl = first.cloneNode(true);
+        var n = first.nextSibling; first.remove();
+        st.subGap = n && n.nodeType === 3 && !n.textContent.trim() ? n.textContent : ''; if (n && n.nodeType === 3 && !n.textContent.trim()) n.remove();
+      }
+      canvas.innerHTML = ''; canvas.appendChild(t.content);
+      Array.prototype.forEach.call(canvas.querySelectorAll('audio,video'), function (e) { e.setAttribute('data-kx-lock', ''); e.setAttribute('contenteditable', 'false'); });
+      subEl.value = sub;
+    }
+    function currentBody() {
+      if (st.mode === 'html') return srcEl ? srcEl.value : st.body;
+      if (!st.bodyDirty) return st.body;
+      var c = canvas.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll('[data-kx-lock]'), function (e) { e.removeAttribute('data-kx-lock'); e.removeAttribute('contenteditable'); });
+      Array.prototype.forEach.call(c.querySelectorAll('.kx-sel'), function (e) { e.classList.remove('kx-sel'); if (!e.getAttribute('class')) e.removeAttribute('class'); });
+      var html = c.innerHTML, sub = subEl.value.trim();
+      if (sub) {
+        var p = st.subTpl ? st.subTpl.cloneNode(true) : frag(st.lang === 'ne' ? '<p style="color:#555;font-size:1.05em;"></p>' : '<p style="color:#555;font-size:1.05em;"><em></em></p>').content.firstElementChild;
+        var leaf = p; while (leaf.firstElementChild) leaf = leaf.firstElementChild;
+        leaf.textContent = sub;
+        html = p.outerHTML + st.subGap + html.replace(/^\s+/, '');
+      }
+      return html.replace(/\s*$/, '\n');
+    }
+
+    // ----- drawing -----
+    function draw() {
+      var ne = st.lang === 'ne', twin = twinMeta();
+      app.innerHTML = '<div class="kx' + (ne ? ' kx-ne' : '') + '">' +
+        '<header class="kx-top"><a class="btn sm" href="#/posts" id="kx-back" aria-label="Back to posts">' + IC.back + '<span>Posts</span></a>' +
+        '<div class="kx-status"><b id="kx-name"></b><span id="kx-state"></span></div><span class="grow"></span>' +
+        '<div class="seg" role="group" aria-label="Language of this pair"><button type="button" data-lang="en" class="' + (ne ? '' : 'on') + '"' + (ne && !twin ? ' disabled title="No English twin linked yet"' : '') + '>English</button><button type="button" data-lang="ne" class="ne ' + (ne ? 'on' : '') + '"' + (!ne && !twin ? ' disabled title="No Nepali twin linked yet"' : '') + '>नेपाली</button></div>' +
+        '<div class="seg kx-views" role="group" aria-label="Width"><button type="button" data-view="write">Write</button><button type="button" data-view="desk">Desktop</button><button type="button" data-view="phone">Phone</button></div>' +
+        '<button type="button" class="btn sm" id="kx-gear" aria-label="Post settings">' + IC.gear + '<span>Settings</span></button>' +
+        '<button type="button" class="btn sm dark" id="kx-save">Save</button></header>' +
+        '<div id="kx-note"></div>' +
+        '<div class="kx-body"><main class="kx-main"><div class="kx-paper" id="kx-paper">' +
+        '<div class="kx-kick" id="kx-kick"></div>' +
+        '<textarea id="kx-title" class="kx-title" rows="1" placeholder="' + (ne ? 'शीर्षक' : 'Title') + '" aria-label="Title"></textarea>' +
+        '<textarea id="kx-sub" class="kx-sub" rows="1" placeholder="' + (ne ? 'उपशीर्षक' : 'Subtitle') + '" aria-label="Subtitle"></textarea>' +
+        (st.mode === 'text'
+          ? '<div class="kx-toolwrap kx-add"><div class="kx-menu" id="kx-menu" role="menu" hidden></div><div class="kx-tools" role="toolbar" aria-label="Formatting">' +
+            '<button type="button" class="tb add" id="kx-plus" aria-label="Add a block" aria-expanded="false">' + IC.plus + '</button>' +
+            tb('bold', '<b>B</b>', 'Bold') + tb('italic', '<i>I</i>', 'Italic') + tb('h2', 'H2', 'Section heading') + tb('h3', 'H3', 'Small heading') + tb('p', '¶', 'Normal text') +
+            tb('quote', '❝', 'Quote') + tb('ul', IC.ul, 'Bullet list') + tb('ol', IC.ol, 'Numbered list') + tb('link', IC.link, 'Link') + tb('pic', IC.pic, 'Picture') +
+            tb('undo', IC.undo, 'Undo') + tb('redo', IC.redo, 'Redo') + tb('html', IC.code, 'See the HTML') + '</div></div>' +
+            '<div id="kx-canvas" class="kx-canvas post-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Post text" spellcheck="true"' + (ne ? ' lang="ne"' : '') + '></div>'
+          : '<div class="kx-warn">This one opens as HTML because it has parts the text view could change by accident (scripts, drawings or unusual markup). Nothing is rewritten unless you edit it here.</div>' +
+            '<textarea id="kx-src" class="kx-src" spellcheck="false" aria-label="HTML source"></textarea>') +
+        '</div></main><aside class="kx-drawer" id="kx-drawer" aria-label="Post settings"></aside></div></div>';
+      titleEl = $('#kx-title'); subEl = $('#kx-sub'); canvas = $('#kx-canvas'); srcEl = $('#kx-src');
+      titleEl.value = st.f.title;
+      if (canvas) { fill(st.body); try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {} wireCanvas(); buildMenu(); }
+      else { srcEl.value = st.body; srcEl.addEventListener('input', function () { touch(true); }); }
+      [titleEl, subEl].forEach(function (t) {
+        t.addEventListener('input', function () { grow(t); if (t === titleEl) st.f.title = t.value; touch(t === subEl); });
+        t.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); (t === titleEl ? subEl : (canvas || srcEl)).focus(); } });
+        grow(t);
+      });
+      wireTop(); setView(st.view); drawDrawer(); drawState(); drawNote(); drawKick();
+    }
+    function tb(cmd, label, title) { return '<button type="button" class="tb" data-cmd="' + cmd + '" title="' + title + '" aria-label="' + title + '">' + label + '</button>'; }
+    function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+    function twinMeta() { return st.f.twin ? D.posts.filter(function (p) { return p.path === st.f.twin; })[0] : null; }
+    function seriesLabel(k) { return o.seriesName ? o.seriesName(k) : k; }
+    function drawKick() {
+      var bits = [];
+      if (st.f.series) bits.push('<span class="chip gold">' + esc(seriesLabel(st.f.series)) + (meta && meta.part ? ' · ' + (st.lang === 'ne' ? 'भाग ' + String(meta.part).replace(/\d/g, function (d) { return '०१२३४५६७८९'.charAt(+d); }) : 'Part ' + meta.part) : '') + '</span>');
+      bits.push('<span class="chip ' + (twinMeta() ? 'sage' : 'off') + '">' + (twinMeta() ? 'EN ↔ ने paired' : 'No twin yet') + '</span>');
+      bits.push('<span class="chip ' + (st.f.draft ? 'gold' : 'sage') + '">' + (st.f.draft ? 'Draft' : 'Live') + '</span>');
+      $('#kx-kick').innerHTML = bits.join('');
+    }
+    function drawState() {
+      $('#kx-name').textContent = st.f.title || (isNew ? 'New post' : 'Untitled');
+      var s = $('#kx-state');
+      s.textContent = st.saving ? 'Saving…' : st.dirty ? 'Unsaved changes, kept on this device' : st.note || (isNew && !st.sha ? 'Not saved yet' : 'No changes');
+      s.className = st.dirty ? 'warn' : 'ok';
+      $('#kx-save').disabled = st.saving || (!st.dirty && !!st.sha);
+      $('#kx-save').textContent = st.saving ? 'Saving…' : st.f.draft ? 'Save draft' : (st.f0.draft || !st.sha ? 'Publish' : 'Save');
+    }
+    function drawNote() {
+      var n = $('#kx-note'); if (!n) return;
+      n.innerHTML = st.restore ? '<div class="kx-bar">Unsaved changes from ' + new Date(st.restore.t).toLocaleString() + ' are on this device.<span class="grow"></span><button type="button" class="btn sm dark" id="kx-restore">Restore them</button><button type="button" class="btn sm" id="kx-drop">Discard</button></div>'
+        : st.err ? '<div class="kx-bar err-bar">' + esc(st.err) + '</div>' : '';
+      if (st.restore) {
+        $('#kx-restore').onclick = function () {
+          var l = st.restore; st.restore = null;
+          st.f.title = l.title; titleEl.value = l.title; grow(titleEl);
+          if (st.mode === 'html') srcEl.value = l.body; else { fill(l.body); st.bodyDirty = true; }
+          st.dirty = true; drawState(); drawNote(); drawChecks();
+        };
+        $('#kx-drop').onclick = function () { st.restore = null; try { localStorage.removeItem(lsKey); } catch (e) {} drawNote(); };
+      }
+    }
+    function setView(v) {
+      st.view = v;
+      $('#kx-paper').className = 'kx-paper v-' + v;
+      Array.prototype.forEach.call(app.querySelectorAll('[data-view]'), function (b) { b.classList.toggle('on', b.dataset.view === v); });
+      if (titleEl) { grow(titleEl); grow(subEl); }
+    }
+    function touch(body) {
+      st.dirty = true; if (body) st.bodyDirty = true; st.note = ''; st.err = '';
+      drawState();
+      clearTimeout(timer); timer = setTimeout(function () {
+        try { localStorage.setItem(lsKey, JSON.stringify({ sha: st.sha, t: Date.now(), title: st.f.title, body: currentBody() })); } catch (e) {}
+        drawChecks();
+      }, 800);
+    }
+
+    // ----- top bar -----
+    function leave(go) {
+      if (!st.dirty) return go();
+      confirmBox('Leave without saving?', 'Your changes stay on this device and you can restore them when you open this post again.', 'Leave').then(function (y) { if (y) go(); });
+    }
+    function wireTop() {
+      $('#kx-back').addEventListener('click', function (e) { e.preventDefault(); leave(function () { st.dirty = false; location.hash = '#/posts'; }); });
+      $('#kx-gear').onclick = function () { st.drawer = !st.drawer; drawDrawer(); };
+      $('#kx-save').onclick = save;
+      Array.prototype.forEach.call(app.querySelectorAll('[data-view]'), function (b) { b.onclick = function () { setView(b.dataset.view); }; });
+      Array.prototype.forEach.call(app.querySelectorAll('[data-lang]'), function (b) {
+        b.onclick = function () { var t = twinMeta(); if (b.dataset.lang === st.lang || !t) return; leave(function () { st.dirty = false; location.hash = '#/edit/' + t.file; }); };
+      });
+    }
+    o.guard = function () { return st.dirty; };
+
+    // ----- writing -----
+    function keepRange() { var s = window.getSelection(); if (s.rangeCount && canvas.contains(s.anchorNode)) savedRange = s.getRangeAt(0).cloneRange(); }
+    function backToRange() { canvas.focus(); if (savedRange) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(savedRange); } }
+    function topBlock() {
+      var s = window.getSelection(), n = s.rangeCount && canvas.contains(s.anchorNode) ? s.anchorNode : (savedRange ? savedRange.startContainer : null);
+      while (n && n.parentNode !== canvas) n = n.parentNode;
+      return n && n !== canvas ? n : null;
+    }
+    function insertBlock(html) {
+      var at = topBlock(), t = frag(html + '\n'), first = t.content.firstElementChild;
+      if (at) canvas.insertBefore(t.content, at.nextSibling); else canvas.appendChild(t.content);
+      touch(true);
+      if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); var r = document.createRange(); r.selectNodeContents(first); r.collapse(false); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); keepRange(); }
+      return first;
+    }
+    function exec(cmd, val) { backToRange(); document.execCommand(cmd, false, val); keepRange(); touch(true); }
+    function wireCanvas() {
+      canvas.addEventListener('input', function () { touch(true); });
+      ['keyup', 'mouseup', 'focus'].forEach(function (ev) { canvas.addEventListener(ev, keepRange); });
+      // pasted text comes in clean: paragraphs only, no styles from Word, Docs or other sites
+      canvas.addEventListener('paste', function (e) {
+        e.preventDefault();
+        var text = (e.clipboardData || window.clipboardData).getData('text/plain'), parts = text.replace(/\r/g, '').split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (parts.length > 1) document.execCommand('insertHTML', false, parts.map(function (s) { return '<p>' + esc(s).replace(/\n/g, '<br>') + '</p>'; }).join('\n'));
+        else document.execCommand('insertText', false, text);
+      });
+      canvas.addEventListener('click', function (e) {
+        var a = e.target.closest('a'); if (a) e.preventDefault();
+        if (e.target.tagName === 'IMG') editPicture(e.target);
+      });
+      canvas.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); keepRange(); command('link'); }
+      });
+      $('.kx-tools').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); }); // keep the selection
+      $('.kx-tools').addEventListener('click', function (e) { var b = e.target.closest('[data-cmd]'); if (b) command(b.dataset.cmd); });
+      $('#kx-plus').onclick = function () { st.menu = !st.menu; $('#kx-menu').hidden = !st.menu; $('#kx-plus').setAttribute('aria-expanded', st.menu); };
+      if (o.offClick) document.removeEventListener('click', o.offClick);
+      o.offClick = closeMenu; document.addEventListener('click', closeMenu);
+    }
+    function closeMenu(e) { var m = $('#kx-menu'); if (!m || !canvas || !document.body.contains(canvas)) return document.removeEventListener('click', closeMenu); if (st.menu && !e.target.closest('.kx-add')) { st.menu = false; m.hidden = true; $('#kx-plus').setAttribute('aria-expanded', 'false'); } }
+    function command(c) {
+      if (c === 'bold' || c === 'italic' || c === 'undo' || c === 'redo') return exec(c);
+      if (c === 'h2' || c === 'h3' || c === 'p') return exec('formatBlock', c);
+      if (c === 'quote') return exec('formatBlock', 'blockquote');
+      if (c === 'ul') return exec('insertUnorderedList');
+      if (c === 'ol') return exec('insertOrderedList');
+      if (c === 'pic') return addPicture();
+      if (c === 'html') return toHtml();
+      if (c === 'link') {
+        var s = window.getSelection(), cur = s.anchorNode && s.anchorNode.parentElement ? s.anchorNode.parentElement.closest('a') : null;
+        if (!cur && (!savedRange || savedRange.collapsed)) { st.err = 'Select the words to turn into a link first.'; return drawNote(); }
+        ask(cur ? 'Change link' : 'Add link', [{ name: 'url', label: 'Web address', value: cur ? cur.getAttribute('href') : 'https://', placeholder: 'https://…' }, { note: 'Leave the address empty to remove the link.' }], 'Save link').then(function (v) {
+          if (!v) return;
+          if (cur) { if (v.url) cur.setAttribute('href', v.url); else cur.replaceWith.apply(cur, Array.prototype.slice.call(cur.childNodes)); touch(true); }
+          else if (v.url) exec('createLink', v.url);
+        });
+      }
+    }
+    function toHtml() {
+      confirmBox('Switch to the HTML view?', 'You will see and edit the post as HTML source. To come back to the text view, save and reopen the post.', 'Show HTML').then(function (y) {
+        if (!y) return; st.body = currentBody(); st.mode = 'html'; var t = st.f.title; draw(); titleEl.value = t; st.bodyDirty = true;
+      });
+    }
+
+    // ----- blocks -----
+    var BLOCKS = [
+      ['pic', 'Picture', 'With a description and a caption'],
+      ['short', 'In short box', '3 to 5 key points near the top'],
+      ['quote', 'Pull quote', 'A line that stands out'],
+      ['readalso', 'Read also', 'Links to related posts'],
+      ['refs', 'References', 'Numbered sources, at the very end'],
+      ['more', 'Cut line', 'Where the list preview stops'],
+    ];
+    function buildMenu() {
+      $('#kx-menu').innerHTML = BLOCKS.map(function (b) { return '<button type="button" class="mi" role="menuitem" data-block="' + b[0] + '"><span>' + b[1] + '<small>' + b[2] + '</small></span></button>'; }).join('');
+      $('#kx-menu').addEventListener('mousedown', function (e) { e.preventDefault(); });
+      $('#kx-menu').addEventListener('click', function (e) { var b = e.target.closest('[data-block]'); if (!b) return; st.menu = false; $('#kx-menu').hidden = true; addBlock(b.dataset.block); });
+    }
+    var has = function (sel) { return !!canvas.querySelector(sel); };
+    var shortBox = function () { return Array.prototype.filter.call(canvas.querySelectorAll('strong'), function (s) { return /^(In short|छोटकरीमा)$/.test(s.textContent.trim()); })[0]; };
+    var refsHead = function () { return Array.prototype.filter.call(canvas.querySelectorAll('h2,h3'), function (h) { return /^(References|सन्दर्भ|स्रोत)/.test(h.textContent.trim()); })[0]; };
+    function addBlock(k) {
+      var ne = st.lang === 'ne';
+      if (k === 'pic') return addPicture();
+      if (k === 'quote') return insertBlock('<blockquote>' + (ne ? 'उद्धरण' : 'Quote') + '</blockquote>');
+      if (k === 'more') { if (/<!--more-->/.test(canvas.innerHTML)) { st.err = 'This post already has a cut line.'; return drawNote(); } var at = topBlock(); canvas.insertBefore(document.createComment('more'), at ? at.nextSibling : null); return touch(true); }
+      if (k === 'short') {
+        if (shortBox()) { shortBox().scrollIntoView({ block: 'center', behavior: 'smooth' }); st.err = 'This post already has an In short box.'; return drawNote(); }
+        return insertBlock('<div style="background:#F3EFE6;padding:16px 22px;margin:1.6em 0;border-radius:4px;">\n<p style="margin-top:0;"><strong>' + (ne ? 'छोटकरीमा' : 'In short') + '</strong></p>\n<ul style="margin-bottom:0;">\n<li>' + (ne ? 'पहिलो बुँदा' : 'First point') + '</li>\n<li>' + (ne ? 'दोस्रो बुँदा' : 'Second point') + '</li>\n<li>' + (ne ? 'तेस्रो बुँदा' : 'Third point') + '</li>\n</ul>\n</div>');
+      }
+      if (k === 'refs') {
+        if (refsHead()) { refsHead().scrollIntoView({ block: 'center', behavior: 'smooth' }); st.err = 'This post already has References.'; return drawNote(); }
+        // always the last thing in the post: the site folds everything after this heading into the References pull-down
+        savedRange = null; window.getSelection().removeAllRanges();
+        var last = canvas.lastElementChild; if (last) { var r = document.createRange(); r.selectNodeContents(last); savedRange = r; }
+        return insertBlock('<h2>' + (ne ? 'सन्दर्भ सामग्री' : 'References') + '</h2>\n<ol style="font-size:0.92em;line-height:1.55;">\n<li>' + (ne ? 'लेखक (वर्ष)। शीर्षक। प्रकाशक।' : 'Author (year). Title. Publisher.') + '</li>\n</ol>');
+      }
+      if (k === 'readalso') {
+        ask('Read also', [{ name: 'post', label: 'Post to link to', list: 'kx-posts', placeholder: 'Start typing a title' }], 'Add link').then(function (v) {
+          if (!v || !v.post) return;
+          var p = D.posts.filter(function (x) { return x.title === v.post; })[0]; if (!p) { st.err = 'Pick a post from the list.'; return drawNote(); }
+          var li = '<li><a href="https://www.kafka.blog' + esc(p.path) + '">' + esc(p.title) + '</a></li>', box = canvas.querySelector('.kafka-readalso ul');
+          if (box) { box.insertAdjacentHTML('beforeend', li); return touch(true); }
+          var html = '<div class="kafka-readalso"><h3>' + (ne ? 'यो पनि पढ्नुहोस्' : 'Read also') + '</h3><ul>' + li + '</ul></div>', ref = refsHead();
+          if (ref) { ref.insertAdjacentHTML('beforebegin', html + '\n'); touch(true); } else insertBlock(html);
+        });
+      }
+    }
+    // a picture the way the posts already write it: centred table, the picture, a caption row
+    function pictureHtml(v) {
+      var img = '<img src="' + esc(v.src) + '" alt="' + esc(v.alt) + '" style="max-width:100%;height:auto;" loading="lazy" />';
+      return '<table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin:1.5em auto;"><tbody><tr><td style="text-align:center;"><a href="' + esc(v.src) + '">' + img + '</a></td></tr>' +
+        (v.cap ? '<tr><td class="tr-caption" style="text-align:center;font-size:0.9em;color:#555;font-style:italic;">' + esc(v.cap) + '</td></tr>' : '') + '</tbody></table>';
+    }
+    function addPicture() {
+      keepRange();
+      o.pickPicture().then(function (pic) {
+        if (!pic) return;
+        ask('Add picture', [{ name: 'src', label: 'Picture address', value: pic.src }, { name: 'alt', label: 'Description (for Google and screen readers)', value: pic.alt, ne: st.lang === 'ne' }, { name: 'cap', label: 'Caption and credit, shown under the picture', ne: st.lang === 'ne' }], 'Add picture').then(function (v) {
+          if (!v || !v.src) return;
+          insertBlock(pictureHtml(v));
+        });
+      });
+    }
+    function editPicture(img) {
+      var table = img.closest('table.tr-caption-container'), cap = table && table.querySelector('.tr-caption');
+      ask('Picture', [{ name: 'alt', label: 'Description (for Google and screen readers)', value: img.getAttribute('alt') || '' }].concat(table ? [{ name: 'cap', label: 'Caption and credit', value: cap ? cap.textContent : '' }] : []), 'Save').then(function (v) {
+        if (!v) return;
+        img.setAttribute('alt', v.alt);
+        if (table && v.cap !== undefined) {
+          if (cap) { if (v.cap) cap.textContent = v.cap; else cap.parentNode.remove(); }
+          else if (v.cap) table.querySelector('tbody').insertAdjacentHTML('beforeend', '<tr><td class="tr-caption" style="text-align:center;font-size:0.9em;color:#555;font-style:italic;">' + esc(v.cap) + '</td></tr>');
+        }
+        touch(true);
+      });
+    }
+
+    // ----- settings drawer -----
+    function checks() {
+      if (st.mode !== 'text') return null;
+      var gap = 0, worst = 0, noAlt = 0;
+      Array.prototype.forEach.call(canvas.children, function (b) {
+        if (b.querySelector && (b.tagName === 'IMG' || b.querySelector('img'))) gap = 0;
+        else if (b.tagName === 'P' && b.textContent.trim().length > 200) { gap++; worst = Math.max(worst, gap); }
+      });
+      Array.prototype.forEach.call(canvas.querySelectorAll('img'), function (i) { if (!(i.getAttribute('alt') || '').trim()) noAlt++; });
+      var words = canvas.textContent.trim().split(/\s+/).filter(Boolean).length;
+      return [
+        [!!shortBox(), 'In short box'], [!!refsHead(), 'References'], [!!twinMeta(), 'Twin post linked'],
+        [worst <= 4, worst <= 4 ? 'A picture every 3 to 4 paragraphs' : 'A stretch of ' + worst + ' long paragraphs has no picture'],
+        [!noAlt, noAlt ? noAlt + ' picture' + (noAlt > 1 ? 's have' : ' has') + ' no description' : 'Every picture has a description'],
+        [!!(st.f.description || '').trim(), 'Search description'],
+      ].concat([[null, words.toLocaleString() + ' words · about ' + Math.max(1, Math.round(words / 200)) + ' min read']]);
+    }
+    function drawChecks() {
+      var c = checks(), el = $('#kx-checks'), n = $('#kx-ready');
+      if (el) el.innerHTML = c ? c.map(function (x) { return '<span class="' + (x[0] === null ? 't2' : x[0] ? 'ok' : 'warn') + '">' + (x[0] === null ? '' : x[0] ? '✓ ' : '! ') + esc(x[1]) + '</span>'; }).join('') : '<span class="t2">The checklist needs the text view.</span>';
+      if (n) { var real = (c || []).filter(function (x) { return x[0] !== null; }); n.hidden = !c; n.textContent = real.filter(function (x) { return x[0]; }).length + ' of ' + real.length + ' ready'; }
+    }
+    function drawDrawer() {
+      var el = $('#kx-drawer'); el.hidden = !st.drawer; $('#kx-gear').classList.toggle('on', st.drawer);
+      if (!st.drawer) return;
+      var f = st.f, ne = st.lang === 'ne', seriesAll = {};
+      D.posts.forEach(function (p) { if (p.series) seriesAll[p.series] = 1; }); if (f.series) seriesAll[f.series] = 1;
+      var others = D.posts.filter(function (p) { return p.lang !== st.lang && p.type === 'post'; });
+      var sec = function (k, title, body) { return '<section class="acc"><button type="button" class="acc-h" data-acc="' + k + '" aria-expanded="' + (st.open === k) + '"><span>' + title + '</span><span aria-hidden="true">' + (st.open === k ? '−' : '+') + '</span></button>' + (st.open === k ? '<div class="acc-b">' + body + '</div>' : '') + '</section>'; };
+      var field = function (name, label, val, extra) { return '<div><label class="lbl" for="kxs-' + name + '">' + label + '</label><input class="inp" id="kxs-' + name + '" data-f="' + name + '" value="' + esc(val) + '" ' + (extra || '') + '></div>'; };
+      var area = function (name, label, val, rows) { return '<div><label class="lbl" for="kxs-' + name + '">' + label + '</label><textarea class="inp" id="kxs-' + name + '" data-f="' + name + '" rows="' + rows + '">' + esc(val) + '</textarea></div>'; };
+      var local = function (iso) { var d = new Date(iso); if (isNaN(d)) return ''; var p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+      var tw = twinMeta(), a = meta && meta.audio, film = meta && meta.film;
+      el.innerHTML = '<div class="kx-dh"><b>Post settings</b><span class="chip sage" id="kx-ready"></span><button type="button" class="btn sm" id="kx-done">Done</button></div>' +
+        sec('pub', 'Publishing',
+          '<div><span class="lbl">Status</span><div class="seg full" role="group" aria-label="Status"><button type="button" data-draft="1" class="' + (f.draft ? 'on' : '') + '">Draft</button><button type="button" data-draft="0" class="' + (f.draft ? '' : 'on') + '">Live</button></div></div>' +
+          '<div><label class="lbl" for="kxs-date">Publish date</label><input class="inp" id="kxs-date" type="datetime-local" data-date value="' + local(f.date) + '"></div>' +
+          (isNew ? field('slug', 'Web address name (letters, numbers, dashes)', f.slug, 'placeholder="made from the title if left empty"') : '<div><span class="lbl">Web address</span><div class="val">' + esc(meta ? meta.path : o.file) + '</div></div>') +
+          '<p class="t2">Saving sends the post to GitHub. The site shows it after the next rebuild. A date in the future keeps it hidden until a rebuild after that date.</p>') +
+        sec('pair', 'Twin, series and labels',
+          '<div><label class="lbl" for="kxs-twin">' + (ne ? 'English twin' : 'Nepali twin') + '</label><input class="inp" id="kxs-twin" data-twin list="kx-others" value="' + esc(tw ? tw.title : '') + '" placeholder="Start typing a title"><datalist id="kx-others">' + others.map(function (p) { return '<option value="' + esc(p.title) + '">'; }).join('') + '</datalist>' +
+          '<p class="t2">' + (tw ? 'Linked. The language switch at the top opens it.' : 'Not linked yet.') + '</p></div>' +
+          '<div><label class="lbl" for="kxs-series">Series</label><select class="inp" id="kxs-series" data-f="series"><option value="">Not in a series</option>' + Object.keys(seriesAll).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === f.series ? ' selected' : '') + '>' + esc(seriesLabel(k)) + '</option>'; }).join('') + '</select>' +
+          '<p class="t2">Parts are numbered by publish date, part 1 first.</p></div>' +
+          field('tags', 'Category and labels, separated by commas', f.tags.join(', '))) +
+        sec('media', 'Listen and watch',
+          '<div class="kv"><span>Narration, female voice</span><span class="' + (a && a.f ? 'ok">Found ✓' : 'warn">None yet') + '</span></div>' +
+          '<div class="kv"><span>Narration, male voice</span><span class="' + (a && a.m ? 'ok">Found ✓' : 'warn">None yet') + '</span></div>' +
+          '<div class="kv"><span>Film</span><span class="' + (film ? 'ok">Found ✓' : 'warn">None yet') + '</span></div>' +
+          '<p class="t2">Read from audio.kafka.blog at the last rebuild. Nothing to type here.</p>') +
+        sec('seo', 'Search and sharing',
+          field('seo_title', 'Title on Google <span id="kx-n1"></span>', f.seo_title, 'placeholder="' + esc((f.title || 'Title') + ' | Kafkaintherun') + '"') +
+          area('description', 'Search description <span id="kx-n2"></span>', f.description, 3) +
+          '<div class="kx-google"><span>www.kafka.blog</span><b id="kx-g1"></b><p id="kx-g2"></p></div>' +
+          area('social', 'Message when shared', f.social, 2) + field('keywords', 'Keywords, separated by commas', f.keywords)) +
+        sec('check', 'Post checklist', '<div class="stack" id="kx-checks"></div>') +
+        (o.oldUrl ? '<p class="t2 pad"><a href="' + esc(o.oldUrl) + '">Open this post in the old editor</a></p>' : '') +
+        '<datalist id="kx-posts">' + D.posts.filter(function (p) { return !p.draft && p.lang === st.lang; }).map(function (p) { return '<option value="' + esc(p.title) + '">'; }).join('') + '</datalist>';
+      drawChecks(); google();
+      $('#kx-done').onclick = function () { st.drawer = false; drawDrawer(); };
+      Array.prototype.forEach.call(el.querySelectorAll('[data-acc]'), function (b) { b.onclick = function () { st.open = st.open === b.dataset.acc ? '' : b.dataset.acc; drawDrawer(); }; });
+      Array.prototype.forEach.call(el.querySelectorAll('[data-draft]'), function (b) { b.onclick = function () { st.f.draft = b.dataset.draft === '1'; touch(); drawDrawer(); drawKick(); }; });
+      Array.prototype.forEach.call(el.querySelectorAll('[data-f]'), function (i) {
+        i.addEventListener('input', function () {
+          var k = i.dataset.f; st.f[k] = k === 'tags' ? i.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : i.value;
+          touch(); google(); if (k === 'series') drawKick();
+        });
+      });
+      var dt = $('[data-date]', el); if (dt) dt.addEventListener('input', function () { var d = new Date(dt.value); if (!isNaN(d)) { st.f.date = d.toISOString(); touch(); } });
+      var twi = $('[data-twin]', el); if (twi) twi.addEventListener('change', function () {
+        var p = others.filter(function (x) { return x.title === twi.value; })[0];
+        if (twi.value && !p) { st.err = 'Pick the twin from the list.'; return drawNote(); }
+        st.f.twin = p ? p.path : ''; touch(); drawDrawer(); drawKick(); draw2();
+      });
+    }
+    function draw2() { // the language switch depends on the twin
+      Array.prototype.forEach.call(app.querySelectorAll('[data-lang]'), function (b) { b.disabled = b.dataset.lang !== st.lang && !twinMeta(); });
+    }
+    function google() {
+      var f = st.f, t = f.seo_title || ((f.title || 'Untitled') + ' | Kafkaintherun'), g1 = $('#kx-g1'); if (!g1) return;
+      g1.textContent = t; $('#kx-g2').textContent = f.description || 'No description yet. Google will pick its own lines from the post.';
+      $('#kx-n1').textContent = '· ' + t.length + ' of 60'; $('#kx-n2').textContent = '· ' + f.description.length + ' of 155';
+    }
+
+    // ----- saving -----
+    function slugify(s) { return s.toLowerCase().normalize('NFKD').replace(/[^\x00-\x7f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
+    function buildFm() {
+      var f = st.f, f0 = st.f0, fm = st.fm, changed = function (k) { return JSON.stringify(f[k]) !== JSON.stringify(f0[k]); };
+      if (changed('title') || isNew) fm.title = f.title;
+      if (changed('date') || isNew) fm.date = f.date;
+      if (changed('draft')) { if (f.draft) fm.draft = true; else delete fm.draft; }
+      ['seo_title', 'description', 'social'].forEach(function (k) { if (changed(k)) { if (f[k]) fm[k] = f[k]; else delete fm[k]; } });
+      if (changed('keywords')) { var kw = f.keywords.split(',').map(function (s) { return s.trim(); }).filter(Boolean); if (kw.length) fm.keywords = kw; else delete fm.keywords; }
+      if (changed('tags') || changed('pair') || changed('series') || isNew) fm.labels = f.tags.concat([st.lang === 'ne' ? 'Nepali' : 'English', 'lang-' + st.lang, f.pair, f.series].filter(Boolean));
+      if (!isNew) fm.updated = new Date().toISOString();
+      return fm;
+    }
+    function save() {
+      if (st.saving) return;
+      var f = st.f; st.err = '';
+      if (!f.title.trim()) { st.err = 'Give the post a title first.'; return drawNote(); }
+      var file = st.file;
+      if (!file) {
+        var slug = slugify(f.slug || f.title);
+        if (!slug) { st.open = 'pub'; st.drawer = true; drawDrawer(); st.err = 'A Nepali title cannot make a web address by itself. Type a name in English letters under Publishing, for example pahilo-sahar-eridu.'; return drawNote(); }
+        var d = new Date(f.date); file = 'content/posts/' + d.getUTCFullYear() + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + slug + '.html';
+        if (D.posts.some(function (p) { return p.file === file; })) { st.err = 'A post already uses that web address name. Choose another under Publishing.'; return drawNote(); }
+      }
+      // linking a twin: both posts carry the same pair label
+      var tw = twinMeta(), twinJob = null;
+      if (f.twin !== st.f0.twin && tw) {
+        var enSlug = (st.lang === 'en' ? file : tw.file).split('/').pop().replace(/\.html$/, '');
+        f.pair = tw.pair || f.pair || 'pair-' + enSlug.slice(0, 40);
+        if (tw.pair !== f.pair) twinJob = { file: tw.file, pair: f.pair };
+      } else if (f.twin !== st.f0.twin && !tw) f.pair = '';
+      var body = currentBody(), text = '---\n' + dump(buildFm(), st.fmText) + '\n---\n' + body;
+      st.saving = true; drawState();
+      api.write(file, text, st.sha, (st.sha ? 'Update ' : 'Add ') + file.split('/').pop().replace(/\.html$/, '') + ' (editor)').then(function (sha) {
+        if (!twinJob) return sha;
+        return api.read(twinJob.file).then(function (t) {
+          var doc = split(t.text), labels = [].concat(doc.fm.labels || []).filter(function (l) { return !/^pair-/.test(l); }); labels.push(twinJob.pair); doc.fm.labels = labels;
+          return api.write(twinJob.file, '---\n' + dump(doc.fm, doc.fmText) + '\n---\n' + doc.body, t.sha, 'Link twin: ' + twinJob.pair + ' (editor)');
+        }).then(function () { return sha; }, function () { st.err = 'The post was saved, but the twin could not be updated. Open the twin and link it from there.'; return sha; });
+      }).then(function (sha) {
+        st.sha = sha; st.file = file; st.body = body; st.bodyDirty = false; st.dirty = false; st.saving = false;
+        st.f0 = JSON.parse(JSON.stringify(st.f)); st.note = 'Saved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Shows on the site after the next rebuild.';
+        try { localStorage.removeItem(lsKey); } catch (e) {}
+        if (isNew) { isNew = false; lsKey = 'kx-draft:' + file; history.replaceState(null, '', '#/edit/' + file); }
+        drawState(); drawNote(); drawKick();
+      }).catch(function (e) {
+        st.saving = false;
+        st.err = e.message === 'changed elsewhere' ? 'This post was changed somewhere else since you opened it, so it was not saved. Your text is still here and kept on this device. Copy anything you need, then reopen the post.'
+          : 'Not saved: ' + e.message + '. Your text is still here and kept on this device.';
+        drawState(); drawNote();
+      });
+    }
+    window.addEventListener('beforeunload', function (e) { if (st.dirty && document.body.contains(titleEl)) { e.preventDefault(); e.returnValue = ''; } });
+  }
+
+  window.KEditor = { mount: mount, roundTrips: roundTrips, split: split, dump: dump };
+})();

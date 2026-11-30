@@ -56,6 +56,9 @@ export default {
       }
       return list(env, url, { shell: '/_list.html', filter: () => true, per: +(q.get('max-results') || 10), q, base: `${SITE}/search` });
     }
+    // old WordPress extras on a post address (/2025/03/25/slug/comment-page-1/, /amp/, /feed/, /embed/, /trackback/)
+    // -> treat as the plain post address, so they 301 to the post instead of 404ing
+    if ((m = path.match(/^(\/\d{4}\/\d{2}\/\d{2}\/[^/]+)\/(?:comment-page-\d+|amp|feed|embed|trackback)\/?$/))) path = m[1] + '/';
     // old WordPress / Blogger addresses that changed (table in redirects.js, copied from Blogger's 310 redirects)
     const moved = lookup(path);
     if (moved) return Response.redirect(SITE + moved, 301);

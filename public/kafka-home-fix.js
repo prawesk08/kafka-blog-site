@@ -530,7 +530,33 @@
     });
   }
 
+
+  /* v32: Recent / Archive & Series / Most read are built in several passes after the block scrolls into view
+     (all posts in one list, a tall archive, then the pager). Keep the column contents hidden until the last
+     pass is done, so readers never see the half-built block. Labels stay. Falls back to showing after 3 s. */
+  function hold3() {
+    var t = document.querySelector('.three');
+    if (!t || t.classList.contains('k3hold')) return;
+    t.classList.add('k3hold');
+    var done = false, seenAt = 0, start = Date.now();
+    function show() { if (done) return; done = true; clearInterval(iv); requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.add('k3ready'); }); }); }
+    function listOk(c) { var s = c.querySelector('.kxs3, ol.klist'); return !!(s && s.querySelector('li, .kx-tile') && c.querySelector('.kx-pg')); }
+    function ready() {
+      var cols = [].filter.call(t.children, function (c) { return c.classList.contains('col'); });
+      if (cols.length < 3) return false;
+      var mid = cols[1], ka = mid.querySelector('.karchive');
+      return listOk(cols[0]) && listOk(cols[2]) && !!(ka && ka.querySelector('.ka-year')) && !mid.querySelector('.ka-wait');
+    }
+    var iv = setInterval(function () {
+      var r = t.getBoundingClientRect();
+      if (!seenAt && r.top < window.innerHeight * 1.5 && r.bottom > 0) seenAt = Date.now();
+      if (ready()) { setTimeout(show, 120); clearInterval(iv); }
+      else if ((seenAt && Date.now() - seenAt > 3000) || Date.now() - start > 15000) show();
+    }, 100);
+  }
+
   function init() {
+    hold3();
     twoCol(); setInterval(twoCol, 1000); fullList(); setInterval(fullList, 500);
     cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics();
     var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);

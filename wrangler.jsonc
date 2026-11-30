@@ -16,5 +16,7 @@
   "vars": { "GITHUB_CLIENT_ID": "Ov23li2m1RguvnoE7mVx" },
   // visitor counts for the Stats tab in /admin/ (tables views, refs)
   "d1_databases": [{ "binding": "DB", "database_name": "kafka-blog-stats", "database_id": "631ec31c-ff79-4967-b7cf-cd1e76d0072d" }],
+  // checks every 15 minutes whether a post dated in the future has come due (see scheduled() in worker/index.js)
+  "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true }
 }

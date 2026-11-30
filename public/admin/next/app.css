@@ -245,3 +245,20 @@ textarea.inp { resize: vertical; }
   .kx-menu { top: auto; bottom: 100%; left: 8px; margin: 0 0 6px; }
   .kx-drawer { background: #faf6ef; position: fixed; inset: auto 0 0 0; z-index: 9; width: auto; height: auto; max-height: 78vh; border-left: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px rgba(31, 28, 24, .25); }
 }
+
+/* ---------- phase 3: publish status and picture upload ---------- */
+.kx-status span.busy { color: var(--gold); }
+.kx-status span a { color: inherit; text-decoration: underline; text-underline-offset: 2px; margin-left: 4px; }
+.upbtn { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.upbtn:focus-within { outline: 2px solid var(--red); outline-offset: 2px; }
+#upstate { align-self: center; }
+.kx-dlg .err { margin: 8px 0 0; }
+.kx-dlg .bar.end { flex-wrap: wrap; }
+
+/* one editor for both languages: Nepali letters fall to the Nepali font wherever they appear,
+   and the whole page takes Nepali sizes and line heights (.kx-ne) once the text is mostly Nepali */
+.kx-title { font-family: Fraunces, Martel, 'Noto Serif Devanagari', Georgia, serif; }
+.kx-sub, .kx-canvas { font-family: Lora, Martel, 'Noto Serif Devanagari', Georgia, serif; }
+.kx-ne .kx-title, .kx-ne .kx-sub, .kx-ne .kx-canvas { font-family: var(--ne); }
+.kx-status b, .inp, .kx-google b, .kx-google p { font-family: Inter, Martel, -apple-system, 'Segoe UI', sans-serif; }
+.kx-top .seg[hidden] { display: none; }

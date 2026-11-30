@@ -1,10 +1,12 @@
-/* The new editor (/admin/next/#/edit/<file> and #/new/<lang>), phase 2.
+/* The new editor (/admin/next/#/edit/<file> and #/new). One editor for both languages: it reads the script of
+   what is written and sets the Nepali or English font, labels and wording by itself.
    It edits the post's own HTML in place, so everything it does not touch stays exactly as it was written.
    Rules it keeps:
    - A post is only opened as text when its HTML survives being read and written back unchanged. If not (or if it
      carries scripts, styles or drawings, as many pages do), it opens as HTML source instead and nothing is rewritten.
    - If the text was not edited, the body is saved byte for byte as it was loaded.
-   - Saving commits the file to the branch the site builds from. The site shows it after the next rebuild. */
+   - Saving commits the file to the branch the site builds from, then asks the site to rebuild (o.publish, see app.js)
+     and shows a tick once that build is the one being served. */
 (function () {
   'use strict';
   var REPO = 'prawesk08/kafka-blog-site', BRANCH = 'astro-migration', API = 'https://api.github.com/repos/' + REPO + '/contents/';
@@ -64,7 +66,7 @@
       read: function (path) { return call(path).then(function (j) { return { sha: j.sha, text: b64dec(j.content || '') }; }); },
       write: function (path, text, sha, message) {
         var body = { message: message, content: b64enc(text), branch: BRANCH }; if (sha) body.sha = sha;
-        return call(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (j) { return j.content.sha; });
+        return call(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (j) { return { sha: j.content.sha, commit: (j.commit && j.commit.sha) || '' }; });
       },
     };
   }
@@ -95,7 +97,7 @@
     var D = o.data, api = gh(o.token), isNew = !o.file;
     var st = { file: o.file || '', sha: '', fm: {}, fmText: '', body: '', mode: 'text', view: 'write', drawer: window.innerWidth > 1100, open: 'pub', dirty: false, bodyDirty: false, saving: false, note: '', subTpl: null, menu: false, lang: o.lang || 'en', loaded: false };
     var meta = D.posts.concat(D.pages).filter(function (p) { return p.file === o.file; })[0] || null;
-    var canvas, titleEl, subEl, srcEl, savedRange = null, lsKey = 'kx-draft:' + (o.file || 'new-' + st.lang), timer = null;
+    var canvas, titleEl, subEl, srcEl, savedRange = null, lsKey = 'kx-draft:' + (o.file || 'new'), timer = null;
 
     app.innerHTML = '<p class="boot">Opening…</p>';
     // (a new post starts on the next tick, once everything below is set up)
@@ -111,6 +113,9 @@
       st.fm = doc.fm; st.fmText = doc.fmText; st.body = doc.body; st.sha = sha; st.loaded = true;
       var labels = [].concat(st.fm.labels || []).map(String);
       st.lang = labels.indexOf('lang-ne') >= 0 ? 'ne' : labels.indexOf('lang-en') >= 0 ? 'en' : (meta ? meta.lang : st.lang);
+      // a new post, or one that carries no language label yet, takes its language from the text itself
+      // (only a new post gets its language labels written from that; an old post's labels are left as they are)
+      st.autoLang = isNew || (labels.indexOf('lang-ne') < 0 && labels.indexOf('lang-en') < 0);
       st.f = {
         title: String(st.fm.title == null ? '' : st.fm.title), draft: !!st.fm.draft, date: String(st.fm.date || ''),
         tags: labels.filter(function (l) { return !SYS.test(l); }),
@@ -142,7 +147,14 @@
       }
       canvas.innerHTML = ''; canvas.appendChild(t.content);
       Array.prototype.forEach.call(canvas.querySelectorAll('audio,video'), function (e) { e.setAttribute('data-kx-lock', ''); e.setAttribute('contenteditable', 'false'); });
+      Array.prototype.forEach.call(canvas.querySelectorAll('img'), preview);
       subEl.value = sub;
+    }
+    // a picture uploaded a moment ago is not on the site until the rebuild ends: show the copy kept on this device,
+    // and remember the real address, which is what gets saved
+    function preview(img) {
+      var real = img.getAttribute('src'), pv = o.previewFor && o.previewFor(real);
+      if (pv) { img.setAttribute('data-kx-src', real); img.setAttribute('src', pv); }
     }
     function currentBody() {
       if (st.mode === 'html') return srcEl ? srcEl.value : st.body;
@@ -150,6 +162,7 @@
       var c = canvas.cloneNode(true);
       Array.prototype.forEach.call(c.querySelectorAll('[data-kx-lock]'), function (e) { e.removeAttribute('data-kx-lock'); e.removeAttribute('contenteditable'); });
       Array.prototype.forEach.call(c.querySelectorAll('.kx-sel'), function (e) { e.classList.remove('kx-sel'); if (!e.getAttribute('class')) e.removeAttribute('class'); });
+      Array.prototype.forEach.call(c.querySelectorAll('img[data-kx-src]'), function (e) { e.setAttribute('src', e.getAttribute('data-kx-src')); e.removeAttribute('data-kx-src'); });
       var html = c.innerHTML, sub = subEl.value.trim();
       if (sub) {
         var p = st.subTpl ? st.subTpl.cloneNode(true) : frag(st.lang === 'ne' ? '<p style="color:#555;font-size:1.05em;"></p>' : '<p style="color:#555;font-size:1.05em;"><em></em></p>').content.firstElementChild;
@@ -166,7 +179,7 @@
       app.innerHTML = '<div class="kx' + (ne ? ' kx-ne' : '') + '">' +
         '<header class="kx-top"><a class="btn sm" href="#/posts" id="kx-back" aria-label="Back to posts">' + IC.back + '<span>Posts</span></a>' +
         '<div class="kx-status"><b id="kx-name"></b><span id="kx-state"></span></div><span class="grow"></span>' +
-        '<div class="seg" role="group" aria-label="Language of this pair"><button type="button" data-lang="en" class="' + (ne ? '' : 'on') + '"' + (ne && !twin ? ' disabled title="No English twin linked yet"' : '') + '>English</button><button type="button" data-lang="ne" class="ne ' + (ne ? 'on' : '') + '"' + (!ne && !twin ? ' disabled title="No Nepali twin linked yet"' : '') + '>नेपाली</button></div>' +
+        '<div class="seg" id="kx-langs" role="group" aria-label="Language of this pair"' + (twin ? '' : ' hidden') + '><button type="button" data-lang="en" class="' + (ne ? '' : 'on') + '"' + (ne && !twin ? ' disabled title="No English twin linked yet"' : '') + '>English</button><button type="button" data-lang="ne" class="ne ' + (ne ? 'on' : '') + '"' + (!ne && !twin ? ' disabled title="No Nepali twin linked yet"' : '') + '>नेपाली</button></div>' +
         '<div class="seg kx-views" role="group" aria-label="Width"><button type="button" data-view="write">Write</button><button type="button" data-view="desk">Desktop</button><button type="button" data-view="phone">Phone</button></div>' +
         '<button type="button" class="btn sm" id="kx-gear" aria-label="Post settings">' + IC.gear + '<span>Settings</span></button>' +
         '<button type="button" class="btn sm dark" id="kx-save">Save</button></header>' +
@@ -195,25 +208,52 @@
         grow(t);
       });
       wireTop(); setView(st.view); drawDrawer(); drawState(); drawNote(); drawKick();
+      if (st.autoLang) readLang();
+    }
+    // Which language is this? Count Devanagari letters against Latin ones in the title, subtitle and text.
+    function readLang() {
+      var text = titleEl.value + ' ' + subEl.value + ' ' + (canvas ? canvas.textContent : srcEl.value.replace(/<[^>]+>/g, ' '));
+      var ne = (text.match(/[\u0900-\u097F]/g) || []).length, en = (text.match(/[A-Za-z]/g) || []).length;
+      if (ne + en < 3) return;
+      var lang = ne > en ? 'ne' : 'en';
+      if (lang === st.lang) return;
+      st.lang = lang; var isNe = lang === 'ne';
+      $('.kx', app).classList.toggle('kx-ne', isNe);
+      titleEl.placeholder = isNe ? 'शीर्षक' : 'Title'; subEl.placeholder = isNe ? 'उपशीर्षक' : 'Subtitle';
+      if (canvas) { if (isNe) canvas.setAttribute('lang', 'ne'); else canvas.removeAttribute('lang'); }
+      Array.prototype.forEach.call(app.querySelectorAll('[data-lang]'), function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+      grow(titleEl); grow(subEl); drawKick(); if (st.drawer) drawDrawer();
     }
     function tb(cmd, label, title) { return '<button type="button" class="tb" data-cmd="' + cmd + '" title="' + title + '" aria-label="' + title + '">' + label + '</button>'; }
     function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+    function sitePath() { return meta ? meta.path : st.file.replace(/^content\/posts\//, '/').replace(/^content\/pages\//, '/p/'); }
+    // the rebuild started by a save reports back here (see publish() in app.js)
+    o.onPublish = function (state) { if (!st.pub || !titleEl || !document.body.contains(titleEl)) return; st.pub = state; drawState(); drawKick(); };
     function twinMeta() { return st.f.twin ? D.posts.filter(function (p) { return p.path === st.f.twin; })[0] : null; }
     function seriesLabel(k) { return o.seriesName ? o.seriesName(k) : k; }
     function drawKick() {
       var bits = [];
       if (st.f.series) bits.push('<span class="chip gold">' + esc(seriesLabel(st.f.series)) + (meta && meta.part ? ' · ' + (st.lang === 'ne' ? 'भाग ' + String(meta.part).replace(/\d/g, function (d) { return '०१२३४५६७८९'.charAt(+d); }) : 'Part ' + meta.part) : '') + '</span>');
+      if (st.autoLang) bits.push('<span class="chip off' + (st.lang === 'ne' ? ' ne' : '') + '" title="Picked from what you wrote">' + (st.lang === 'ne' ? 'नेपाली' : 'English') + '</span>');
       bits.push('<span class="chip ' + (twinMeta() ? 'sage' : 'off') + '">' + (twinMeta() ? 'EN ↔ ने paired' : 'No twin yet') + '</span>');
-      bits.push('<span class="chip ' + (st.f.draft ? 'gold' : 'sage') + '">' + (st.f.draft ? 'Draft' : 'Live') + '</span>');
+      var fresh = !st.f.draft && (st.f0.draft || !st.sha);
+      bits.push(st.f.draft ? '<span class="chip gold">Draft</span>' : fresh ? '<span class="chip off">Not published yet</span>'
+        : st.pub === 'building' ? '<span class="chip gold">Going live…</span>' : '<span class="chip sage">Live</span>');
       $('#kx-kick').innerHTML = bits.join('');
     }
     function drawState() {
       $('#kx-name').textContent = st.f.title || (isNew ? 'New post' : 'Untitled');
       var s = $('#kx-state');
-      s.textContent = st.saving ? 'Saving…' : st.dirty ? 'Unsaved changes, kept on this device' : st.note || (isNew && !st.sha ? 'Not saved yet' : 'No changes');
-      s.className = st.dirty ? 'warn' : 'ok';
+      var live = !st.f0.draft, at = st.savedAt || '';
+      var pub = st.pub === 'building' ? (live ? 'Saved. Going live, about two minutes…' : 'Draft saved ' + at)
+        : st.pub === 'live' ? (live ? 'Live on the site ✓' : 'Draft saved ' + at)
+        : st.pub === 'slow' ? 'Saved ' + at + '. The rebuild is taking longer than usual.'
+        : st.pub === 'manual' ? 'Saved ' + at + '. Shows on the site after the next rebuild.' : '';
+      s.textContent = st.saving ? 'Saving…' : st.dirty ? 'Unsaved changes, kept on this device' : pub || st.note || (isNew && !st.sha ? 'Not saved yet' : 'No changes');
+      if (!st.saving && !st.dirty && st.pub === 'live' && live) s.insertAdjacentHTML('beforeend', ' <a href="' + esc(sitePath()) + '" target="_blank" rel="noopener">See it</a>');
+      s.className = st.dirty || st.pub === 'slow' ? 'warn' : st.pub === 'building' && live ? 'busy' : 'ok';
       $('#kx-save').disabled = st.saving || (!st.dirty && !!st.sha);
-      $('#kx-save').textContent = st.saving ? 'Saving…' : st.f.draft ? 'Save draft' : (st.f0.draft || !st.sha ? 'Publish' : 'Save');
+      $('#kx-save').textContent = st.saving ? 'Saving…' : st.f.draft ? 'Save draft' : (st.f0.draft || !st.sha ? 'Publish' : 'Update');
     }
     function drawNote() {
       var n = $('#kx-note'); if (!n) return;
@@ -240,6 +280,7 @@
       drawState();
       clearTimeout(timer); timer = setTimeout(function () {
         try { localStorage.setItem(lsKey, JSON.stringify({ sha: st.sha, t: Date.now(), title: st.f.title, body: currentBody() })); } catch (e) {}
+        if (st.autoLang) readLang();
         drawChecks();
       }, 800);
     }
@@ -282,10 +323,13 @@
       // pasted text comes in clean: paragraphs only, no styles from Word, Docs or other sites
       canvas.addEventListener('paste', function (e) {
         e.preventDefault();
+        var files = picFiles(e.clipboardData); if (files.length) { keepRange(); return addUploaded(files); }
         var text = (e.clipboardData || window.clipboardData).getData('text/plain'), parts = text.replace(/\r/g, '').split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean);
         if (parts.length > 1) document.execCommand('insertHTML', false, parts.map(function (s) { return '<p>' + esc(s).replace(/\n/g, '<br>') + '</p>'; }).join('\n'));
         else document.execCommand('insertText', false, text);
       });
+      canvas.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) e.preventDefault(); });
+      canvas.addEventListener('drop', function (e) { var files = picFiles(e.dataTransfer); if (!files.length) return; e.preventDefault(); keepRange(); addUploaded(files); });
       canvas.addEventListener('click', function (e) {
         var a = e.target.closest('a'); if (a) e.preventDefault();
         if (e.target.tagName === 'IMG') editPicture(e.target);
@@ -375,15 +419,25 @@
       return '<table align="center" cellpadding="0" cellspacing="0" class="tr-caption-container" style="margin:1.5em auto;"><tbody><tr><td style="text-align:center;"><a href="' + esc(v.src) + '">' + img + '</a></td></tr>' +
         (v.cap ? '<tr><td class="tr-caption" style="text-align:center;font-size:0.9em;color:#555;font-style:italic;">' + esc(v.cap) + '</td></tr>' : '') + '</tbody></table>';
     }
+    function placePicture(pic) {
+      return ask('Add picture', [{ name: 'src', label: 'Picture address', value: pic.src }, { name: 'alt', label: 'Description (for Google and screen readers)', value: pic.alt, ne: st.lang === 'ne' }, { name: 'cap', label: 'Caption and credit, shown under the picture', ne: st.lang === 'ne' }], 'Add picture').then(function (v) {
+        if (!v || !v.src) return;
+        var t = insertBlock(pictureHtml(v)), img = t && t.querySelector('img'); if (img) preview(img);
+      });
+    }
     function addPicture() {
       keepRange();
-      o.pickPicture().then(function (pic) {
-        if (!pic) return;
-        ask('Add picture', [{ name: 'src', label: 'Picture address', value: pic.src }, { name: 'alt', label: 'Description (for Google and screen readers)', value: pic.alt, ne: st.lang === 'ne' }, { name: 'cap', label: 'Caption and credit, shown under the picture', ne: st.lang === 'ne' }], 'Add picture').then(function (v) {
-          if (!v || !v.src) return;
-          insertBlock(pictureHtml(v));
-        });
-      });
+      o.pickPicture().then(function (pic) { if (pic) placePicture(pic); });
+    }
+    // pictures dropped or pasted into the text: upload them, then ask for the description and caption of each
+    function picFiles(dt) { return Array.prototype.filter.call((dt && dt.files) || [], function (f) { return /^image\//.test(f.type); }); }
+    function addUploaded(files) {
+      if (!o.upload) return;
+      st.note = 'Uploading ' + (files.length > 1 ? files.length + ' pictures…' : 'the picture…'); st.err = ''; drawState(); drawNote();
+      o.upload(files).then(function (pics) {
+        st.note = ''; drawState();
+        return pics.reduce(function (p, pic) { return p.then(function () { return placePicture(pic); }); }, Promise.resolve());
+      }).catch(function (e) { st.note = ''; st.err = 'Not uploaded: ' + e.message; drawState(); drawNote(); });
     }
     function editPicture(img) {
       var table = img.closest('table.tr-caption-container'), cap = table && table.querySelector('.tr-caption');
@@ -436,7 +490,7 @@
           '<div><span class="lbl">Status</span><div class="seg full" role="group" aria-label="Status"><button type="button" data-draft="1" class="' + (f.draft ? 'on' : '') + '">Draft</button><button type="button" data-draft="0" class="' + (f.draft ? '' : 'on') + '">Live</button></div></div>' +
           '<div><label class="lbl" for="kxs-date">Publish date</label><input class="inp" id="kxs-date" type="datetime-local" data-date value="' + local(f.date) + '"></div>' +
           (isNew ? field('slug', 'Web address name (letters, numbers, dashes)', f.slug, 'placeholder="made from the title if left empty"') : '<div><span class="lbl">Web address</span><div class="val">' + esc(meta ? meta.path : o.file) + '</div></div>') +
-          '<p class="t2">Saving sends the post to GitHub. The site shows it after the next rebuild. A date in the future keeps it hidden until a rebuild after that date.</p>') +
+          '<p class="t2">Draft keeps the post hidden. Live puts it on the site: press Publish and it is there in about two minutes, with a tick here when it is. A date in the future keeps it hidden until then.</p>') +
         sec('pair', 'Twin, series and labels',
           '<div><label class="lbl" for="kxs-twin">' + (ne ? 'English twin' : 'Nepali twin') + '</label><input class="inp" id="kxs-twin" data-twin list="kx-others" value="' + esc(tw ? tw.title : '') + '" placeholder="Start typing a title"><datalist id="kx-others">' + others.map(function (p) { return '<option value="' + esc(p.title) + '">'; }).join('') + '</datalist>' +
           '<p class="t2">' + (tw ? 'Linked. The language switch at the top opens it.' : 'Not linked yet.') + '</p></div>' +
@@ -475,6 +529,7 @@
     }
     function draw2() { // the language switch depends on the twin
       Array.prototype.forEach.call(app.querySelectorAll('[data-lang]'), function (b) { b.disabled = b.dataset.lang !== st.lang && !twinMeta(); });
+      $('#kx-langs').hidden = !twinMeta();
     }
     function google() {
       var f = st.f, t = f.seo_title || ((f.title || 'Untitled') + ' | Kafkaintherun'), g1 = $('#kx-g1'); if (!g1) return;
@@ -497,6 +552,7 @@
     }
     function save() {
       if (st.saving) return;
+      if (st.autoLang) readLang();
       var f = st.f; st.err = '';
       if (!f.title.trim()) { st.err = 'Give the post a title first.'; return drawNote(); }
       var file = st.file;
@@ -515,15 +571,17 @@
       } else if (f.twin !== st.f0.twin && !tw) f.pair = '';
       var body = currentBody(), text = '---\n' + dump(buildFm(), st.fmText) + '\n---\n' + body;
       st.saving = true; drawState();
-      api.write(file, text, st.sha, (st.sha ? 'Update ' : 'Add ') + file.split('/').pop().replace(/\.html$/, '') + ' (editor)').then(function (sha) {
-        if (!twinJob) return sha;
+      api.write(file, text, st.sha, (st.sha ? 'Update ' : 'Add ') + file.split('/').pop().replace(/\.html$/, '') + ' (editor)').then(function (res) {
+        if (!twinJob) return res;
         return api.read(twinJob.file).then(function (t) {
           var doc = split(t.text), labels = [].concat(doc.fm.labels || []).filter(function (l) { return !/^pair-/.test(l); }); labels.push(twinJob.pair); doc.fm.labels = labels;
           return api.write(twinJob.file, '---\n' + dump(doc.fm, doc.fmText) + '\n---\n' + doc.body, t.sha, 'Link twin: ' + twinJob.pair + ' (editor)');
-        }).then(function () { return sha; }, function () { st.err = 'The post was saved, but the twin could not be updated. Open the twin and link it from there.'; return sha; });
-      }).then(function (sha) {
-        st.sha = sha; st.file = file; st.body = body; st.bodyDirty = false; st.dirty = false; st.saving = false;
-        st.f0 = JSON.parse(JSON.stringify(st.f)); st.note = 'Saved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Shows on the site after the next rebuild.';
+        }).then(function (t2) { res.commit = t2.commit || res.commit; return res; }, function () { st.err = 'The post was saved, but the twin could not be updated. Open the twin and link it from there.'; return res; });
+      }).then(function (res) {
+        st.sha = res.sha; st.file = file; st.body = body; st.bodyDirty = false; st.dirty = false; st.saving = false;
+        st.f0 = JSON.parse(JSON.stringify(st.f)); st.savedAt = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); st.note = '';
+        // start the rebuild; the tick comes back through o.onPublish
+        if (o.publish && res.commit) { st.pub = 'building'; o.publish(res.commit); } else st.pub = 'manual';
         try { localStorage.removeItem(lsKey); } catch (e) {}
         if (isNew) { isNew = false; lsKey = 'kx-draft:' + file; history.replaceState(null, '', '#/edit/' + file); }
         drawState(); drawNote(); drawKick();

@@ -3,6 +3,7 @@
 import frag from '../data/theme-fragments.json';
 import cfg from '../data/site-config.json';
 import { neighbours } from '../lib/nav.js';
+import { addToc } from '../lib/toc.js';
 const { post, D } = Astro.props;
 const v = D.view;
 const isNe = post.labelNames.includes('lang-ne');
@@ -40,7 +41,7 @@ const fmt = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_Y
       <div class="sub-strip"><span>New pieces by email, Nepali and English.</span><a href="#subscribe">Subscribe</a></div>
       <hr class="post-sep" />
     </header>
-    <article class="prose" {...lang}><Fragment set:html={post.body} /><img alt="" class="end-doodle" /></article>
+    <article class="prose" {...lang}><Fragment set:html={addToc(post.body, post.labelNames)} /><img alt="" class="end-doodle" /></article>
     <script is:inline set:html={frag.afterArticleScript}></script>
     <Fragment set:html={frag.shareEnd} />
     <div class="sub-inline"><p><b>Get new pieces by email</b>Nepali and English, whenever there is something worth sending. No spam.</p><a href="#subscribe">Subscribe</a></div>

@@ -1,0 +1,55 @@
+name: Narration
+
+# Records narration for new posts after every publish, and for one post on request
+# (the admin's "Record narration" button, or Actions > Narration > Run workflow).
+# Settings: narration/config.mjs. Secrets (Settings > Secrets and variables > Actions), never in files:
+#   AZURE_SPEECH_KEY, AZURE_SPEECH_REGION   Microsoft Azure Speech resource (English essays)
+#   GEMINI_API_KEY                          Google AI Studio key (Nepali, poems, letters, stories)
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY   Cloudflare R2 token for the kafka-audio bucket only
+#   DEPLOY_HOOK_URL                         same Deploy Hook the Worker uses, so the site rebuilds afterwards
+
+on:
+  push:
+    branches: [astro-migration]
+    paths: ['content/posts/**', 'narration/**']
+  workflow_dispatch:
+    inputs:
+      path:
+        description: 'One post to record again, e.g. /2026/12/my-post.html (empty = every post that needs it)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Only list what would be recorded'
+        type: boolean
+        default: false
+
+# one recording job at a time, so two runs never write manifest.json together
+concurrency:
+  group: narration
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  narrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Record
+        env:
+          NARRATE_PATH: ${{ inputs.path }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: node scripts/narrate.mjs ${{ inputs.dry_run && '--dry-run' || '' }}

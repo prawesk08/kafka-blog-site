@@ -569,7 +569,10 @@
     var side = mr.width > 0 && lr.width > 0 && Math.abs(mr.top - lr.top) < 4 && Math.abs(mr.left - lr.left) > 40;
     if (!side || lis.length < 4 || !ka || !ser) { if (mid.classList.contains('karow')) mid.classList.remove('karow'); return; }
     var a = lis[0].getBoundingClientRect(), b = lis[1].getBoundingClientRect();
-    var st = mid.style, px = function (v) { return Math.round(v * 10) / 10 + 'px'; };
+    /* rects are in zoomed pixels when the page uses CSS zoom; the custom properties are read as CSS pixels */
+    var z = lis[0].offsetHeight ? lis[0].getBoundingClientRect().height / lis[0].offsetHeight : 1;
+    if (!(z > 0.2 && z < 5)) z = 1;
+    var st = mid.style, px = function (v) { return Math.round(v / z * 10) / 10 + 'px'; };
     var h = px(a.height), g = px(Math.max(0, b.top - a.bottom));
     if (st.getPropertyValue('--kr-h') !== h) st.setProperty('--kr-h', h);
     if (st.getPropertyValue('--kr-g') !== g) st.setProperty('--kr-g', g);
@@ -578,7 +581,7 @@
       if (!el || target == null) return;
       var d = target - el.getBoundingClientRect().top;
       if (Math.abs(d) < 0.6) return;
-      st.setProperty(name, px((parseFloat(st.getPropertyValue(name)) || 0) + d));
+      st.setProperty(name, px((parseFloat(st.getPropertyValue(name)) || 0) * z + d));
     };
     nudge('--kr-o1', ka, a.top);
     var row3 = lis[2] && lis[2].getBoundingClientRect().top;

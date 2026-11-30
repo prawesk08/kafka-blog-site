@@ -47,9 +47,20 @@ function read(file, type) {
   const labels = [...new Set([fm.category, ...(fm.tags || []), ...(fm.labels || []), fm.language].filter(Boolean).map(String))];
   const lang = labels.includes('lang-ne') ? 'ne' : labels.includes('lang-en') ? 'en' : /[ऀ-ॿ]/.test(String(fm.title || '')) ? 'ne' : 'en';
   const imgs = [];
-  for (const t of body.match(/<img\b[^>]*>/gi) || []) {
-    const src = attr(t, 'src');
-    if (src && !src.startsWith('data:')) imgs.push({ src, alt: attr(t, 'alt') });
+  const imgRe = /<img\b[^>]*>/gi;
+  for (let mi; (mi = imgRe.exec(body));) {
+    const t = mi[0], src = attr(t, 'src');
+    if (!src || src.startsWith('data:')) continue;
+    const alt = attr(t, 'alt');
+    // a picture with no description of its own (a decorative tile cover) is named by the heading or caption that follows it
+    let label = '';
+    if (!alt.trim()) {
+      const after = body.slice(mi.index + t.length, mi.index + t.length + 900);
+      const h = /<(h[2-4]|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/i.exec(after);
+      const by = /<p class="kafka-item-by">([\s\S]*?)<\/p>/i.exec(after);
+      if (h && !/<img\b/i.test(after.slice(0, h.index))) label = [text(h[2]), by && by.index < h.index + 400 ? text(by[1]) : ''].filter(Boolean).join(', ').slice(0, 120);
+    }
+    imgs.push({ src, alt, label });
   }
   const coverTag = (/<div class="kafka-cover">\s*(<img\b[^>]*>)/i.exec(body) || [])[1];
   const cover = fm.cover || (coverTag ? attr(coverTag, 'src') : (imgs[0] || {}).src) || '';
@@ -78,10 +89,6 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
   // twin = the other post carrying the same pair- label
   const byPair = {};
   for (const p of posts) if (p.pair) (byPair[p.pair] ||= []).push(p);
-  // part number = place in the series by date, counted per language, part 1 first
-  const bySeries = {};
-  for (const p of posts) if (p.series && !p.draft) (bySeries[p.series + '|' + p.lang] ||= []).push(p);
-  for (const list of Object.values(bySeries)) list.sort((a, b) => a.date.localeCompare(b.date)).forEach((p, i) => { p.part = i + 1; });
   // some pairs are not labelled: the theme keeps them in a path map (window.KAFKA_PATH_PAIRS)
   let pathPairs = {};
   try {
@@ -92,18 +99,33 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
   for (const p of posts) {
     const t = (p.pair ? (byPair[p.pair] || []).find((o) => o !== p) : null) || byPath[pathPairs[p.path]] || null;
     p.twin = t ? { path: t.path, title: t.title } : null;
+    p._t = t;
     const a = audio && audio[p.path], f = films && films[p.path];
     p.audio = a ? { f: !!a.f, m: !!a.m } : null;
     p.film = f && (f.v16 || f.v9) ? { title: f.title || '', seconds: f.duration || 0 } : null;
   }
+
+  // a post whose twin is in a series belongs to that series too, even when only one of the two carries the label
+  for (const p of posts) if (!p.series && p._t && p._t.series) p.series = p._t.series;
+  // part number = place in the series, counted per language, part 1 first. The order is the number the pair label ends in
+  // (pair-sumer3, pair-rb2: the same for both twins), and the date where there is none.
+  const order = (p) => { const m = /(\d+)$/.exec(p.pair || (p._t && p._t.pair) || ''); return m ? +m[1] : null; };
+  const bySeries = {};
+  for (const p of posts) if (p.series && !p.draft) (bySeries[p.series + '|' + p.lang] ||= []).push(p);
+  for (const list of Object.values(bySeries)) {
+    const numbered = list.every((p) => order(p) !== null);
+    list.sort((a, b) => (numbered ? order(a) - order(b) : 0) || a.date.localeCompare(b.date)).forEach((p, i) => { p.part = i + 1; });
+  }
+  for (const p of posts) delete p._t;
 
   // every picture used anywhere, with where it is used; plus files uploaded to public/media that nothing uses yet
   const images = new Map();
   for (const it of [...posts, ...pages]) {
     for (const i of it._imgs) {
       const key = i.src.replace(/^https:\/\/www\.kafka\.blog\/media\//, '/media/');
-      const e = images.get(key) || { src: key, alt: '', used: [] };
+      const e = images.get(key) || { src: key, alt: '', label: '', used: [] };
       if (!e.alt && i.alt) e.alt = i.alt;
+      if (!e.label && i.label) e.label = i.label;
       if (!e.used.includes(it.path)) e.used.push(it.path);
       images.set(key, e);
     }
@@ -112,7 +134,7 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
   for (const f of walk('public/media')) {
     if (!/\.(jpe?g|png|webp|gif|avif|svg)$/i.test(f)) continue;
     const key = '/' + path.relative('public', f).replace(/\\/g, '/');
-    if (!images.has(key)) images.set(key, { src: key, alt: '', used: [] });
+    if (!images.has(key)) images.set(key, { src: key, alt: '', label: '', used: [] });
   }
   const pics = [...images.values()].map((e) => ({ ...e, thumb: thumb(e.src, 320), name: decodeURIComponent(e.src.split('/').pop().split(/[?#=]/)[0]).slice(0, 60) }));
 

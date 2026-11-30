@@ -27,6 +27,8 @@ const flag = (n) => args.includes(n);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const DRY = flag('--dry-run');
 const ONLY = opt('--path') || process.env.NARRATE_PATH || '';
+// Test mode: record the named post into this folder only. Nothing is uploaded, the manifest and the site stay as they are.
+const SAMPLE = opt('--sample-out') || '';
 const LIMIT = Number(opt('--limit') || process.env.NARRATE_LIMIT || 20);
 const env = process.env;
 const BUCKET = env.R2_BUCKET || 'kafka-audio';
@@ -207,7 +209,7 @@ const upload = (file, key, type, cache) => s3('cp', file, `s3://${BUCKET}/${key}
 const missing = (names) => names.filter((n) => !env[n]);
 async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'narrate-'));
-  const manifest = await readManifest(tmp);
+  const manifest = SAMPLE ? {} : await readManifest(tmp);
   const posts = loadPosts();
   const since = new Date(config.since);
   const todo = [];
@@ -230,7 +232,7 @@ async function main() {
   for (const t of run) log(`- ${t.post.path}: ${t.why}, ${t.lang} ${t.role} -> ${t.engine} (${t.voices.f} / ${t.voices.m}), ${t.paras.join('').length} characters`);
   if (DRY || !run.length) { if (DRY && run[0]) log('\nFirst paragraphs of the first one:\n' + run[0].paras.slice(0, 4).join('\n\n')); return; }
 
-  const need = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'];
+  const need = SAMPLE ? [] : ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'];
   if (run.some((t) => t.engine === 'azure')) need.push('AZURE_SPEECH_KEY', 'AZURE_SPEECH_REGION');
   if (run.some((t) => t.engine === 'gemini')) need.push('GEMINI_API_KEY');
   const gone = missing(need);
@@ -246,11 +248,13 @@ async function main() {
         const pcm = await record(t.paras, t.engine, t.voices[v], t.lang, t.role);
         const key = `${t.lang}/${t.post.slug}-${v}-${t.h}.mp3`; // new name for every new recording: old copies in caches never get in the way
         const file = path.join(tmp, path.basename(key));
+        if (SAMPLE) { fs.mkdirSync(SAMPLE, { recursive: true }); toMp3(pcm, path.join(SAMPLE, `${t.post.slug}-${v}-${t.voices[v]}.mp3`)); log(`  saved (${Math.round(pcm.length / (RATE * 2))} s)`); continue; }
         toMp3(pcm, file);
         upload(file, key, 'audio/mpeg', 'public, max-age=31536000, immutable');
         entry[v] = key;
         entry['s' + v] = Math.round(pcm.length / (RATE * 2));
       }
+      if (SAMPLE) { done.push(t.post.path); continue; }
       Object.assign(entry, { h: t.h, engine: t.engine, made: new Date().toISOString() });
       // write after every post, so a later failure never loses a finished recording
       const prev = manifest[t.post.path];
@@ -267,7 +271,7 @@ async function main() {
     }
   }
 
-  if (done.length && env.DEPLOY_HOOK_URL) {
+  if (done.length && env.DEPLOY_HOOK_URL && !SAMPLE) {
     const r = await fetch(env.DEPLOY_HOOK_URL, { method: 'POST' }).catch((e) => ({ ok: false, status: e.message }));
     log(r.ok ? '\nAsked Cloudflare to rebuild the site.' : `\nCould not ask for a rebuild (${r.status}); the next publish will pick the narration up.`);
   }

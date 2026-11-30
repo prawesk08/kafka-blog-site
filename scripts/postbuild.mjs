@@ -151,4 +151,16 @@ if (media.sitemapWritten) {
   const rf = path.join(OUT, 'robots.txt');
   fs.writeFileSync(rf, fs.readFileSync(rf, 'utf8').replace('Sitemap: https://assets.kafka.blog/video-sitemap.xml', `Sitemap: ${SITE}/video-sitemap.xml`));
 }
+// One small file with every /p/ page's meta description, so the series tiles' hover panels
+// read it in one request instead of downloading each whole page.
+{
+  const dir = path.join(OUT, 'p'), about = {};
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith('.html')) continue;
+    const h = fs.readFileSync(path.join(dir, f), 'utf8');
+    const m = /<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)/i.exec(h) || /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i.exec(h);
+    if (m) about['/p/' + f] = m[1];
+  }
+  w('page-about.json', JSON.stringify(about));
+}
 console.log('postbuild: feeds, sitemaps, robots.txt, ads.txt written');

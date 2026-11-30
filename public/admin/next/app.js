@@ -65,7 +65,7 @@
     var link = function (r, label, ic, extra) { return '<a href="#/' + r + '" class="' + (route === r ? 'on' : '') + '"' + (route === r ? ' aria-current="page"' : '') + '>' + ic + '<span>' + label + '</span>' + (extra || '') + '</a>'; };
     return '<div class="shell"><nav class="nav" aria-label="Admin"><div class="brand">Kafkaintherun</div>' +
       link('', 'Home', I.home) + link('posts', 'Posts', I.posts) + link('media', 'Media', I.media) +
-      '<a href="/admin/">' + I.stats + '<span>Stats</span><small>current editor</small></a>' +
+      link('stats', 'Stats', I.stats) +
       '<div class="grow"></div><a class="new" href="' + NEW_URL + '">' + I.edit + '<span>New post</span></a></nav>' +
       '<main class="main"><div class="wrap">' + body + '</div></main></div>';
   }
@@ -212,6 +212,132 @@
       '<div class="bar">' + seg('mtab', S.mtab, [['pics', 'Pictures'], ['audio', 'Narration'], ['films', 'Films']]) + '<span id="upstate" class="t2" role="status">' + esc(S.upnote || '') + '</span></div>' + body;
   }
 
+  // ---------- Stats ----------
+  // Numbers come from the site's own visitor counts (/api/stats). They count pages read, not people.
+  var ST = { range: 'week', data: null, err: '', total: null, shown: 0, live: null, table: false, timer: null, on: false };
+  var num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  var C_NE = '#a8503f', C_EN = '#3b72a6', C_OT = '#a07a1c'; // checked for colour-blind separation on the card background
+  var regionName = (function () { var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {} return function (c) { if (!c || c === 'XX') return 'Unknown'; try { return (dn && dn.of(c)) || c; } catch (e) { return c; } }; })();
+  var pathLabel = function (path) {
+    var t = titleOf(path); if (t) return { title: t.title || path, ne: t.lang === 'ne', cover: t.cover };
+    if (path === '/' || path === '/index.html') return { title: 'Home page' };
+    var m = /^\/search\/label\/(.+?)(?:\.html)?$/.exec(path); if (m) { var l = m[1]; try { l = decodeURIComponent(l); } catch (e) {} return { title: 'List: ' + l }; }
+    if (/^\/search/.test(path)) return { title: 'Search results' };
+    if ((m = /^\/(\d{4})\/(\d{2})\/?$/.exec(path))) return { title: 'Archive ' + m[1] + '-' + m[2] };
+    return { title: path };
+  };
+  function statsFetch(range) {
+    return fetch('/api/stats?range=' + range, { headers: authH(), cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? 'Your sign-in has expired. Reload and sign in again.' : 'The counts could not be read (' + r.status + ').'); return r.json(); });
+  }
+  function statsLoad() {
+    var want = ST.range; ST.err = '';
+    statsFetch(want).then(function (j) {
+      if (want !== ST.range) return;
+      ST.data = j; ST.live = j; if (j.total != null) ST.total = j.total;
+      if (ST.on) render(true);
+    }).catch(function (e) { ST.err = e.message; if (ST.on) render(true); });
+  }
+  // while the page is open: the counter and "reading right now" refresh every 30 seconds from the light, last-half-hour call
+  function statsWatch(on) {
+    if (on === ST.on) { if (on) roll(); return; }
+    ST.on = on; clearInterval(ST.timer);
+    if (!on) return;
+    if (!ST.data) statsLoad();
+    roll();
+    ST.timer = setInterval(function () {
+      if (document.hidden) return;
+      statsFetch('realtime').then(function (j) {
+        ST.live = j; if (j.total != null) ST.total = j.total;
+        if (ST.range === 'realtime') { ST.data = j; return render(true); }
+        roll(); var el = document.getElementById('st-live'); if (el) el.outerHTML = liveStrip();
+      }).catch(function () {});
+    }, 30000);
+  }
+  // the rolling counter: one column of 0 to 9 per digit, slid to the right number
+  function odo(n) {
+    var txt = num(n); while (txt.replace(/,/g, '').length < 5) txt = '0' + txt;
+    txt = Number(txt.replace(/,/g, '')) === n && txt.indexOf(',') < 0 && txt.length > 3 ? txt.slice(0, -3) + ',' + txt.slice(-3) : txt;
+    return txt.split('').map(function (c) {
+      return c === ',' ? '<span class="od-c" aria-hidden="true">,</span>' : '<span class="od" aria-hidden="true"><span class="od-s" data-d="' + c + '">' + '0123456789'.split('').map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</span></span>';
+    }).join('');
+  }
+  function roll() {
+    var box = document.getElementById('odo'); if (!box || ST.total == null) return;
+    var from = ST.shown;
+    if (odo(ST.total).length !== box.innerHTML.length || !box.firstChild) box.innerHTML = odo(from);
+    box.setAttribute('aria-label', num(ST.total) + ' pages read, all time');
+    var a = odo(ST.total).match(/data-d="\d"/g) || [], cols = box.querySelectorAll('.od-s');
+    if (a.length !== cols.length) { box.innerHTML = odo(from); cols = box.querySelectorAll('.od-s'); }
+    // set the old digits first, then slide to the new ones on the next frame
+    var want = odo(ST.total).match(/data-d="(\d)"/g).map(function (x) { return +x.slice(8, 9); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      Array.prototype.forEach.call(cols, function (c, i) { c.style.transform = 'translateY(-' + (want[i] * 10) + '%)'; });
+      ST.shown = ST.total;
+    }); });
+  }
+  function liveStrip() {
+    var j = ST.live || {}, feed = j.liveFeed || [], byPath = {}, byC = {}, topP = '', topN = 0;
+    feed.forEach(function (f) { byPath[f.path] = (byPath[f.path] || 0) + 1; if (byPath[f.path] > topN) { topN = byPath[f.path]; topP = f.path; } byC[f.country] = (byC[f.country] || 0) + 1; });
+    var cs = Object.keys(byC).sort(function (a, b) { return byC[b] - byC[a]; }).slice(0, 3).map(function (c) { return regionName(c) + ' ' + byC[c]; }).join(', ');
+    var lab = topP ? pathLabel(topP) : null, n = j.liveNow || 0;
+    return '<div class="st-live" id="st-live"><span class="dot' + (n ? ' on' : '') + '" aria-hidden="true"></span><b>' + num(n) + '</b><span>' + (n === 1 ? 'page opened' : 'pages opened') + ' in the last 5 minutes</span>' +
+      (lab ? '<span class="more">Last half hour, mostly <b' + (lab.ne ? ' class="ne"' : '') + '>' + esc(lab.title) + '</b>' + (cs ? ' · ' + esc(cs) : '') + '</span>' : '<span class="more">Nobody in the last half hour.</span>') + '</div>';
+  }
+  function bucketLabel(b, range) {
+    if (range === 'day' && b.key) { var d = new Date(b.key + ':00:00Z'); return isNaN(d) ? b.label : d.toLocaleTimeString([], { hour: 'numeric' }); }
+    if (b.key && b.key.length === 10) { var x = new Date(b.key + 'T12:00:00Z'); return isNaN(x) ? b.label : x.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+    return b.label === 'Now' ? 'Now' : String(b.label).replace(/^-(\d+)m$/, '$1 min ago');
+  }
+  function chart(buckets, range) {
+    var max = Math.max.apply(null, buckets.map(function (b) { return b.n; }).concat([1])), nB = buckets.length, every = Math.ceil(nB / 8), H = 180;
+    var px = function (v) { return v ? Math.max(2, Math.round(v / max * H)) : 0; };
+    if (ST.table) {
+      return '<div class="st-tablewrap"><table class="st-table"><thead><tr><th scope="col">When</th><th scope="col"><span class="ne">नेपाली</span> posts</th><th scope="col">English posts</th><th scope="col">Other pages</th><th scope="col">All</th></tr></thead><tbody>' +
+        buckets.slice().reverse().map(function (b) { return '<tr><th scope="row">' + esc(bucketLabel(b, range)) + '</th><td>' + num(b.ne) + '</td><td>' + num(b.en) + '</td><td>' + num(b.n - b.ne - b.en) + '</td><td>' + num(b.n) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+    return '<div class="st-bars' + (nB > 40 ? ' dense' : '') + '" role="list" aria-label="Pages read, split into Nepali posts, English posts and other pages">' + buckets.map(function (b, i) {
+      var ot = b.n - b.ne - b.en, lab = bucketLabel(b, range);
+      return '<div class="st-bar' + (i < nB * 0.25 ? ' l' : i > nB * 0.75 ? ' r' : '') + '" role="listitem" tabindex="0" aria-label="' + esc(lab + ': ' + num(b.n) + ' pages read. Nepali posts ' + num(b.ne) + ', English posts ' + num(b.en) + ', other pages ' + num(ot)) + '">' +
+        (nB <= 14 ? '<span class="v">' + (b.n ? num(b.n) : '') + '</span>' : '') +
+        '<i class="ot" style="height:' + px(ot) + 'px"></i><i class="en" style="height:' + px(b.en) + 'px"></i><i class="nep" style="height:' + px(b.ne) + 'px"></i>' +
+        '<span class="tip"><b>' + esc(lab) + '</b><span><i style="background:' + C_NE + '"></i><span><span class="ne">नेपाली</span> posts</span><b>' + num(b.ne) + '</b></span><span><i style="background:' + C_EN + '"></i>English posts<b>' + num(b.en) + '</b></span><span><i style="background:' + C_OT + '"></i>Other pages<b>' + num(ot) + '</b></span><span class="sum">All<b>' + num(b.n) + '</b></span></span></div>';
+    }).join('') + '</div><div class="st-x' + (nB > 40 ? ' dense' : '') + '" aria-hidden="true">' + buckets.map(function (b, i) { return '<span>' + ((nB - 1 - i) % every === 0 ? esc(bucketLabel(b, range)) : '') + '</span>'; }).join('') + '</div>';
+  }
+  function meters(rows, color, label) {
+    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
+    return rows.length ? rows.map(function (r) { var l = label(r); return '<div class="lr"><span' + (/[\u0900-\u097F]/.test(l) ? ' class="ne"' : '') + '>' + esc(l) + '</span><b>' + num(r.n) + '</b><span class="meter"><i style="width:' + Math.max(2, Math.round(r.n / max * 100)) + '%;background:' + color + '"></i></span></div>'; }).join('') : '<div class="empty">Nothing counted in this period.</div>';
+  }
+  function stats() {
+    var RANGES = [['realtime', 'Now'], ['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['90d', '90 days']];
+    var WORD = { realtime: 'the last half hour', day: 'the last 24 hours', week: 'the last 7 days', month: 'the last 30 days', '90d': 'the last 90 days' };
+    var j = ST.data, head = '<div class="head"><div><h1>Readers</h1><p class="lead">From the site\'s own counts. They count pages read, not people.</p></div>' + seg('srange', ST.range, RANGES) + '</div>';
+    var since = (j || ST.live || {}).since;
+    var counter = '<section class="st-count" aria-label="Pages read, all time"><div><div class="cap">Pages read, all time</div><p>Rolls up as readers open the site' + (since ? ', counting since ' + day(since + 'T12:00:00Z') : '') + '.</p></div><div class="odo" id="odo" role="img" aria-label="' + (ST.total == null ? 'Loading' : num(ST.total) + ' pages read, all time') + '">' + odo(ST.shown) + '</div></section>';
+    if (ST.err) return head + counter + '<div class="card"><p class="err">' + esc(ST.err) + '</p></div>';
+    if (!j) return head + counter + '<div class="card"><div class="empty">Reading the counts…</div></div>';
+    var sum = function (k) { return j.buckets.reduce(function (a, b) { return a + (b[k] || 0); }, 0); };
+    var all = sum('n'), ne = sum('ne'), en = sum('en'), ot = all - ne - en;
+    var trend = j.prev ? Math.round((all - j.prev) / j.prev * 100) : null;
+    var share = function (v) { return all ? Math.round(v / all * 100) + '% of pages read' : 'of pages read'; };
+    var kpi = function (cap, v, sub, cls, dot) { return '<div class="card"><div class="cap' + (cls || '') + '">' + (dot ? '<i class="sw" style="background:' + dot + '"></i>' : '') + cap + '</div><div class="num">' + num(v) + '</div><div class="t2">' + sub + '</div></div>'; };
+    var top = (j.top || []).slice(0, 8);
+    return head + counter + liveStrip() +
+      '<div class="grid4">' +
+      kpi('Pages read', all, trend == null ? 'in ' + WORD[ST.range] : '<span class="' + (trend >= 0 ? 'ok' : 'err') + '">' + (trend >= 0 ? '▲ ' : '▼ ') + Math.abs(trend) + '%</span> on the period before') +
+      kpi('<span class="ne">नेपाली</span> posts', ne, share(ne), '', C_NE) + kpi('English posts', en, share(en), '', C_EN) + kpi('Other pages', ot, 'home, lists, shelves', '', C_OT) + '</div>' +
+      '<section class="card"><div class="st-ch"><h2>Pages read, ' + WORD[ST.range] + '</h2><div class="st-leg"><span><i style="background:' + C_NE + '"></i><span><span class="ne">नेपाली</span> posts</span></span><span><i style="background:' + C_EN + '"></i>English posts</span><span><i style="background:' + C_OT + '"></i>Other pages</span>' +
+      '<button type="button" class="btn sm" id="st-table" aria-pressed="' + ST.table + '">' + (ST.table ? 'Show as chart' : 'Show as table') + '</button></div></div>' + chart(j.buckets, ST.range) + '</section>' +
+      '<div class="grid2"><section class="card"><h2>Most read</h2><div class="stack">' + (top.map(function (t, i) {
+        var l = pathLabel(t.path);
+        return '<a class="st-top" style="--tint:' + tint(t.path) + '" href="' + esc(t.path) + '" target="_blank" rel="noopener"><span class="no">' + (i + 1) + '</span>' + img(l.cover, 'thumb') + '<span class="t1' + (l.ne ? ' ne' : '') + '">' + esc(l.title) + '</span><b>' + num(t.n) + '</b></a>';
+      }).join('') || '<div class="empty">Nothing counted in this period.</div>') + '</div></section>' +
+      '<section class="card"><h2>Where readers come from</h2>' + meters((j.refs || []).slice(0, 8), '#8a463e', function (r) { return r.host === '(direct)' || !r.host ? 'Direct (typed, apps, bookmarks)' : r.host; }) + '</section></div>' +
+      '<div class="grid3"><section class="card"><h2>Countries</h2>' + meters((j.countries || []).slice(0, 6), '#3f6b4b', function (r) { return regionName(r.code); }) + '</section>' +
+      '<section class="card"><h2>Searched for</h2>' + meters((j.terms || []).slice(0, 6), '#8f6f2e', function (r) { return r.term; }) + '</section>' +
+      '<section class="card"><h2>Phone or computer</h2>' + meters(j.devices || [], '#4c6a8a', function (r) { return { mobile: 'Phone', desktop: 'Computer', tablet: 'Tablet', bot: 'Robots' }[r.kind] || (r.kind ? r.kind.charAt(0).toUpperCase() + r.kind.slice(1) : 'Unknown'); }) + '</section></div>' +
+      '<p class="foot">Listening and film counts are not collected yet, so they are not shown. Times are in your own time zone.</p>';
+  }
+
   // ---------- routing and events ----------
   function route() {
     var h = location.hash.replace(/^#\/?/, ''), parts = h.split('?'), r = parts[0];
@@ -219,7 +345,7 @@
     if (f) { if (r === 'posts' && POST_FILTERS[f[1]]) { S.filter = f[1]; S.tab = 'all'; S.q = ''; } if (r === 'media') { S.mfilter = f[1]; S.mtab = 'pics'; S.mq = ''; } history.replaceState(null, '', '#/' + r); }
     if (/^edit\/content\/(posts|pages)\/[\w./-]+\.html$/.test(r) && r.indexOf('..') < 0) return r;
     if (r === 'new' || r === 'new/en' || r === 'new/ne') return 'new';
-    return r === 'posts' || r === 'media' ? r : '';
+    return r === 'posts' || r === 'media' || r === 'stats' ? r : '';
   }
   // choose a picture already on the site (or type an address); used by the editor
   function pickPicture() {
@@ -263,14 +389,19 @@
       return window.KEditor.mount(app, editorOpts);
     }
     editorOpts = null;
-    app.innerHTML = shell(r, r === 'posts' ? posts() : r === 'media' ? media() : home());
-    document.title = (r === 'posts' ? 'Posts' : r === 'media' ? 'Media' : 'Home') + ' · Kafkaintherun admin';
+    app.innerHTML = shell(r, r === 'posts' ? posts() : r === 'media' ? media() : r === 'stats' ? stats() : home());
+    document.title = (r === 'posts' ? 'Posts' : r === 'media' ? 'Media' : r === 'stats' ? 'Stats' : 'Home') + ' · Kafkaintherun admin';
     window.scrollTo(0, y);
+    statsWatch(r === 'stats');
     if (focus) { var el = document.getElementById(focus); if (el) { el.focus(); var v = el.value; el.value = ''; el.value = v; } }
   }
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || editorOpts) return;
-    if (b.dataset.set) {
+    if (b.dataset.set === 'srange') {
+      ST.range = b.dataset.val; ST.data = null; render(true); statsLoad();
+    } else if (b.id === 'st-table') {
+      ST.table = !ST.table; render(true);
+    } else if (b.dataset.set) {
       S[b.dataset.set] = b.dataset.val; S.shown = PER; S.mshown = PER; render(true);
     } else if (b.dataset.more) {
       S[b.dataset.more] += PER; render(true);

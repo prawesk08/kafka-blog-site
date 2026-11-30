@@ -33,8 +33,8 @@ export default {
 
     if (path === '/' || path === '/index.html') return asset('/index.html');
     if (path === '/admin' ) return Response.redirect(url.origin + '/admin/', 301);
-    if (path === '/admin/') return asset('/admin/index.html');
-    // the new admin, built beside the current editor until it replaces it
+    // /admin/ opens the new admin; the old editor stays reachable at /admin/?old=1
+    if (path === '/admin/') return q.has('old') ? asset('/admin/index.html') : Response.redirect(url.origin + '/admin/next/', 302);
     if (path === '/admin/next') return Response.redirect(url.origin + '/admin/next/', 301);
     if (path === '/admin/next/') return asset('/admin/next/index.html');
     // its list of posts, pages and pictures names drafts, so only a signed-in editor may read it

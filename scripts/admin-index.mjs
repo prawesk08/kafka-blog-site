@@ -1,0 +1,127 @@
+// Build-time list for the new admin (/admin/next/): every post and page (drafts too), its language, twin,
+// series, cover photo, whether it has In short / References / narration / a film, and every picture used on the site.
+// Written to dist/_admin/index.json. The Worker only hands that file to someone signed in to the editor
+// (see "/_admin/" in worker/index.js and run_worker_first in wrangler.jsonc), because it names drafts.
+// It never fails the build: if the audio or film list cannot be read, those marks are simply left empty.
+import fs from 'node:fs';
+import path from 'node:path';
+import yaml from 'js-yaml';
+
+const AUDIO = 'https://audio.kafka.blog/';
+const walk = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])) : []);
+const unesc = (s) => String(s || '').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const text = (html) => unesc(String(html || '').replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const attr = (tag, name) => { const m = new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i').exec(tag); return m ? unesc(m[2] ?? m[3]) : ''; };
+
+async function getJson(url) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } catch (e) {
+    console.warn(`admin-index: could not read ${url} (${e.message})`);
+    return null;
+  }
+}
+
+// A small picture for lists: Google-hosted photos take a size suffix, everything else is used as it is.
+export const thumb = (u, w = 240) => {
+  let m;
+  if ((m = /^(https:\/\/(?:lh\d\.googleusercontent\.com|img\.kafka\.blog\/googleusercontent\.com)\/d\/[^=?#]+)/.exec(u))) return `${m[1]}=w${w}`;
+  if ((m = /^(https:\/\/(?:blogger\.googleusercontent\.com|img\.kafka\.blog\/blogger\.googleusercontent\.com)\/img\/.+?)\/(?:s\d+|w\d+-h\d+[^/]*)\/([^/]+)$/.exec(u))) return `${m[1]}/w${w}/${m[2]}`;
+  return u;
+};
+
+function read(file, type) {
+  const raw = fs.readFileSync(file, 'utf8');
+  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!m) return null;
+  const f0 = yaml.load(m[1]) || {};
+  // posts written in the /admin/ form keep their fields in groups; flatten them like scripts/load-content.mjs does
+  const fm = { ...f0, ...(f0.settings || {}), ...(f0.image || {}), ...(f0.share || {}), ...(f0.seo || {}) };
+  const body = m[2];
+  const dir = type === 'page' ? 'content/pages' : 'content/posts';
+  const rel = path.relative(dir, file).replace(/\\/g, '/');
+  const p = (type === 'page' ? '/p/' : '/') + rel.replace(/\.(md|html)$/, '.html');
+  const labels = [...new Set([fm.category, ...(fm.tags || []), ...(fm.labels || []), fm.language].filter(Boolean).map(String))];
+  const lang = labels.includes('lang-ne') ? 'ne' : labels.includes('lang-en') ? 'en' : /[ऀ-ॿ]/.test(String(fm.title || '')) ? 'ne' : 'en';
+  const imgs = [];
+  for (const t of body.match(/<img\b[^>]*>/gi) || []) {
+    const src = attr(t, 'src');
+    if (src && !src.startsWith('data:')) imgs.push({ src, alt: attr(t, 'alt') });
+  }
+  const coverTag = (/<div class="kafka-cover">\s*(<img\b[^>]*>)/i.exec(body) || [])[1];
+  const cover = fm.cover || (coverTag ? attr(coverTag, 'src') : (imgs[0] || {}).src) || '';
+  // the subtitle is the grey line the posts open with (or the form's own field)
+  const sub = fm.subtitle || text((/^\s*<p (?:class="kafka-subtitle"|style="color:#555;[^"]*")>([\s\S]*?)<\/p>/i.exec(body) || [])[1]);
+  const paras = (body.match(/<p[\s>]/gi) || []).length;
+  return {
+    path: p, file: file.replace(/\\/g, '/'), type, ext: file.endsWith('.md') ? 'md' : 'html',
+    title: String(fm.title ?? ''), sub, date: new Date(String(fm.date)).toISOString(), updated: fm.updated ? new Date(String(fm.updated)).toISOString() : '',
+    draft: !!fm.draft, lang,
+    labels: labels.filter((l) => !/^(lang-|pair-|series-)|^(Nepali|English)$/.test(l)),
+    pair: (labels.find((l) => l.startsWith('pair-')) || ''), series: (labels.find((l) => l.startsWith('series-')) || ''),
+    cover: cover ? thumb(cover) : '', words: text(body).split(' ').filter(Boolean).length, paras,
+    short: /<strong>\s*(In short|छोटकरीमा)\s*<\/strong>/i.test(body),
+    refs: /<h[23][^>]*>\s*(References|सन्दर्भ(?:हरू|\s*सामग्री|\s*सूची)?|स्रोत(?:हरू)?)\s*<\/h[23]>/i.test(body),
+    desc: !!(fm.description || fm.synopsis), nImg: imgs.length, noAlt: imgs.filter((i) => !i.alt.trim()).length,
+    _imgs: imgs,
+  };
+}
+
+export async function buildAdminIndex({ out = 'dist' } = {}) {
+  const posts = walk('content/posts').filter((f) => /\.(html|md)$/.test(f)).map((f) => read(f, 'post')).filter(Boolean);
+  const pages = walk('content/pages').filter((f) => /\.(html|md)$/.test(f)).map((f) => read(f, 'page')).filter(Boolean);
+  const [films, audio] = await Promise.all([getJson(AUDIO + 'video-manifest.json'), getJson(AUDIO + 'manifest.json')]);
+
+  // twin = the other post carrying the same pair- label
+  const byPair = {};
+  for (const p of posts) if (p.pair) (byPair[p.pair] ||= []).push(p);
+  // part number = place in the series by date, counted per language, part 1 first
+  const bySeries = {};
+  for (const p of posts) if (p.series && !p.draft) (bySeries[p.series + '|' + p.lang] ||= []).push(p);
+  for (const list of Object.values(bySeries)) list.sort((a, b) => a.date.localeCompare(b.date)).forEach((p, i) => { p.part = i + 1; });
+  for (const p of posts) {
+    const t = p.pair ? (byPair[p.pair] || []).find((o) => o !== p) : null;
+    p.twin = t ? { path: t.path, title: t.title } : null;
+    const a = audio && audio[p.path], f = films && films[p.path];
+    p.audio = a ? { f: !!a.f, m: !!a.m } : null;
+    p.film = f && (f.v16 || f.v9) ? { title: f.title || '', seconds: f.duration || 0 } : null;
+  }
+
+  // every picture used anywhere, with where it is used; plus files uploaded to public/media that nothing uses yet
+  const images = new Map();
+  for (const it of [...posts, ...pages]) {
+    for (const i of it._imgs) {
+      const key = i.src.replace(/^https:\/\/www\.kafka\.blog\/media\//, '/media/');
+      const e = images.get(key) || { src: key, alt: '', used: [] };
+      if (!e.alt && i.alt) e.alt = i.alt;
+      if (!e.used.includes(it.path)) e.used.push(it.path);
+      images.set(key, e);
+    }
+    delete it._imgs;
+  }
+  for (const f of walk('public/media')) {
+    if (!/\.(jpe?g|png|webp|gif|avif|svg)$/i.test(f)) continue;
+    const key = '/' + path.relative('public', f).replace(/\\/g, '/');
+    if (!images.has(key)) images.set(key, { src: key, alt: '', used: [] });
+  }
+  const pics = [...images.values()].map((e) => ({ ...e, thumb: thumb(e.src, 320), name: decodeURIComponent(e.src.split('/').pop().split(/[?#=]/)[0]).slice(0, 60) }));
+
+  const filmList = films && typeof films === 'object'
+    ? Object.entries(films).map(([p, f]) => ({ path: p, title: f.title || '', lang: f.l || '', seconds: f.duration || 0, wide: !!f.v16, tall: !!f.v9 }))
+    : null;
+  const data = {
+    built: new Date().toISOString(),
+    posts: posts.sort((a, b) => b.date.localeCompare(a.date)),
+    pages: pages.sort((a, b) => a.title.localeCompare(b.title)),
+    pics, films: filmList, audioKnown: !!audio,
+  };
+  const file = path.join(out, '_admin', 'index.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(data));
+  console.log(`admin-index: ${posts.length} posts, ${pages.length} pages, ${pics.length} pictures`);
+  return data;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await buildAdminIndex({ out: process.argv[2] || 'dist' });

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { posts, pages, SITE, BLOG, allLabels, plainText } from '../src/lib/site.js';
 import { buildMediaData } from './media-data.mjs';
+import { buildAdminIndex } from './admin-index.mjs';
 import { seoPages, itemCover, NOINDEX } from './seo-pages.mjs';
 
 const OUT = 'dist';
@@ -164,3 +165,6 @@ if (media.sitemapWritten) {
   w('page-about.json', JSON.stringify(about));
 }
 console.log('postbuild: feeds, sitemaps, robots.txt, ads.txt written');
+
+// ---------- the list the new admin (/admin/next/) reads; signed-in editors only (see worker/index.js) ----------
+try { await buildAdminIndex({ out: OUT }); } catch (e) { console.warn('admin-index: skipped (' + e.message + ')'); }

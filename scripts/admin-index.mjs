@@ -120,8 +120,11 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
     ? Object.entries(films).map(([p, f]) => ({ path: p, title: f.title || '', lang: f.l || '', seconds: f.duration || 0, wide: !!f.v16, tall: !!f.v9 }))
     : null;
   // which commit this build is made from, so the admin can tell when a saved post has reached the site
+  // (on a manually started build the variable holds the branch name, so only a full commit id counts)
+  const isSha = (v) => /^[0-9a-f]{40}$/.test(v);
   let commit = process.env.WORKERS_CI_COMMIT_SHA || '';
-  if (!commit) { try { commit = execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) {} }
+  if (!isSha(commit)) { try { commit = execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) { commit = ''; } }
+  if (!isSha(commit)) commit = '';
   const data = {
     built: new Date().toISOString(), commit,
     posts: posts.sort((a, b) => b.date.localeCompare(a.date)),

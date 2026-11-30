@@ -317,7 +317,9 @@
   function pubPoll() {
     var mine = PUB.commit;
     fetch('/_admin/build.json', { headers: authH(), cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (b) {
-      if (!b || !b.commit) return false;
+      if (!b) return false;
+      // a build that does not name its commit: count it once it finished well after the save (a build takes over a minute)
+      if (!/^[0-9a-f]{40}$/.test(b.commit || '')) return Date.parse(b.built) > PUB.start + 50000;
       if (b.commit === mine) return true;
       if (b.commit === PUB.seen) return false;
       PUB.seen = b.commit; // a different build is being served: does it already carry this save?

@@ -442,3 +442,9 @@ html body aside.side>.box.kprof .kp-soc{grid-column:1/-1!important;grid-row:4!im
 html body aside.side>.box.kprof .kp-soc a.sico{display:flex!important;align-items:center!important;justify-content:center!important;height:34px!important;width:auto!important;margin:0!important;padding:0!important;border-radius:999px!important;background:#fff!important;border:1px solid rgba(123,45,38,.2)!important;box-shadow:0 1px 3px rgba(60,40,20,.08)!important}
 html body aside.side>.box.kprof .kp-soc a.sico svg{width:20px!important;height:20px!important}
 }}
+
+/* v32: bottom Recent / Archive & Series / Most read block stays hidden until kafka-home-fix.js has seen it fully built */
+.three.k3hold:not(.k3ready)>.col>:not(.label-h):not(.half),.three.k3hold:not(.k3ready)>.col>.half>:not(.label-h){visibility:hidden!important}
+.three.k3ready>.col>:not(.label-h):not(.half),.three.k3ready>.col>.half>:not(.label-h){animation:k3in .25s ease-out}
+@keyframes k3in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.three.k3ready>.col>*,.three.k3ready>.col>.half>*{animation:none}}

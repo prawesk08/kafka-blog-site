@@ -25,6 +25,8 @@ const thumb = (u) => {
   if ((m = u.match(/^(https:\/\/(?:lh\d\.googleusercontent\.com|img\.kafka\.blog\/googleusercontent\.com)\/d\/[^=?#]+)(?:=([^?#]*))?/))) return m[1] + '=s72' + (m[2] ? '-' + m[2] : '') + '-c';
   if ((m = u.match(/^(https:\/\/(?:blogger\.googleusercontent\.com|img\.kafka\.blog\/blogger\.googleusercontent\.com)\/img\/.+?)\/(s\d+|w\d+-h\d+[^/]*|[^/]*-rw)\/([^/]+)$/))) return `${m[1]}/s72-${/^s\d+$/.test(m[2]) ? 'c' : m[2] + '-c'}/${m[3]}`;
   if ((m = u.match(/^(https:\/\/(?:blogger\.googleusercontent\.com|img\.kafka\.blog\/blogger\.googleusercontent\.com)\/img\/[^=]+?)(=[^/]*)?$/))) return m[1] + '=s72-c';
+  /* pictures hosted on the site itself (/media/...) cannot be resized by URL: hand the picture over as it is, so the post still gets a cover */
+  if ((m = u.match(/^(?:https:\/\/(?:www\.)?kafka\.blog)?(\/media\/[^?#]+\.(?:webp|jpe?g|png|avif))$/i))) return SITE + m[1];
   return null;
 };
 const summary = (html) => plainText(html.replace(/<\/p>/gi, '')).replace(/\s+/g, ' ').trim().slice(0, 400);

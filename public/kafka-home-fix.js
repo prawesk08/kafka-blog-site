@@ -1,12 +1,13 @@
 /* Homepage fixes (Nov 2026). Pairs with kafka-home-fix.css.
    1. The older strip code (kafka-collections.js "fit") writes inline grid-row spans and grid-template-rows computed for the
       screen shape at that moment; after a rotation they leave one big tile and slim ones. Strip them as soon as they appear,
-      so the CSS (equal tiles, fixed rows per screen shape) always wins.
+      so the CSS (equal tiles, fixed rows per screen shape) always wins. Shelf strips too: the CSS gives the top pick
+      both rows on odd counts, so the old "stretch the last tile" span would leave a hole.
    2. Recent / Most read / Archive tabs are built at any width up to 1100px (and kept after rotation) instead of only
       at load time on a narrow screen.
    3. Where to start never shows more than six tiles, whatever the language or orientation. */
 (function () {
-  var STRIP = '.three .col ol.klist.kxs, .three .col ol.klist.kxs > li, .kxs3, .kxs3 > .kx-tile, .kxs3 .kx-tx a.tt, .kstart5, .kstart5 > a.k5';
+  var STRIP = '.kafka-list .kshelf-strip, .kafka-list .kshelf-strip > .kafka-item, .three .col ol.klist.kxs, .three .col ol.klist.kxs > li, .kxs3, .kxs3 > .kx-tile, .kxs3 .kx-tx a.tt, .kstart5, .kstart5 > a.k5';
   var BAD = ['grid-row', 'grid-column', 'grid-template-rows'];
 
   function clean(el) {

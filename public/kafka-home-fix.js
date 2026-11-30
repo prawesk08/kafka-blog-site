@@ -556,6 +556,44 @@
     }, 100);
   }
 
+  /* Archive & Series column: line its rows up with Recent posts / Most read (see kafka-home-fix.css v36). */
+  function alignArch() {
+    var t = document.querySelector('.three');
+    if (!t) return;
+    var mid = t.querySelector(':scope > .col.col-stack');
+    var left = [].filter.call(t.children, function (c) { return c.classList.contains('col') && c !== mid && c.querySelector('ol.klist > li'); })[0];
+    if (!mid || !left) return;
+    var lr = left.getBoundingClientRect(), mr = mid.getBoundingClientRect();
+    var lis = [].filter.call(left.querySelectorAll('ol.klist > li'), function (li) { var r = li.getBoundingClientRect(); return r.height > 20 && r.left >= lr.left - 1 && r.right <= lr.right + 1; }).slice(0, 10);
+    var ka = mid.querySelector('.karchive'), ser = mid.querySelector('.kserlist');
+    var side = mr.width > 0 && lr.width > 0 && Math.abs(mr.top - lr.top) < 4 && Math.abs(mr.left - lr.left) > 40;
+    if (!side || lis.length < 4 || !ka || !ser) { if (mid.classList.contains('karow')) mid.classList.remove('karow'); return; }
+    var a = lis[0].getBoundingClientRect(), b = lis[1].getBoundingClientRect();
+    /* rects are in zoomed pixels when the page uses CSS zoom; the custom properties are read as CSS pixels */
+    var z = lis[0].offsetHeight ? lis[0].getBoundingClientRect().height / lis[0].offsetHeight : 1;
+    if (!(z > 0.2 && z < 5)) z = 1;
+    var st = mid.style, px = function (v) { return Math.round(v / z * 10) / 10 + 'px'; };
+    if (lis.length < 10) { if (mid.classList.contains('karow')) mid.classList.remove('karow'); return; }
+    var e = lis[4].getBoundingClientRect(), f = lis[5].getBoundingClientRect();
+    var h = px(e.bottom - a.top), g = px(Math.max(0, b.top - a.bottom));
+    if (st.getPropertyValue('--kr-half') !== h) st.setProperty('--kr-half', h);
+    if (st.getPropertyValue('--kr-g') !== g) st.setProperty('--kr-g', g);
+    mid.classList.add('karow');
+    var nudge = function (name, el, target) {
+      if (!el || target == null) return;
+      var d = target - el.getBoundingClientRect().top;
+      if (Math.abs(d) < 0.6) return;
+      st.setProperty(name, px((parseFloat(st.getPropertyValue(name)) || 0) * z + d));
+    };
+    nudge('--kr-o1', ka, a.top);
+    nudge('--kr-o2', ser, f.top);
+    var bar = left.querySelector('.kx-bar'), more = mid.querySelector('.kser-more');
+    if (bar && more && bar.getBoundingClientRect().height) {
+      var br = bar.getBoundingClientRect(), mo = more.getBoundingClientRect();
+      nudge('--kr-o3', more, mo.top + (br.top + br.height / 2) - (mo.top + mo.height / 2));
+    }
+  }
+
   function init() {
     hold3();
     twoCol(); setInterval(twoCol, 1000); fullList(); setInterval(fullList, 500);
@@ -568,7 +606,8 @@
     watch();
     var n = 0;
     (function again() { tabs(); if (++n < 20 && !document.querySelector('.three > .ktabs3')) setTimeout(again, 300); })();
-    window.addEventListener('resize', function () { tabs(); });
+    var ak = 0, aiv = setInterval(function () { alignArch(); if (++ak > 60) clearInterval(aiv); }, 400);
+    window.addEventListener('resize', function () { tabs(); clearTimeout(alignArch._t); alignArch._t = setTimeout(alignArch, 150); });
     window.addEventListener('orientationchange', function () { setTimeout(function () { tabs(); cleanAll(); }, 250); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

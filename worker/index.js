@@ -10,7 +10,7 @@ import { lookup } from './redirects.js';
 
 const SITE = 'https://www.kafka.blog';
 
-export default {
+const worker = {
   // Every 15 minutes: if a post dated in the future has just come due, rebuild so it appears by itself.
   // Only within the hour after its date, so a failing build is tried a few times and then left alone.
   async scheduled(event, env, ctx) {
@@ -22,7 +22,16 @@ export default {
       if (due) await fetch(env.DEPLOY_HOOK_URL, { method: 'POST' });
     } catch (e) { console.warn('scheduled rebuild check failed: ' + e.message); }
   },
+  // Only www.kafka.blog is for search engines: a branch preview (…workers.dev) is told not to be indexed.
   async fetch(request, env, ctx) {
+    const res = await worker.handle(request, env, ctx);
+    const host = new URL(request.url).hostname;
+    if (host === 'www.kafka.blog' || host === 'kafka.blog' || res.status === 101) return res;
+    const h = new Headers(res.headers);
+    h.set('X-Robots-Tag', 'noindex, nofollow');
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  },
+  async handle(request, env, ctx) {
     const url = new URL(request.url);
     // after the move: kafka.blog -> www.kafka.blog, like Blogger did
     if (url.hostname === 'kafka.blog') { url.hostname = 'www.kafka.blog'; return Response.redirect(url.toString(), 301); }
@@ -95,6 +104,7 @@ export default {
     return asset('/404.html', 404);
   },
 };
+export default worker;
 
 async function serve(env, url, p, status) {
   const r = await env.ASSETS.fetch(new URL(encodeURI(p), url));

@@ -573,8 +573,10 @@
     var z = lis[0].offsetHeight ? lis[0].getBoundingClientRect().height / lis[0].offsetHeight : 1;
     if (!(z > 0.2 && z < 5)) z = 1;
     var st = mid.style, px = function (v) { return Math.round(v / z * 10) / 10 + 'px'; };
-    var h = px(a.height), g = px(Math.max(0, b.top - a.bottom));
-    if (st.getPropertyValue('--kr-h') !== h) st.setProperty('--kr-h', h);
+    if (lis.length < 10) { if (mid.classList.contains('karow')) mid.classList.remove('karow'); return; }
+    var e = lis[4].getBoundingClientRect(), f = lis[5].getBoundingClientRect();
+    var h = px(e.bottom - a.top), g = px(Math.max(0, b.top - a.bottom));
+    if (st.getPropertyValue('--kr-half') !== h) st.setProperty('--kr-half', h);
     if (st.getPropertyValue('--kr-g') !== g) st.setProperty('--kr-g', g);
     mid.classList.add('karow');
     var nudge = function (name, el, target) {
@@ -584,8 +586,7 @@
       st.setProperty(name, px((parseFloat(st.getPropertyValue(name)) || 0) * z + d));
     };
     nudge('--kr-o1', ka, a.top);
-    var row3 = lis[2] && lis[2].getBoundingClientRect().top;
-    nudge('--kr-o2', ser.firstElementChild, row3);
+    nudge('--kr-o2', ser, f.top);
     var bar = left.querySelector('.kx-bar'), more = mid.querySelector('.kser-more');
     if (bar && more && bar.getBoundingClientRect().height) {
       var br = bar.getBoundingClientRect(), mo = more.getBoundingClientRect();

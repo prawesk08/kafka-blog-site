@@ -8,7 +8,9 @@
     "binding": "ASSETS",
     // keep every Blogger URL exactly as it is: /2025/05/manusi.html is served as-is, never redirected
     "html_handling": "none",
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    // /_admin/ holds the admin's list of posts (drafts included): the Worker checks the sign-in before serving it
+    "run_worker_first": ["/_admin/*"]
   },
   // public id of the GitHub OAuth App used by the /admin editor sign-in; GITHUB_CLIENT_SECRET is set as a Worker secret in the dashboard
   "vars": { "GITHUB_CLIENT_ID": "Ov23li2m1RguvnoE7mVx" },

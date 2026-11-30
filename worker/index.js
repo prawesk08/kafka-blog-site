@@ -23,6 +23,16 @@ export default {
     if (path === '/' || path === '/index.html') return asset('/index.html');
     if (path === '/admin' ) return Response.redirect(url.origin + '/admin/', 301);
     if (path === '/admin/') return asset('/admin/index.html');
+    // the new admin, built beside the current editor until it replaces it
+    if (path === '/admin/next') return Response.redirect(url.origin + '/admin/next/', 301);
+    if (path === '/admin/next/') return asset('/admin/next/index.html');
+    // its list of posts, pages and pictures names drafts, so only a signed-in editor may read it
+    if (path.startsWith('/_admin/')) {
+      if (!(await allowed(request))) return new Response('{"error":"not allowed"}', { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      const r = await env.ASSETS.fetch(new URL(url.pathname, url));
+      const h = new Headers(r.headers); h.set('Cache-Control', 'no-store');
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     if (path === '/api/auth') return oauthStart(env, url);
     if (path === '/api/hit') return hit(env, ctx, request);
     if (path === '/api/stats') return stats(env, request, url);

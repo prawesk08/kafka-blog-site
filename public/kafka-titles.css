@@ -1,0 +1,12 @@
+/* Title and subtitle on every tile (kafka-titles.js). In a layer so these beat the older unlayered !important rules. */
+@layer ktitles {
+  a.kt-2 { display: block !important; -webkit-line-clamp: unset !important; overflow: hidden !important; }
+  a.kt-2 > .kt-m { display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  a.kt-2 .kt-c { font-size: 0 !important; }
+  a.kt-2 > .kt-s, a.kt-2[data-sub]::after {
+    display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+    font-family: Inter, system-ui, sans-serif !important; font-size: max(9.5px, .7em) !important; font-weight: 400 !important; font-style: normal !important;
+    letter-spacing: 0 !important; line-height: 1.35 !important; opacity: .78 !important; margin-top: 1px !important;
+  }
+  a.kt-2[data-sub]::after { content: attr(data-sub) !important; }
+}

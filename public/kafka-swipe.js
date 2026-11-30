@@ -1,4 +1,4 @@
-/* kafka-swipe v1: on phones and tablets, a sideways swipe moves between pages.
+/* kafka-swipe v2: on phones and tablets, a sideways swipe moves between pages.
    - Home and the sections in the menu bar: swipe left = next menu item, swipe right = previous one (menu order).
    - Posts: in a series, swipe left = next part, right = previous part (stops at the first and last part).
      Other posts follow the "‹ Previous / Next ›" links under the post.
@@ -126,6 +126,7 @@
       prefetch(g.tg.next && g.tg.next.u); prefetch(g.tg.prev && g.tg.prev.u);
     }
     if (ay > ax * 0.6 && ay > 40) { g = null; hide(); return; }       // drifted into a scroll
+    g.dx = dx;
     var dir = dx < 0 ? 'next' : 'prev';
     show(dir, g.tg[dir], dx);
   }, { passive: true, capture: true });
@@ -133,14 +134,16 @@
   function end(e) {
     var s = g; g = null;
     if (!s || !s.lock) { hide(); return; }
-    var t = e.changedTouches && e.changedTouches[0];
-    if (!t || e.type === 'touchcancel') { hide(); return; }
-    var dx = t.clientX - s.x, dy = t.clientY - s.y;
+    /* use the last position seen while moving: some phones send touchcancel, or a touchend without coordinates,
+       when the finger lifts after a sideways drag */
+    var t = e.changedTouches && e.changedTouches[0], dx = s.dx || 0;
+    if (t && e.type === 'touchend') { var ex = t.clientX - s.x, ey = t.clientY - s.y; if (Math.abs(ex) >= Math.abs(ey)) dx = ex; }
     var tgt = s.tg[dx < 0 ? 'next' : 'prev'];
-    if (Math.abs(dx) >= MIN && Math.abs(dx) >= Math.abs(dy) * 1.7 && Date.now() - s.t0 < 1500 && tgt && tgt.u) {
+    if (Math.abs(dx) >= MIN && tgt && tgt.u) {     // same rule as the ring on the pill: ring shown = page changes
       root.classList.add('kswipe-leave');
-      setTimeout(function () { location.href = tgt.u; }, reduce ? 0 : 120);
-      setTimeout(hide, 900);
+      show(dx < 0 ? 'next' : 'prev', tgt, dx);
+      setTimeout(function () { location.assign(tgt.u); }, reduce ? 0 : 90);
+      setTimeout(function () { root.classList.remove('kswipe-leave'); hide(); }, 4000);
     } else hide();
   }
   d.addEventListener('touchend', end, { passive: true, capture: true });

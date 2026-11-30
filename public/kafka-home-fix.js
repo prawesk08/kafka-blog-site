@@ -538,7 +538,7 @@
     var t = document.querySelector('.three');
     if (!t || t.classList.contains('k3hold')) return;
     t.classList.add('k3hold');
-    var done = false, seenAt = 0;
+    var done = false, seenAt = 0, start = Date.now();
     function show() { if (done) return; done = true; clearInterval(iv); requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.add('k3ready'); }); }); }
     function listOk(c) { var s = c.querySelector('.kxs3, ol.klist'); return !!(s && s.querySelector('li, .kx-tile') && c.querySelector('.kx-pg')); }
     function ready() {
@@ -551,7 +551,7 @@
       var r = t.getBoundingClientRect();
       if (!seenAt && r.top < window.innerHeight * 1.5 && r.bottom > 0) seenAt = Date.now();
       if (ready()) { setTimeout(show, 120); clearInterval(iv); }
-      else if (seenAt && Date.now() - seenAt > 3000) show();
+      else if ((seenAt && Date.now() - seenAt > 3000) || Date.now() - start > 15000) show();
     }, 100);
   }
 

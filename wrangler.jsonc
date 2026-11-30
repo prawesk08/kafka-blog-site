@@ -18,5 +18,12 @@
   "d1_databases": [{ "binding": "DB", "database_name": "kafka-blog-stats", "database_id": "631ec31c-ff79-4967-b7cf-cd1e76d0072d" }],
   // checks every 15 minutes whether a post dated in the future has come due (see scheduled() in worker/index.js)
   "triggers": { "crons": ["*/15 * * * *"] },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Branch previews (npx wrangler preview, run by Cloudflare on every branch and pull request) do not inherit the settings above.
+  // They count visits in their own database, so previews never touch the real numbers. No secrets are set for previews:
+  // signing in to the admin and the Publish rebuild do nothing there, and the schedule above never runs on a preview.
+  "previews": {
+    "vars": { "GITHUB_CLIENT_ID": "Ov23li2m1RguvnoE7mVx" },
+    "d1_databases": [{ "binding": "DB", "database_name": "kafka-blog-stats-preview", "database_id": "f27e3e54-c328-4e6d-ae07-24001b8c911f" }]
+  }
 }

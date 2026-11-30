@@ -31,6 +31,12 @@
   var TINTS = ['rgba(201,164,114,.30)', 'rgba(143,156,134,.30)', 'rgba(154,168,181,.30)', 'rgba(184,154,160,.28)', 'rgba(185,178,164,.32)', 'rgba(196,143,126,.24)'];
   var tint = function (s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return TINTS[h % TINTS.length]; };
   var SERIES = { 'series-britannia': 'Roman Britannia', 'series-biology': 'Biology and Cancer' };
+  // what a picture is called in lists: its description (title part only), else the heading it sits with, else the file name
+  var picName = function (p) {
+    var a = String(p.alt || '').replace(/^Title:\s*/i, '').replace(/\s+-\s+Description:[\s\S]*$/i, '').trim();
+    return a || p.label || p.name;
+  };
+  var noDesc = function (p) { return !p.alt && !p.label; };
   var seriesName = function (k) { return SERIES[k] || k.replace(/^series-/, '').replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }); };
   var isArticle = function (p) { return p.labels.some(function (l) { return /^(Articles|History|Science)$/.test(l); }); };
   // where a post opens today: the current editor
@@ -76,7 +82,7 @@
     var arts = live.filter(isArticle);
     var noTwin = arts.filter(function (p) { return !p.twin; }).length;
     var noBox = arts.filter(function (p) { return !p.short || !p.refs; }).length;
-    var noAlt = D.pics.filter(function (p) { return !p.alt; }).length;
+    var noAlt = D.pics.filter(noDesc).length;
     var pairs = Math.floor(live.filter(function (p) { return p.twin; }).length / 2);
     var series = {};
     live.forEach(function (p) { if (p.series) { var s = (series[p.series] = series[p.series] || { en: 0, ne: 0 }); s[p.lang]++; } });
@@ -166,16 +172,16 @@
   function picList() {
     var q = S.mq.trim().toLowerCase();
     return D.pics.filter(function (p) {
-      if (S.mfilter === 'noalt' && p.alt) return false;
+      if (S.mfilter === 'noalt' && !noDesc(p)) return false;
       if (S.mfilter === 'here' && p.src.charAt(0) !== '/') return false;
       if (S.mfilter === 'unused' && p.used.length) return false;
-      return !q || (p.alt + ' ' + p.name + ' ' + p.used.map(function (u) { var t = titleOf(u); return t ? t.title : u; }).join(' ')).toLowerCase().indexOf(q) >= 0;
+      return !q || (p.alt + ' ' + (p.label || '') + ' ' + p.name + ' ' + p.used.map(function (u) { var t = titleOf(u); return t ? t.title : u; }).join(' ')).toLowerCase().indexOf(q) >= 0;
     });
   }
   function detail(p) {
     if (!p) return '<aside class="card detail" aria-label="Picture details"><div class="empty">Choose a picture to see where it is used.</div></aside>';
     return '<aside class="card detail" aria-label="Picture details">' + img(p.thumb.replace(/=w320$/, '=w800'), '', p.alt) +
-      '<div><span class="lbl">Description (alt text)</span><div class="val">' + (p.alt ? esc(p.alt) : '<span class="err">None yet</span>') + '</div></div>' +
+      '<div><span class="lbl">Description (alt text)</span><div class="val">' + (p.alt ? esc(p.alt) : p.label ? 'Decorative. It sits beside the heading “' + esc(p.label) + '”, which names it.' : '<span class="err">None yet</span>') + '</div></div>' +
       '<div><span class="lbl">Used in</span><div class="val">' + (p.used.map(function (u) { var t = titleOf(u); return '<a href="' + esc(t ? editUrl(t) : u) + '"' + (t && t.lang === 'ne' ? ' class="ne"' : '') + '>' + esc(t ? t.title : u) + '</a>'; }).join('') || 'Not used in any post yet') + '</div></div>' +
       '<div><span class="lbl">Address</span><div class="val">' + esc(full(p.src)) + '</div></div>' +
       '<div class="bar"><button type="button" class="btn sm dark" data-copy="' + esc(full(p.src)) + '">Copy address</button><a class="btn sm" href="' + esc(full(p.src)) + '" target="_blank" rel="noopener">Open full size</a></div></aside>';
@@ -185,9 +191,9 @@
     if (S.mtab === 'pics') {
       var list = picList();
       var sel = S.sel && list.filter(function (p) { return p.src === S.sel; })[0];
-      body = '<div class="bar">' + seg('mfilter', S.mfilter, [['all', 'All', D.pics.length], ['noalt', 'No description', D.pics.filter(function (p) { return !p.alt; }).length], ['here', 'Uploaded here', D.pics.filter(function (p) { return p.src.charAt(0) === '/'; }).length], ['unused', 'Unused', D.pics.filter(function (p) { return !p.used.length; }).length]]) + '</div>' +
+      body = '<div class="bar">' + seg('mfilter', S.mfilter, [['all', 'All', D.pics.length], ['noalt', 'No description', D.pics.filter(noDesc).length], ['here', 'Uploaded here', D.pics.filter(function (p) { return p.src.charAt(0) === '/'; }).length], ['unused', 'Unused', D.pics.filter(function (p) { return !p.used.length; }).length]]) + '</div>' +
         '<div class="media"><div class="tiles">' + (list.slice(0, S.mshown).map(function (p) {
-          return '<button type="button" class="tile' + (p.src === S.sel ? ' sel' : '') + '" data-pic="' + esc(p.src) + '">' + img(p.thumb, '', '') + '<b>' + esc(p.alt || p.name) + '</b><small>' + (p.fresh ? 'Just uploaded' : p.used.length ? 'Used in ' + p.used.length + (p.used.length > 1 ? ' places' : ' place') : 'Not used yet') + '</small></button>';
+          return '<button type="button" class="tile' + (p.src === S.sel ? ' sel' : '') + '" data-pic="' + esc(p.src) + '">' + img(p.thumb, '', '') + '<b>' + esc(picName(p)) + '</b><small>' + (p.fresh ? 'Just uploaded' : p.used.length ? 'Used in ' + p.used.length + (p.used.length > 1 ? ' places' : ' place') : 'Not used yet') + '</small></button>';
         }).join('') || '<div class="empty">Nothing matches.</div>') + '</div>' + detail(sel) + '</div>' +
         (list.length > S.mshown ? '<button type="button" class="btn more" data-more="mshown">Show more</button>' : '') +
         '<p class="foot">Showing ' + Math.min(S.mshown, list.length) + ' of ' + list.length + ' pictures. This is every picture the posts and pages use, wherever it is stored.</p>';
@@ -358,8 +364,8 @@
       var done = function (v) { d.close(); d.remove(); resolve(v); };
       var fillGrid = function () {
         var q = input.value.trim().toLowerCase();
-        var list = D.pics.filter(function (p) { return !q || (p.alt + ' ' + p.name + ' ' + p.used.map(function (u) { var t = titleOf(u); return t ? t.title : u; }).join(' ')).toLowerCase().indexOf(q) >= 0; }).slice(0, 48);
-        grid.innerHTML = list.map(function (p) { return '<button type="button" class="tile" data-pic="' + esc(p.src) + '">' + img(p.thumb, '', '') + '<b>' + esc(p.alt || p.name) + '</b></button>'; }).join('') || '<div class="empty">Nothing matches.</div>';
+        var list = D.pics.filter(function (p) { return !q || (p.alt + ' ' + (p.label || '') + ' ' + p.name + ' ' + p.used.map(function (u) { var t = titleOf(u); return t ? t.title : u; }).join(' ')).toLowerCase().indexOf(q) >= 0; }).slice(0, 48);
+        grid.innerHTML = list.map(function (p) { return '<button type="button" class="tile" data-pic="' + esc(p.src) + '">' + img(p.thumb, '', '') + '<b>' + esc(picName(p)) + '</b></button>'; }).join('') || '<div class="empty">Nothing matches.</div>';
       };
       input.addEventListener('input', fillGrid); fillGrid();
       var file = d.querySelector('input[type=file]'), errEl = d.querySelector('.err');

@@ -47,9 +47,9 @@ const fmt = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_Y
     <div class="cover-slot"></div>
     <nav aria-label="More posts" class="postnav">
       <div class="postnav-row">
-        {older ? <a class="older" href={older.href}>&#8249; Previous</a> : <span class="off"></span>}
+        {older ? <a class="older" href={older.href} data-title={older.title}>&#8249; Previous</a> : <span class="off"></span>}
         <a class="home" href={D.blog.homepageUrl}>Home</a>
-        {newer ? <a class="newer" href={newer.href}>Next &#8250;</a> : <span class="off"></span>}
+        {newer ? <a class="newer" href={newer.href} data-title={newer.title}>Next &#8250;</a> : <span class="off"></span>}
       </div>
       <form action="/search" class="postnav-search" method="get" role="search">
         <input aria-label="Search Kafkaintherun" name="q" placeholder="Search essays, poems, history, science..." type="search" />

@@ -81,8 +81,15 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
   const bySeries = {};
   for (const p of posts) if (p.series && !p.draft) (bySeries[p.series + '|' + p.lang] ||= []).push(p);
   for (const list of Object.values(bySeries)) list.sort((a, b) => a.date.localeCompare(b.date)).forEach((p, i) => { p.part = i + 1; });
+  // some pairs are not labelled: the theme keeps them in a path map (window.KAFKA_PATH_PAIRS)
+  let pathPairs = {};
+  try {
+    const m = /window\.KAFKA_PATH_PAIRS=(\{[^}]*\})/.exec(fs.readFileSync('src/layouts/Theme.astro', 'utf8'));
+    if (m) pathPairs = JSON.parse(m[1]);
+  } catch (e) { console.warn('admin-index: could not read the theme pair map (' + e.message + ')'); }
+  const byPath = Object.fromEntries(posts.map((p) => [p.path, p]));
   for (const p of posts) {
-    const t = p.pair ? (byPair[p.pair] || []).find((o) => o !== p) : null;
+    const t = (p.pair ? (byPair[p.pair] || []).find((o) => o !== p) : null) || byPath[pathPairs[p.path]] || null;
     p.twin = t ? { path: t.path, title: t.title } : null;
     const a = audio && audio[p.path], f = films && films[p.path];
     p.audio = a ? { f: !!a.f, m: !!a.m } : null;

@@ -67,7 +67,7 @@
       link('', 'Home', I.home) + link('posts', 'Posts', I.posts) + link('media', 'Media', I.media) +
       link('stats', 'Stats', I.stats) +
       '<div class="grow"></div><a class="new" href="' + NEW_URL + '">' + I.edit + '<span>New post</span></a></nav>' +
-      '<main class="main"><div class="wrap">' + body + '</div></main></div>';
+      '<main class="main"><div class="wrap">' + body + '<p class="oldlink"><a href="/admin/?old=1">Open the old editor</a></p></div></main></div>';
   }
 
   // ---------- Home ----------
@@ -544,7 +544,7 @@
   // ---------- sign-in (the same GitHub sign-in as the current editor) and loading ----------
   function gate(msg) {
     app.innerHTML = '<div class="signin"><h1>Kafkaintherun admin</h1><p class="lead">Sign in with GitHub, the same way as the current editor.</p>' +
-      (msg ? '<p class="err">' + esc(msg) + '</p>' : '') + '<button type="button" class="btn dark" id="signin">Sign in with GitHub</button><a href="/admin/">Go to the current editor</a></div>';
+      (msg ? '<p class="err">' + esc(msg) + '</p>' : '') + '<button type="button" class="btn dark" id="signin">Sign in with GitHub</button><a href="/admin/?old=1">Open the old editor</a></div>';
   }
   function signIn() {
     var w = window.open('/api/auth?provider=github&scope=repo', 'kafka-signin', 'width=600,height=720');
@@ -580,7 +580,7 @@
         var el = document.getElementById('readers'); if (el) el.textContent = S.readers;
       }).catch(function () { S.readers = '–'; var el = document.getElementById('readers'); if (el) el.textContent = '–'; });
     }).catch(function (e) {
-      app.innerHTML = '<div class="signin"><h1>Could not load</h1><p class="err">' + esc(e.message) + '</p><p class="lead">The list is made when the site rebuilds. If this is the first time, rebuild the site once.</p><a class="btn" href="/admin/">Go to the current editor</a></div>';
+      app.innerHTML = '<div class="signin"><h1>Could not load</h1><p class="err">' + esc(e.message) + '</p><p class="lead">The list is made when the site rebuilds. If this is the first time, rebuild the site once.</p><a class="btn" href="/admin/?old=1">Open the old editor</a></div>';
     });
   }
   load();

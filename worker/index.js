@@ -135,6 +135,8 @@ async function list(env, url, { shell, filter, per, q, query, base = SITE + '/se
 async function feeds(env, url, path, q) {
   let m, base, label = null;
   if ((m = path.match(/^\/feeds\/posts\/(default|summary)(?:\/-\/(.+?))?\/?$/))) {
+    // ?ids=1,2,3 : several full entries in one answer (the home page's most-read cards), in the order asked
+    if (!m[2] && q.has('ids')) return many(env, url, q.get('ids').split(',').filter((s) => /^\d+$/.test(s)).slice(0, 40), q);
     label = m[2] || null;
     base = label ? `/feeds/_data/${m[1]}/-/${encodeURIComponent(label.split('/')[0])}` : `/feeds/_data/${m[1]}`;
   } else if ((m = path.match(/^\/feeds\/posts\/(?:default|summary)\/(\d+)\/?$/))) {
@@ -200,6 +202,20 @@ async function single(env, url, id, q) {
   const l = t.split('\n')[1 + (i % 50)];
   const body = `{"version":"1.0","encoding":"UTF-8","entry":${l.slice(l.indexOf('\t') + 1)}}`;
   return jsonOut(body, q);
+}
+
+async function many(env, url, ids, q) {
+  const idx = await index(env, url);
+  const chunks = {}, out = [];
+  for (const id of ids) {
+    const i = idx.findIndex((p) => p.i === id);
+    if (i < 0) continue;
+    const c = Math.floor(i / 50);
+    if (!chunks[c]) chunks[c] = (await (await env.ASSETS.fetch(new URL(`/feeds/_data/default.${c}.ndjson`, url))).text()).split('\n');
+    const l = chunks[c][1 + (i % 50)];
+    if (l) out.push(l.slice(l.indexOf('\t') + 1));
+  }
+  return jsonOut(`{"version":"1.0","encoding":"UTF-8","feed":{"entry":[${out.join(',')}]}}`, q);
 }
 
 function jsonOut(body, q) {

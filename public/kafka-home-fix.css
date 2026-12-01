@@ -549,31 +549,45 @@ html body .three:not(#kr1):not(#kr2):not(#kr3):not(#kr4):not(#kr5):not(#kr6):not
 html body .three:not(#kr1):not(#kr2):not(#kr3):not(#kr4):not(#kr5):not(#kr6):not(#kr7):not(#kr8):not(#kr9):not(#kr10):not(#kr11):not(#kr12):not(#kr13):not(#kr14):not(#kr15):not(#kr16):not(#kr17):not(#kr18):not(#kr19):not(#kr20):not(#kr21):not(#kr22):not(#kr23):not(#kr24):not(#kr25):not(#kr26):not(#kr27):not(#kr28):not(#kr29):not(#kr30):not(#kr31):not(#kr32):not(#kr33):not(#kr34):not(#kr35):not(#kr36):not(#kr37):not(#kr38):not(#kr39):not(#kr40):not(#kr41):not(#kr42):not(#kr43):not(#kr44):not(#kr45)>.col.col-stack.karow .kser-more{margin-top:var(--kr-o3,0px)!important}
 /* v37 (2026-12-01): desktop shelf tiles slimmer and much lighter tint. Phone (<=700px) untouched.
    :not(#kz) adds one id so these beat the v34 :has() rules above. Odd counts: the top pick spans two
-   COLUMNS (a wide slim banner) instead of two rows, so the two-row grid still has no hole. */
+   COLUMNS; v38 below replaces that with a square top pick. */
 @layer kfix{@media (min-width:701px){
 html body .kafka-list .kshelf-strip:not(#kz){--kcol:calc((100% - 24px)/3);grid-auto-flow:column dense!important;grid-auto-columns:var(--kcol)!important;grid-template-rows:76px!important;gap:10px 12px!important;background:rgba(251,247,240,.35)!important;justify-content:start!important}
-html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(4)){grid-template-rows:76px 76px!important}
-html body .kafka-list .kshelf-strip:not(#kz):not(:has(>.kafka-item:nth-child(4))){justify-content:safe center!important}
-html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item{grid-row:auto!important;grid-column:auto!important;grid-template-columns:44px minmax(0,1fr)!important;column-gap:12px!important;padding:6px 14px 6px 10px!important;background:rgba(251,248,242,.96)!important;border:1px solid rgba(123,45,38,.10)!important;box-shadow:0 1px 3px rgba(60,40,20,.07)!important}
-html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item::before{filter:saturate(1) blur(22px)!important;opacity:.07!important}
+html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3)){grid-template-rows:76px 76px!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(:has(>.kafka-item:nth-child(8))){justify-content:safe center!important}
+html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item{grid-row:auto!important;grid-column:auto!important;grid-template-columns:44px minmax(0,1fr)!important;column-gap:12px!important;padding:6px 14px 6px 10px!important;background:rgba(251,247,238,.86)!important;border:1px solid rgba(123,45,38,.10)!important;box-shadow:0 1px 3px rgba(60,40,20,.07)!important}
+html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item::before{filter:saturate(1.2) blur(16px)!important;opacity:.17!important}
 html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item>.kt-art{width:44px!important;height:64px!important}
 html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz)>.kafka-item{grid-template-columns:60px minmax(0,1fr)!important}
 html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz)>.kafka-item>.kt-art{width:60px!important;height:60px!important}
 html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item>h3{font-size:14px!important;-webkit-line-clamp:2!important}
 html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item>.kafka-item-by{margin-top:3px!important;font-size:11.5px!important;-webkit-line-clamp:1!important}
-html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:first-child{grid-row:auto!important;grid-template-columns:44px minmax(0,1fr)!important;column-gap:12px!important;padding:6px 14px 6px 10px!important;background:rgba(253,249,239,.97)!important}
-html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:first-child::before{opacity:.09!important}
+html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:first-child{grid-row:auto!important;grid-template-columns:44px minmax(0,1fr)!important;column-gap:12px!important;padding:6px 14px 6px 10px!important;background:rgba(253,248,236,.86)!important}
+html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:first-child::before{opacity:.24!important}
 html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:first-child>.kt-art{width:44px!important;height:64px!important}
 html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz)>.kafka-item:first-child{grid-template-columns:60px minmax(0,1fr)!important}
 html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz)>.kafka-item:first-child>.kt-art{width:60px!important;height:60px!important}
 html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:first-child>h3{font-size:14px!important;-webkit-line-clamp:2!important}
 html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:first-child>h3::before{display:inline!important;margin:0 6px 0 0!important}
 html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:first-child>.kafka-item-by{font-size:11.5px!important;-webkit-line-clamp:1!important}
-html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(4)):has(>.kafka-item:last-child:nth-child(odd))>.kafka-item:first-child{grid-column:span 2!important}
 }
 @media (min-width:701px) and (max-width:1199px){
 html body .kafka-list .kshelf-strip:not(#kz){--kcol:calc((100% - 12px)/2)}
 html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3)){grid-template-rows:76px 76px!important}
-html body .kafka-list .kshelf-strip:not(#kz):not(:has(>.kafka-item:nth-child(3))){justify-content:safe center!important}
-html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3)):has(>.kafka-item:last-child:nth-child(odd))>.kafka-item:first-child{grid-column:span 2!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(:has(>.kafka-item:nth-child(6))){justify-content:safe center!important}
+}}
+/* v38 (2026-12-01): hover back, more cover tint, and on two-row shelves the top pick is a SQUARE tile filling
+   both rows (its own 162px first column; cover on top, title below). */
+@layer kfix{@media (min-width:701px){
+html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:hover{box-shadow:0 5px 14px rgba(60,40,20,.18)!important;transform:translateY(-2px)!important}
+html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item:hover::before{opacity:.26!important}
+html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3)){--kcol:calc((100% - 198px)/3);grid-template-columns:162px!important}
+html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3))>.kafka-item:first-child{grid-column:1!important;grid-row:1/span 2!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:10px 10px!important;text-align:center!important}
+html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3))>.kafka-item:first-child>.kt-art{width:56px!important;height:84px!important;flex:none!important}
+html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3))>.kafka-item:first-child>.kt-art{width:78px!important;height:78px!important}
+html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3))>.kafka-item:first-child>h3{width:100%!important;margin:7px 0 0!important;font-size:13.5px!important;line-height:1.2!important;text-align:center!important;-webkit-line-clamp:2!important}
+html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3))>.kafka-item:first-child>h3::before{display:block!important;margin:0 0 3px!important;font-size:9px!important}
+html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3))>.kafka-item:first-child>.kafka-item-by{width:100%!important;margin-top:2px!important;font-size:10.5px!important;text-align:center!important;-webkit-line-clamp:1!important}
+}
+@media (min-width:701px) and (max-width:1199px){
+html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3)){--kcol:calc((100% - 186px)/2)}
 }}

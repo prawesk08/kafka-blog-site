@@ -30,7 +30,7 @@ STYLES = {
     'poem': {'speed': {'en': 0.86, 'ne': 0.9}, 'para': 1.3, 'line': 0.45, 'title': 1.6, 'music': 0.11},
 }
 # Nepali poems follow the sample readings: many small pauses inside the line, shorter stops at line and verse ends.
-NE_PAUSE = {'poem': {'para': 0.8, 'line': 0.38, 'title': 1.1},
+NE_PAUSE = {'poem': {'para': 0.7, 'line': 0.38, 'title': 1.0},
 }
 
 # ---------------------------------------------------------------- text
@@ -129,7 +129,11 @@ def load_post(ref):
         if not m:
             sys.exit('Give a kafka.blog post address, e.g. https://www.kafka.blog/2026/11/my-post.html')
         slug = Path(m.group(1)).stem
-        raw = urllib.request.urlopen(RAW + m.group(1), timeout=30).read().decode('utf8')
+        try:  # python.org builds for macOS ship without CA certificates; use certifi's when present
+            import certifi, ssl; ctx = ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            ctx = None
+        raw = urllib.request.urlopen(RAW + m.group(1), timeout=30, context=ctx).read().decode('utf8')
     fm, body = split_front(raw)
     kind = kind_of(fm.get('labels', []), body)
     paras = html_paragraphs(body, kind)
@@ -162,6 +166,7 @@ def pieces(par, limit=380):
 def speakable(t, lang):
     """Make a line safe to read aloud: no spoken dashes, slashes, stars or bullets; numbers and years as words."""
     t = re.sub(r'https?://\S+', '', t)
+    t = re.sub(r'\s*[·•|]\s*', ', ', t)  # 'A · B · C' lists (related posts) keep a pause between items
     if lang == 'ne':
         from nepali_speech_prep import normalize_nepali_for_speech
         t = numbers_ne(t)
@@ -214,7 +219,8 @@ def piper(name):
 # Installed by setup-nepali-voice.sh. Without it, Nepali falls back to the plainer Piper voices.
 CB = HERE / 'chatterbox-nepali'
 REFS = HERE / 'voices'
-CLONE = {'essay': (0.4, 0.7), 'story': (0.5, 0.75), 'poem': (0.6, 0.8)}  # (expressiveness, variation) per reading style
+# (expressiveness, variation, cfg_weight: lower = slower, more deliberate) per reading style
+CLONE = {'essay': (0.4, 0.7, 0.5), 'story': (0.5, 0.75, 0.4), 'poem': (0.6, 0.8, 0.3)}
 
 
 def clone_ready(voice):
@@ -242,9 +248,9 @@ def chatterbox():
 
 def say_clone(text, voice, kind):
     import torch
-    m = chatterbox(); ex, temp = CLONE.get(kind, CLONE['essay'])
+    m = chatterbox(); ex, temp, cfg = CLONE.get(kind, CLONE['essay'])
     with torch.inference_mode():
-        wav = m.generate(text=text, language_id='ne', audio_prompt_path=str(REFS / f'ne-{voice}.wav'), exaggeration=ex, temperature=temp)
+        wav = m.generate(text=text, language_id='ne', audio_prompt_path=str(REFS / f'ne-{voice}.wav'), exaggeration=ex, temperature=temp, cfg_weight=cfg)
     return wav.squeeze().detach().cpu().numpy().astype(np.float32), int(getattr(m, 'sr', 24000))
 
 
@@ -286,6 +292,11 @@ def narrate(title, paras, lang, kind, voice, progress=lambda done, total: None):
     for p in paras:
         if kind == 'poem':
             lines = [l for l in p.split('\n') if l.strip()]
+            if lang == 'ne':
+                # Read a Nepali verse in one breath, the way a person does: line ends become commas, and a long verse
+                # is cut only at a line end. Line by line the voice drops its pitch and stops after every line, which
+                # sounded robotic (and one-word lines came out badly).
+                lines = verse_chunks(lines)
             for i, l in enumerate(lines):
                 units.append((l, st['para'] if i == len(lines) - 1 else st['line']))
         else:
@@ -293,16 +304,51 @@ def narrate(title, paras, lang, kind, voice, progress=lambda done, total: None):
             for i, s in enumerate(ps):
                 units.append((s, st['para'] if i == len(ps) - 1 else 0.28))
     out = [gap(0.4)]
+    LOG.clear()
     for i, (t, pause) in enumerate(units):
         t = speakable(t, lang)
         if re.search(r'\w', t):
             a = say(t, lang, voice, speed, kind)
+            if lang == 'ne' and clone_ready(voice):
+                # The cloned voice samples at random and now and then mumbles, repeats or stops early.
+                # Judge each line by seconds per letter and try again (up to twice) when it is far off.
+                for _ in range(2):
+                    if rate_ok(t, a):
+                        break
+                    b = say(t, lang, voice, speed, kind)
+                    a = b if abs(rate(t, b) - 0.095) < abs(rate(t, a) - 0.095) else a
+            LOG.append({'text': t, 'seconds': round(len(a) / SR, 2), 'per_letter': round(rate(t, a), 3), 'ok': rate_ok(t, a)})
             if lang == 'ne':  # Nepali: open small pauses between words, like the sample readings (see cadence.py)
                 import cadence
-                a = cadence.breathe(a, SR, kind, seed=i)
+                a = cadence.breathe(cadence.squash(a, SR), SR, kind, seed=i)
             out += [a, gap(pause)]
         progress(i + 1, len(units))
     return np.concatenate(out)
+
+
+def verse_chunks(lines, limit=200):
+    out, cur = [], ''
+    for l in (x.strip() for x in lines):
+        l = l if re.search(r'[,।?!॥]$', l) else l.rstrip(' -—–') + ','
+        if cur and len(cur) + len(l) + 1 > limit:
+            out.append(cur); cur = l
+        else:
+            cur = (cur + ' ' + l).strip()
+    if cur:
+        out.append(cur)
+    return [re.sub(r',$', '।', c) for c in out]
+
+
+LOG = []  # per line: text, seconds, seconds per letter (written next to the MP3 when NARRATE_LOG=1)
+
+
+def rate(text, a):
+    return len(a) / SR / max(1, len(re.sub(r'[\s,।?!.]', '', text)))
+
+
+def rate_ok(text, a):
+    n = len(re.sub(r'[\s,।?!.]', '', text))
+    return 0.045 * n - 0.3 <= len(a) / SR <= 0.15 * n + 0.8
 
 
 # ---------------------------------------------------------------- music and files
@@ -369,6 +415,8 @@ def make(title, paras, lang, kind, voice, out, music=None, progress=lambda d, t:
     if level:
         a = with_music(a, level)
     save_mp3(a, out, bool(level))
+    if os.environ.get('NARRATE_LOG'):
+        Path(out).with_suffix('.lines.json').write_text(json.dumps(LOG, ensure_ascii=False, indent=1), 'utf8')
     return len(a) / SR
 
 

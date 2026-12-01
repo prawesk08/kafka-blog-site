@@ -101,6 +101,30 @@ def stats(x, sr):
             'pause_p90': round(float(np.percentile(p, 90)), 2), 'pause_max': round(float(p.max()), 2), 'phrase_median': round(float(np.median(phr)), 2)}
 
 
+def squash(x, sr, longest=0.6, floor_db=-45):
+    """Shorten silences inside one synthesized line that are longer than `longest` (the model sometimes stalls)."""
+    hop = int(sr * 0.01)
+    db = _env_db(x, sr, hop)
+    if not len(db):
+        return x
+    quiet = db < max(floor_db, db.max() - 40)
+    out, last, i = [], 0, 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]:
+                j += 1
+            if (j - i) * 0.01 > longest and i > 0 and j < len(quiet):
+                keep = int(longest * 100)
+                a, b = (i + keep // 2) * hop, (j - keep // 2) * hop
+                out.append(x[last:a]); last = b
+            i = j
+        else:
+            i += 1
+    out.append(x[last:])
+    return np.concatenate(out)
+
+
 if __name__ == '__main__':
     import sys, subprocess, imageio_ffmpeg
     for f in sys.argv[1:]:

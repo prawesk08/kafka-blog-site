@@ -8,7 +8,10 @@ cd "$(dirname "$0")"
 [ -d chatterbox-nepali ] || git clone -q --depth 1 https://github.com/45Harry/chatterbox-nepali.git
 .venv/bin/pip install -q torch torchaudio
 .venv/bin/pip install -q --no-deps s3tokenizer conformer resemble-perth
-.venv/bin/pip install -q transformers omegaconf diffusers safetensors librosa huggingface_hub pykakasi einops
+.venv/bin/pip install -q transformers omegaconf diffusers safetensors librosa huggingface_hub pykakasi einops pyloudnorm onnx 'setuptools<80'
+# chatterbox/__init__.py reads its own version, so register the clone as a package (deps are installed above)
+.venv/bin/pip install -q --no-deps -e ./chatterbox-nepali
+.venv/bin/python patch-chatterbox.py   # very short lines (one word) crashed the repetition check
 FF=$(.venv/bin/python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")
 mkdir -p voices
 # Reference clips: a steady stretch of an existing Nepali narration. Replace voices/ne-f.wav or ne-m.wav with any

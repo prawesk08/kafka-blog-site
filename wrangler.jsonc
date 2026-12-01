@@ -13,7 +13,12 @@
     "run_worker_first": ["/_admin/*"]
   },
   // public id of the GitHub OAuth App used by the /admin editor sign-in; GITHUB_CLIENT_SECRET is set as a Worker secret in the dashboard
-  "vars": { "GITHUB_CLIENT_ID": "Ov23li2m1RguvnoE7mVx" },
+  // TURNSTILE_SITE_KEY: the public key of the "are you human" check on the comment form (widget "kafka.blog comments");
+  // its partner TURNSTILE_SECRET is a Worker secret. Without that secret the form stays closed.
+  "vars": { "GITHUB_CLIENT_ID": "Ov23li2m1RguvnoE7mVx", "TURNSTILE_SITE_KEY": "0x4AAAAAAGanbXS3yyIRHwiA" },
+  // emails each new comment (worker/comments.js) from comments@kafka.blog to the verified Email Routing address
+  // kept in the Worker secret NOTIFY_EMAIL (not written here, the repository is public)
+  "send_email": [{ "name": "MAIL", "allowed_sender_addresses": ["comments@kafka.blog"] }],
   // visitor counts for the Stats tab in /admin/ (tables views, refs)
   "d1_databases": [{ "binding": "DB", "database_name": "kafka-blog-stats", "database_id": "631ec31c-ff79-4967-b7cf-cd1e76d0072d" }],
   // checks every 15 minutes whether a post dated in the future has come due (see scheduled() in worker/index.js)
@@ -22,8 +27,10 @@
   // Branch previews (npx wrangler preview, run by Cloudflare on every branch and pull request) do not inherit the settings above.
   // They count visits in their own database, so previews never touch the real numbers. No secrets are set for previews:
   // signing in to the admin and the Publish rebuild do nothing there, and the schedule above never runs on a preview.
+  // Comments on a preview go to the preview database and use Cloudflare's public test keys for the human check
+  // (it always passes there), so the form can be tried without touching the real site.
   "previews": {
-    "vars": { "GITHUB_CLIENT_ID": "Ov23li2m1RguvnoE7mVx" },
+    "vars": { "GITHUB_CLIENT_ID": "Ov23li2m1RguvnoE7mVx", "TURNSTILE_SITE_KEY": "1x00000000000000000000AA", "TURNSTILE_SECRET": "1x0000000000000000000000000000000AA" },
     "d1_databases": [{ "binding": "DB", "database_name": "kafka-blog-stats-preview", "database_id": "f27e3e54-c328-4e6d-ae07-24001b8c911f" }]
   }
 }

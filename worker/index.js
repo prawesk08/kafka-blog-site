@@ -7,6 +7,7 @@
 //   /feeds/...                -> Blogger-compatible feeds (JSON, Atom, RSS), used by the theme scripts and readers
 //   old WordPress paths       -> 301 to the matching post (kafka-oldpaths.js still handles the rest in the page)
 import { lookup } from './redirects.js';
+import { comments } from './comments.js';
 
 const SITE = 'https://www.kafka.blog';
 
@@ -57,6 +58,7 @@ const worker = {
     if (path === '/api/hit') return hit(env, ctx, request);
     if (path === '/api/stats') return stats(env, request, url);
     if (path === '/api/rebuild') return rebuild(env, request);
+    if (path === '/api/comments' || path.startsWith('/api/comments/')) return comments(env, request, url, allowed, ctx);
     if (path === '/api/callback') return oauthCallback(env, url, request);
     if (path.startsWith('/feeds/')) return feeds(env, url, path, q);
     if ((m0 = path.match(/^\/__proxy\/(assets|audio)\/(.*)$/))) {

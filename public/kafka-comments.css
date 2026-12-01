@@ -1,0 +1,31 @@
+/* Comment form under every post (kafka-comments.js). The list itself uses the theme's .comments-box styles. */
+.comments-box .kc-form{margin:14px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:10px 12px;align-items:start}
+.comments-box .kc-lead{grid-column:1/-1;margin:0;font:400 14.5px/1.5 Inter,Martel,system-ui,sans-serif;color:#5b5650}
+.comments-box .kc-form label{display:flex;flex-direction:column;gap:4px;margin:0}
+.comments-box .kc-form label>span{font:600 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a726a}
+.comments-box .kc-form input,.comments-box .kc-form textarea{box-sizing:border-box;width:100%;margin:0;border:1px solid rgba(107,78,55,.2);border-radius:10px;background:rgba(255,255,255,.82);
+  font:400 15.5px/1.5 Inter,Martel,system-ui,sans-serif;color:#191918;padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.comments-box .kc-form input{height:44px}
+.comments-box .kc-form textarea{resize:none;height:44px;min-height:44px;max-height:360px;overflow:hidden}
+.comments-box .kc-form input:focus,.comments-box .kc-form textarea:focus{border-color:rgba(154,80,71,.55);box-shadow:0 0 0 3px rgba(154,80,71,.12)}
+.comments-box .kc-form[lang=ne] input,.comments-box .kc-form[lang=ne] textarea,.comments-box .kc-form[lang=ne] .kc-lead{font-family:Martel,Inter,system-ui,sans-serif}
+.comments-box .kc-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.comments-box .kc-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:0}
+.comments-box .kc-check{min-width:0;flex:1 1 auto}
+.comments-box .kc-check:empty{display:none}
+.comments-box .kc-row button{margin-left:auto;flex:0 0 auto;border:0;border-radius:999px;background:#9a5047;color:#fff;font:600 13.5px/1 Inter,system-ui,sans-serif;padding:11px 22px;cursor:pointer;transition:opacity .15s}
+.comments-box .kc-row button:disabled{opacity:.55;cursor:default}
+.comments-box .kc-msg{grid-column:1/-1;margin:0;font:400 14px/1.45 Inter,Martel,system-ui,sans-serif;color:#4f6b4a}
+.comments-box .kc-msg:empty{display:none}
+.comments-box .kc-msg.err{color:#9a5047}
+/* no comments yet: no empty list box */
+.comments-box .comments[data-num-comments="0"]{display:none}
+/* a reader's own comment, shown to them while it waits for review */
+.comments-box li.kc-wait .comment-block{opacity:.72;border-style:dashed}
+.comments-box .kc-tag{display:inline-block;margin-left:8px;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;color:#7a726a;background:rgba(107,78,55,.08);border-radius:999px;padding:4px 8px;vertical-align:middle}
+.comments-box .comment-content.kc-text{white-space:pre-line;overflow-wrap:anywhere}
+@media (max-width:640px){
+  .comments-box .kc-form{grid-template-columns:1fr;gap:8px}
+  .comments-box .kc-row{flex-wrap:wrap}
+  .comments-box .kc-row button{width:100%;margin-left:0}
+}

@@ -251,7 +251,7 @@
 
   // ---------- Stats ----------
   // Numbers come from the site's own visitor counts (/api/stats). They count pages read, not people.
-  var ST = { range: 'week', data: null, err: '', total: null, shown: 0, live: null, table: false, timer: null, on: false };
+  var ST = { range: 'week', data: null, err: '', total: null, shown: 0, live: null, table: false, timer: null, on: false, top: 'posts', aud: 'refs', pick: null };
   var num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
   var C_NE = '#4f46e5', C_EN = '#0ea5e9', C_OT = '#f59e0b'; // checked for colour-blind separation on the card background
   var regionName = (function () { var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {} return function (c) { if (!c || c === 'XX') return 'Unknown'; try { return (dn && dn.of(c)) || c; } catch (e) { return c; } }; })();
@@ -274,7 +274,7 @@
       if (ST.on) render(true);
     }).catch(function (e) { ST.err = e.message; if (ST.on) render(true); });
   }
-  // while the page is open: the counter and "reading right now" refresh every 30 seconds from the light, last-half-hour call
+  // while the page is open: the counter and "reading right now" refresh every 20 seconds from the light, last-half-hour call
   function statsWatch(on) {
     if (on === ST.on) { if (on) roll(); return; }
     ST.on = on; clearInterval(ST.timer);
@@ -288,14 +288,14 @@
         if (ST.range === 'realtime') { ST.data = j; return render(true); }
         roll(); var el = document.getElementById('st-live'); if (el) el.outerHTML = liveStrip();
       }).catch(function () {});
-    }, 30000);
+    }, 20000);
   }
   // the rolling counter: one column of 0 to 9 per digit, slid to the right number
   function odo(n) {
     var txt = num(n); while (txt.replace(/,/g, '').length < 5) txt = '0' + txt;
     txt = Number(txt.replace(/,/g, '')) === n && txt.indexOf(',') < 0 && txt.length > 3 ? txt.slice(0, -3) + ',' + txt.slice(-3) : txt;
     return txt.split('').map(function (c) {
-      return c === ',' ? '<span class="od-c" aria-hidden="true">,</span>' : '<span class="od" aria-hidden="true"><span class="od-s" data-d="' + c + '">' + '0123456789'.split('').map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</span></span>';
+      return c === ',' ? '<span class="od-c" aria-hidden="true">,</span>' : '<span class="od" aria-hidden="true"><span class="od-s" data-d="' + c + '" style="transform:translateY(-' + (+c * 10) + '%)">' + '0123456789'.split('').map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</span></span>';
     }).join('');
   }
   function roll() {
@@ -312,67 +312,102 @@
       ST.shown = ST.total;
     }); });
   }
+  var flag = function (c) { return /^[A-Z]{2}$/.test(c || '') && c !== 'XX' ? String.fromCodePoint(127397 + c.charCodeAt(0), 127397 + c.charCodeAt(1)) : '🌐'; };
+  var postPaths = null;
+  var isPost = function (path) { if (!postPaths) { postPaths = {}; D.posts.forEach(function (p) { postPaths[p.path] = 1; }); } return !!postPaths[path]; };
+  // what is being read right now: the count, then the pages behind it
   function liveStrip() {
-    var j = ST.live || {}, feed = j.liveFeed || [], byPath = {}, byC = {}, topP = '', topN = 0;
-    feed.forEach(function (f) { byPath[f.path] = (byPath[f.path] || 0) + 1; if (byPath[f.path] > topN) { topN = byPath[f.path]; topP = f.path; } byC[f.country] = (byC[f.country] || 0) + 1; });
-    var cs = Object.keys(byC).sort(function (a, b) { return byC[b] - byC[a]; }).slice(0, 3).map(function (c) { return regionName(c) + ' ' + byC[c]; }).join(', ');
-    var lab = topP ? pathLabel(topP) : null, n = j.liveNow || 0;
-    return '<div class="st-live" id="st-live"><span class="dot' + (n ? ' on' : '') + '" aria-hidden="true"></span><b>' + num(n) + '</b><span>' + (n === 1 ? 'page opened' : 'pages opened') + ' in the last 5 minutes</span>' +
-      (lab ? '<span class="more">Last half hour, mostly <b' + (lab.ne ? ' class="ne"' : '') + '>' + esc(lab.title) + '</b>' + (cs ? ' · ' + esc(cs) : '') + '</span>' : '<span class="more">Nobody in the last half hour.</span>') + '</div>';
+    var j = ST.live || {}, feed = j.liveFeed || [], seen = {}, rows = [], n = j.liveNow || 0;
+    feed.forEach(function (f) { var r = seen[f.path]; if (!r) { r = seen[f.path] = { path: f.path, n: 0, cs: [] }; rows.push(r); } r.n++; if (r.cs.indexOf(f.country) < 0) r.cs.push(f.country); });
+    return '<section class="card sx-live" id="st-live" aria-live="polite"><div class="sx-lh"><span class="sx-dot' + (n ? ' on' : '') + '" aria-hidden="true"></span><b>' + num(n) + '</b><span>' + (n === 1 ? 'page opened' : 'pages opened') + ' in the last 5 minutes</span><span class="sx-auto">Updates by itself</span></div>' +
+      (rows.length ? '<div class="sx-lrows">' + rows.slice(0, 3).map(function (r) {
+        var l = pathLabel(r.path);
+        return '<div class="sx-lrow"><span class="sx-fl" aria-hidden="true">' + r.cs.slice(0, 3).map(flag).join('') + '</span><span class="t' + (l.ne ? ' ne' : '') + '">' + esc(l.title) + '</span><span class="c">' + esc(r.cs.slice(0, 2).map(regionName).join(', ')) + '</span></div>';
+      }).join('') + '</div>' : '<p class="sx-quiet">Nobody has opened a page in the last half hour.</p>') + '</section>';
   }
   function bucketLabel(b, range) {
     if (range === 'day' && b.key) { var d = new Date(b.key + ':00:00Z'); return isNaN(d) ? b.label : d.toLocaleTimeString([], { hour: 'numeric' }); }
     if (b.key && b.key.length === 10) { var x = new Date(b.key + 'T12:00:00Z'); return isNaN(x) ? b.label : x.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
     return b.label === 'Now' ? 'Now' : String(b.label).replace(/^-(\d+)m$/, '$1 min ago');
   }
+  var WORD = { realtime: 'last half hour', day: 'last 24 hours', week: 'last 7 days', month: 'last 30 days', '90d': 'last 90 days' };
+  var BEFORE = { day: 'the 24 hours before', week: 'the 7 days before', month: 'the 30 days before', '90d': 'the 90 days before' };
+  // the numbers the top card shows: the whole period, or one day or hour when it is picked on the chart
+  function heroVals(i) {
+    var j = ST.data, bs = j.buckets, b = i == null ? null : bs[i];
+    var sum = function (k) { return bs.reduce(function (a, x) { return a + (x[k] || 0); }, 0); };
+    var all = b ? b.n : sum('n'), ne = b ? b.ne : sum('ne'), en = b ? b.en : sum('en'), ot = Math.max(0, all - ne - en), sub = '';
+    if (b) sub = '<span class="sx-hint">Showing this ' + (ST.range === 'day' ? 'hour' : ST.range === 'realtime' ? 'moment' : 'day') + ' only. Tap it again for the whole period.</span>';
+    else {
+      var trend = j.prev ? Math.round((all - j.prev) / j.prev * 100) : null, best = bs.reduce(function (a, x) { return x.n > a.n ? x : a; }, bs[0] || { n: 0 });
+      sub = (trend == null ? '' : '<span class="sx-chip ' + (trend >= 0 ? 'up' : 'down') + '">' + (trend >= 0 ? '↑ ' : '↓ ') + Math.abs(trend) + '%</span><span>than ' + BEFORE[ST.range] + '</span>') +
+        (best && best.n && bs.length > 1 ? '<span class="sx-best">Busiest: <b>' + esc(bucketLabel(best, ST.range)) + '</b> with ' + num(best.n) + '</span>' : '');
+    }
+    return { cap: b ? bucketLabel(b, ST.range) : 'Pages read · ' + WORD[ST.range], all: all, sub: sub, parts: [['<span class="ne">नेपाली</span> posts', ne, C_NE], ['English posts', en, C_EN], ['Home, lists and shelves', ot, C_OT]] };
+  }
+  function splitHtml(v) {
+    var pct = function (x) { return v.all ? Math.round(x / v.all * 100) : 0; };
+    return '<div class="sx-split" role="img" aria-label="Share of pages read by kind">' + v.parts.map(function (p) { return p[1] ? '<i style="flex:' + p[1] + ';background:' + p[2] + '"></i>' : ''; }).join('') + '</div>' +
+      '<div class="sx-keys">' + v.parts.map(function (p) { return '<div class="sx-key"><i style="background:' + p[2] + '"></i><span class="k">' + p[0] + '</span><b>' + num(p[1]) + '</b><span class="p">' + pct(p[1]) + '%</span></div>'; }).join('') + '</div>';
+  }
+  function paintHero(i) {
+    if (!ST.data || !document.getElementById('sx-big')) return;
+    ST.pick = i; var v = heroVals(i), set = function (id, h) { var el = document.getElementById(id); if (el) el.innerHTML = h; };
+    set('sx-cap', esc(v.cap)); set('sx-big', num(v.all)); set('sx-sub', v.sub); set('sx-mix', splitHtml(v));
+    Array.prototype.forEach.call(document.querySelectorAll('.sx-col'), function (c, k) { c.classList.toggle('on', k === i); c.setAttribute('aria-pressed', k === i); });
+  }
   function chart(buckets, range) {
-    var max = Math.max.apply(null, buckets.map(function (b) { return b.n; }).concat([1])), nB = buckets.length, every = Math.ceil(nB / 8), H = 180;
-    var px = function (v) { return v ? Math.max(2, Math.round(v / max * H)) : 0; };
+    var nB = buckets.length, max = Math.max.apply(null, buckets.map(function (b) { return b.n; }).concat([1]));
     if (ST.table) {
       return '<div class="st-tablewrap"><table class="st-table"><thead><tr><th scope="col">When</th><th scope="col"><span class="ne">नेपाली</span> posts</th><th scope="col">English posts</th><th scope="col">Other pages</th><th scope="col">All</th></tr></thead><tbody>' +
         buckets.slice().reverse().map(function (b) { return '<tr><th scope="row">' + esc(bucketLabel(b, range)) + '</th><td>' + num(b.ne) + '</td><td>' + num(b.en) + '</td><td>' + num(b.n - b.ne - b.en) + '</td><td>' + num(b.n) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }
-    return '<div class="st-bars' + (nB > 40 ? ' dense' : '') + '" role="list" aria-label="Pages read, split into Nepali posts, English posts and other pages">' + buckets.map(function (b, i) {
-      var ot = b.n - b.ne - b.en, lab = bucketLabel(b, range);
-      return '<div class="st-bar' + (i < nB * 0.25 ? ' l' : i > nB * 0.75 ? ' r' : '') + '" role="listitem" tabindex="0" aria-label="' + esc(lab + ': ' + num(b.n) + ' pages read. Nepali posts ' + num(b.ne) + ', English posts ' + num(b.en) + ', other pages ' + num(ot)) + '">' +
-        (nB <= 14 ? '<span class="v">' + (b.n ? num(b.n) : '') + '</span>' : '') +
-        '<i class="ot" style="height:' + px(ot) + 'px"></i><i class="en" style="height:' + px(b.en) + 'px"></i><i class="nep" style="height:' + px(b.ne) + 'px"></i>' +
-        '<span class="tip"><b>' + esc(lab) + '</b><span><i style="background:' + C_NE + '"></i><span><span class="ne">नेपाली</span> posts</span><b>' + num(b.ne) + '</b></span><span><i style="background:' + C_EN + '"></i>English posts<b>' + num(b.en) + '</b></span><span><i style="background:' + C_OT + '"></i>Other pages<b>' + num(ot) + '</b></span><span class="sum">All<b>' + num(b.n) + '</b></span></span></div>';
-    }).join('') + '</div><div class="st-x' + (nB > 40 ? ' dense' : '') + '" aria-hidden="true">' + buckets.map(function (b, i) { return '<span>' + ((nB - 1 - i) % every === 0 ? esc(bucketLabel(b, range)) : '') + '</span>'; }).join('') + '</div>';
+    var X = function (i) { return (i + 0.5) / nB * 100; }, Y = function (v) { return 96 - v / max * 88; };
+    var pts = buckets.map(function (b, i) { return [X(i), Y(b.n)]; }), d = 'M0,' + pts[0][1].toFixed(2) + ' L' + pts[0][0].toFixed(2) + ',' + pts[0][1].toFixed(2);
+    for (var i = 1; i < pts.length; i++) { var a = pts[i - 1], p = pts[i], mx = ((a[0] + p[0]) / 2).toFixed(2); d += ' C' + mx + ',' + a[1].toFixed(2) + ' ' + mx + ',' + p[1].toFixed(2) + ' ' + p[0].toFixed(2) + ',' + p[1].toFixed(2); }
+    d += ' L100,' + pts[nB - 1][1].toFixed(2);
+    return '<div class="sx-chart"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5" stop-opacity=".28"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + d + ' L100,100 L0,100 Z" fill="url(#sxg)"/><path d="' + d + '" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
+      '<div class="sx-cols" role="group" aria-label="Pick a point to see only that time">' + buckets.map(function (b, i) {
+        return '<button type="button" class="sx-col' + (ST.pick === i ? ' on' : '') + '" data-b="' + i + '" data-tip="' + esc(bucketLabel(b, range) + ' · ' + num(b.n)) + '" aria-pressed="' + (ST.pick === i) + '" aria-label="' + esc(bucketLabel(b, range) + ': ' + num(b.n) + ' pages read') + '"><i style="top:' + Y(b.n).toFixed(2) + '%"></i></button>';
+      }).join('') + '</div></div><div class="sx-x' + (nB > 10 ? ' few' : '') + '" aria-hidden="true">' + (nB > 10 ? [0, Math.round((nB - 1) / 3), Math.round((nB - 1) * 2 / 3), nB - 1].map(function (i) { return '<span>' + esc(bucketLabel(buckets[i], range)) + '</span>'; }).join('') : buckets.map(function (b) { return '<span>' + esc(bucketLabel(b, range)) + '</span>'; }).join('')) + '</div>';
   }
-  function meters(rows, color, label) {
-    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
-    return rows.length ? rows.map(function (r) { var l = label(r); return '<div class="lr"><span' + (/[\u0900-\u097F]/.test(l) ? ' class="ne"' : '') + '>' + esc(l) + '</span><b>' + num(r.n) + '</b><span class="meter"><i style="width:' + Math.max(2, Math.round(r.n / max * 100)) + '%;background:' + color + '"></i></span></div>'; }).join('') : '<div class="empty">Nothing counted in this period.</div>';
+  function meters(rows, color, label, lead) {
+    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1])), tot = rows.reduce(function (a, r) { return a + r.n; }, 0) || 1;
+    return rows.length ? '<div class="sx-rows">' + rows.map(function (r) { var l = label(r); return '<div class="sx-row"><i class="bar" style="width:' + Math.max(2, Math.round(r.n / max * 100)) + '%;background:' + color + '"></i>' + (lead ? '<span class="sx-fl" aria-hidden="true">' + lead(r) + '</span>' : '') + '<span class="t' + (/[ऀ-ॿ]/.test(l) ? ' ne' : '') + '">' + esc(l) + '</span><span class="p">' + Math.round(r.n / tot * 100) + '%</span><b>' + num(r.n) + '</b></div>'; }).join('') + '</div>' : '<div class="empty">Nothing counted in this period.</div>';
+  }
+  var PAGE_IC = { home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', page: '<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>' };
+  function topList(j) {
+    var all = j.top || [], rows = all.filter(function (t) { return ST.top === 'posts' ? isPost(t.path) : !isPost(t.path); }).slice(0, 7), max = rows.length ? rows[0].n : 1;
+    return rows.map(function (t, i) {
+      var l = pathLabel(t.path), kind = t.path === '/' || t.path === '/index.html' ? 'home' : /^\/search\/label/.test(t.path) || /^\/\d{4}\//.test(t.path) && !isPost(t.path) ? 'list' : /^\/search/.test(t.path) ? 'search' : 'page';
+      var pic = l.cover ? img(l.cover, 'thumb') : '<span class="thumb ic" aria-hidden="true">' + icon(PAGE_IC[kind]) + '</span>';
+      return '<a class="sx-top" href="' + esc(t.path) + '" target="_blank" rel="noopener"><i class="bar" style="width:' + Math.max(2, Math.round(t.n / max * 100)) + '%"></i><span class="no">' + (i + 1) + '</span>' + pic + '<span class="t' + (l.ne ? ' ne' : '') + '">' + esc(l.title) + '</span><b>' + num(t.n) + '</b></a>';
+    }).join('') || '<div class="empty">Nothing counted in this period.</div>';
+  }
+  function audience(j) {
+    if (ST.aud === 'countries') return meters((j.countries || []).slice(0, 7), '#0d9488', function (r) { return regionName(r.code); }, function (r) { return flag(r.code); });
+    if (ST.aud === 'devices') return meters(j.devices || [], '#0ea5e9', function (r) { return { mobile: 'Phone', desktop: 'Computer', tablet: 'Tablet', bot: 'Robots' }[r.kind] || (r.kind ? r.kind.charAt(0).toUpperCase() + r.kind.slice(1) : 'Unknown'); });
+    if (ST.aud === 'terms') return meters((j.terms || []).slice(0, 7), '#d97706', function (r) { return r.term; });
+    return meters((j.refs || []).slice(0, 7), '#4f46e5', function (r) { return r.host === '(direct)' || !r.host ? 'Direct (typed, apps, bookmarks)' : r.host; });
   }
   function stats() {
-    var RANGES = [['realtime', 'Now'], ['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['90d', '90 days']];
-    var WORD = { realtime: 'the last half hour', day: 'the last 24 hours', week: 'the last 7 days', month: 'the last 30 days', '90d': 'the last 90 days' };
-    var j = ST.data, head = '<div class="head"><div><h1>Readers</h1><p class="lead">From the site\'s own counts. They count pages read, not people.</p></div>' + seg('srange', ST.range, RANGES) + '</div>';
-    var since = (j || ST.live || {}).since;
-    var counter = '<section class="st-count" aria-label="Pages read, all time"><div><div class="cap">Pages read, all time</div><p>Rolls up as readers open the site' + (since ? ', counting since ' + day(since + 'T12:00:00Z') : '') + '.</p></div><div class="odo" id="odo" role="img" aria-label="' + (ST.total == null ? 'Loading' : num(ST.total) + ' pages read, all time') + '">' + odo(ST.shown) + '</div></section>';
-    if (ST.err) return head + counter + '<div class="card"><p class="err">' + esc(ST.err) + '</p></div>';
-    if (!j) return head + counter + '<div class="card"><div class="empty">Reading the counts…</div></div>';
-    var sum = function (k) { return j.buckets.reduce(function (a, b) { return a + (b[k] || 0); }, 0); };
-    var all = sum('n'), ne = sum('ne'), en = sum('en'), ot = all - ne - en;
-    var trend = j.prev ? Math.round((all - j.prev) / j.prev * 100) : null;
-    var share = function (v) { return all ? Math.round(v / all * 100) + '% of pages read' : 'of pages read'; };
-    var kpi = function (cap, v, sub, cls, dot) { return '<div class="card"><div class="cap' + (cls || '') + '">' + (dot ? '<i class="sw" style="background:' + dot + '"></i>' : '') + cap + '</div><div class="num">' + num(v) + '</div><div class="t2">' + sub + '</div></div>'; };
-    var top = (j.top || []).slice(0, 8);
-    return head + counter + liveStrip() +
-      '<div class="grid4">' +
-      kpi('Pages read', all, trend == null ? 'in ' + WORD[ST.range] : '<span class="' + (trend >= 0 ? 'ok' : 'err') + '">' + (trend >= 0 ? '▲ ' : '▼ ') + Math.abs(trend) + '%</span> on the period before') +
-      kpi('<span class="ne">नेपाली</span> posts', ne, share(ne), '', C_NE) + kpi('English posts', en, share(en), '', C_EN) + kpi('Other pages', ot, 'home, lists, shelves', '', C_OT) + '</div>' +
-      '<section class="card"><div class="st-ch"><h2>Pages read, ' + WORD[ST.range] + '</h2><div class="st-leg"><span><i style="background:' + C_NE + '"></i><span><span class="ne">नेपाली</span> posts</span></span><span><i style="background:' + C_EN + '"></i>English posts</span><span><i style="background:' + C_OT + '"></i>Other pages</span>' +
-      '<button type="button" class="btn sm" id="st-table" aria-pressed="' + ST.table + '">' + (ST.table ? 'Show as chart' : 'Show as table') + '</button></div></div>' + chart(j.buckets, ST.range) + '</section>' +
-      '<div class="grid2"><section class="card"><h2>Most read</h2><div class="stack">' + (top.map(function (t, i) {
-        var l = pathLabel(t.path);
-        return '<a class="st-top" style="--tint:' + tint(t.path) + '" href="' + esc(t.path) + '" target="_blank" rel="noopener"><span class="no">' + (i + 1) + '</span>' + img(l.cover, 'thumb') + '<span class="t1' + (l.ne ? ' ne' : '') + '">' + esc(l.title) + '</span><b>' + num(t.n) + '</b></a>';
-      }).join('') || '<div class="empty">Nothing counted in this period.</div>') + '</div></section>' +
-      '<section class="card"><h2>Where readers come from</h2>' + meters((j.refs || []).slice(0, 8), '#4f46e5', function (r) { return r.host === '(direct)' || !r.host ? 'Direct (typed, apps, bookmarks)' : r.host; }) + '</section></div>' +
-      '<div class="grid3"><section class="card"><h2>Countries</h2>' + meters((j.countries || []).slice(0, 6), '#0d9488', function (r) { return regionName(r.code); }) + '</section>' +
-      '<section class="card"><h2>Searched for</h2>' + meters((j.terms || []).slice(0, 6), '#d97706', function (r) { return r.term; }) + '</section>' +
-      '<section class="card"><h2>Phone or computer</h2>' + meters(j.devices || [], '#0ea5e9', function (r) { return { mobile: 'Phone', desktop: 'Computer', tablet: 'Tablet', bot: 'Robots' }[r.kind] || (r.kind ? r.kind.charAt(0).toUpperCase() + r.kind.slice(1) : 'Unknown'); }) + '</section></div>' +
-      '<p class="foot">Listening and film counts are not collected yet, so they are not shown. Times are in your own time zone.</p>';
+    var RANGES = [['realtime', 'Now'], ['day', '24 h'], ['week', '7 days'], ['month', '30 days'], ['90d', '90 days']];
+    var j = ST.data, since = (j || ST.live || {}).since;
+    var head = '<div class="sx-head"><h1>Stats</h1>' + seg('srange', ST.range, RANGES) + '</div>';
+    var allTime = '<div class="sx-all"><div class="cap">All time' + (since ? ' · since ' + esc(new Date(since + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : '') + '</div><div class="odo" id="odo" role="img" aria-label="' + (ST.total == null ? 'Loading' : num(ST.total) + ' pages read, all time') + '">' + odo(ST.shown) + '</div></div>';
+    if (ST.err) return '<div class="sx">' + head + '<div class="card"><p class="err">' + esc(ST.err) + '</p></div></div>';
+    if (!j) return '<div class="sx">' + head + '<section class="card sx-hero"><div class="sx-toprow"><div><div class="cap">Pages read · ' + WORD[ST.range] + '</div><div class="sx-big sx-wait">&nbsp;</div></div>' + allTime + '</div><div class="sx-chart sx-wait"></div></section></div>';
+    if (ST.pick != null && !j.buckets[ST.pick]) ST.pick = null;
+    var v = heroVals(ST.pick);
+    return '<div class="sx">' + head +
+      '<section class="card sx-hero"><div class="sx-toprow"><div><div class="cap" id="sx-cap">' + esc(v.cap) + '</div><div class="sx-big" id="sx-big">' + num(v.all) + '</div></div>' + allTime + '</div><div class="sx-sub" id="sx-sub">' + v.sub + '</div>' +
+      chart(j.buckets, ST.range) + '<div id="sx-mix">' + splitHtml(v) + '</div>' +
+      '<div class="sx-foot"><span>These count pages opened, not people.</span><button type="button" class="sx-link" id="st-table" aria-pressed="' + ST.table + '">' + (ST.table ? 'Show the chart' : 'Show as a table') + '</button></div></section>' +
+      liveStrip() +
+      '<div class="grid2"><section class="card"><div class="sx-ch"><h2>Most read</h2>' + seg('stop', ST.top, [['posts', 'Posts'], ['pages', 'Pages and lists']]) + '</div><div class="sx-tops">' + topList(j) + '</div></section>' +
+      '<section class="card"><div class="sx-ch"><h2>Readers</h2></div><div class="sx-tabs">' + seg('saud', ST.aud, [['refs', 'Came from'], ['countries', 'Countries'], ['devices', 'Devices'], ['terms', 'Searched']]) + '</div>' + audience(j) + '</section></div>' +
+      '<p class="foot">Listening and film counts are not collected yet. Times are in your own time zone.</p></div>';
   }
 
   // ---------- routing and events ----------
@@ -436,7 +471,11 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || editorOpts) return;
     if (b.dataset.set === 'srange') {
-      ST.range = b.dataset.val; ST.data = null; render(true); statsLoad();
+      ST.range = b.dataset.val; ST.data = null; ST.pick = null; render(true); statsLoad();
+    } else if (b.dataset.set === 'stop' || b.dataset.set === 'saud') {
+      ST[b.dataset.set === 'stop' ? 'top' : 'aud'] = b.dataset.val; render(true);
+    } else if (b.dataset.b != null) {
+      var bi = +b.dataset.b; paintHero(ST.pick === bi ? null : bi);
     } else if (b.id === 'st-table') {
       ST.table = !ST.table; render(true);
     } else if (b.dataset.set) {

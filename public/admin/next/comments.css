@@ -1,0 +1,31 @@
+/* Comments tab (comments.js): one row per comment, actions on the right; stacked on phones. */
+.kc-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font: 600 11px/20px var(--sans); text-align: center; }
+.kc-badge[hidden] { display: none; }
+#kc-root > .card { margin-top: 16px; }
+.kc-list { padding: 6px 0; }
+.kc-bulk { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 20px 10px; border-bottom: 1px solid var(--line); color: var(--mute); font-size: 13px; min-height: 52px; }
+.kc-bulk label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.kc-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px 14px; align-items: start; padding: 14px 20px; border-bottom: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--tint, transparent); }
+.kc-item:last-child { border-bottom: 0; }
+.kc-list:not(:has(.kc-bulk)) .kc-item { grid-template-columns: minmax(0, 1fr) auto; }
+.kc-pick { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); }
+.kc-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; color: var(--mute); }
+.kc-meta b { color: var(--ink); font-weight: 600; font-size: 14px; }
+.kc-post { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+.kc-post.ne { font-family: var(--ne); }
+.kc-body { margin: 6px 0 0; white-space: pre-line; overflow-wrap: anywhere; font: 400 15px/1.6 var(--read); color: var(--ink2); }
+.kc-body.ne { font: 400 15px/1.8 var(--ne); }
+.kc-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 760px) {
+  .kc-item { grid-template-columns: auto minmax(0, 1fr); padding: 12px 14px; }
+  .kc-list:not(:has(.kc-bulk)) .kc-item { grid-template-columns: minmax(0, 1fr); }
+  .kc-acts { grid-column: 1 / -1; justify-content: stretch; }
+  .kc-acts .btn { flex: 1; }
+  .kc-bulk { padding: 8px 14px 10px; }
+}
+@media (max-width: 900px) {
+  /* the phone tab bar: badge on the icon; the brand belongs to the side bar only (app.css hides it here, a later rule showed it again) */
+  .nav .brand { display: none; }
+  .nav a { position: relative; }
+  .nav .kc-badge { position: absolute; top: 3px; left: calc(50% + 4px); margin: 0; height: 16px; min-width: 16px; font-size: 10px; line-height: 16px; padding: 0 4px; }
+}

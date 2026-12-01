@@ -54,6 +54,7 @@
     posts: icon('<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>'),
     media: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 7"/>'),
     stats: icon('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    talk: icon('<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>'),
     edit: icon('<path d="M4 20h4l10-10-4-4L4 16z"/>'),
     out: icon('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>'),
     search: icon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
@@ -72,9 +73,14 @@
     return '<div class="shell"><nav class="nav" aria-label="Admin"><div class="brand">Kafkaintherun</div>' +
       link('', 'Home', I.home) + link('posts', 'Posts', I.posts) + link('media', 'Media', I.media) +
       link('stats', 'Stats', I.stats) +
+      link('comments', 'Comments', I.talk, kcBadge()) +
       '<div class="grow"></div><a class="new" href="' + NEW_URL + '">' + I.edit + '<span>New post</span></a></nav>' +
       '<main class="main"><div class="wrap">' + body + '<p class="oldlink"><a href="/admin/?old=1">Open the old editor</a></p></div></main></div>';
   }
+
+  // the Comments tab itself is comments.js; this is its badge (how many wait for review)
+  function kcBadge() { var n = window.KComments && window.KComments.pending(); return '<b id="kc-badge" class="kc-badge"' + (n ? '' : ' hidden') + '>' + (n || '') + '</b>'; }
+  var kcCtx = function () { return { auth: authH, titleOf: titleOf, tint: tint }; };
 
   // ---------- Home ----------
   function home() {
@@ -382,7 +388,7 @@
     if (f) { if (r === 'posts' && POST_FILTERS[f[1]]) { S.filter = f[1]; S.tab = 'all'; S.q = ''; } if (r === 'media') { S.mfilter = f[1]; S.mtab = 'pics'; S.mq = ''; } history.replaceState(null, '', '#/' + r); }
     if (/^edit\/content\/(posts|pages)\/[\w./-]+\.html$/.test(r) && r.indexOf('..') < 0) return r;
     if (r === 'new' || r === 'new/en' || r === 'new/ne') return 'new';
-    return r === 'posts' || r === 'media' || r === 'stats' ? r : '';
+    return r === 'posts' || r === 'media' || r === 'stats' || r === 'comments' ? r : '';
   }
   // choose a picture already on the site (or type an address); used by the editor
   function pickPicture() {
@@ -426,8 +432,9 @@
       return window.KEditor.mount(app, editorOpts);
     }
     editorOpts = null;
-    app.innerHTML = shell(r, r === 'posts' ? posts() : r === 'media' ? media() : r === 'stats' ? stats() : home());
-    document.title = (r === 'posts' ? 'Posts' : r === 'media' ? 'Media' : r === 'stats' ? 'Stats' : 'Home') + ' · Kafkaintherun admin';
+    app.innerHTML = shell(r, r === 'posts' ? posts() : r === 'media' ? media() : r === 'stats' ? stats() : r === 'comments' ? '<div id="kc-root"></div>' : home());
+    document.title = (r === 'posts' ? 'Posts' : r === 'media' ? 'Media' : r === 'stats' ? 'Stats' : r === 'comments' ? 'Comments' : 'Home') + ' · Kafkaintherun admin';
+    if (r === 'comments' && window.KComments) window.KComments.mount(document.getElementById('kc-root'), kcCtx());
     window.scrollTo(0, y);
     statsWatch(r === 'stats');
     homeWatch(r === '' || r === 'home');
@@ -612,6 +619,7 @@
     }).then(function (d) {
       if (!d) return;
       D = d; mergeUploads(); render(false);
+      if (window.KComments) window.KComments.count(kcCtx());
       // today's readers, from the same counts the Stats tab uses
       fetch('/api/stats?range=day', { headers: headers }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
         if (!s || !s.buckets) { S.readers = '–'; } else S.readers = s.buckets.reduce(function (a, b) { return a + (b.n || 0); }, 0).toLocaleString();

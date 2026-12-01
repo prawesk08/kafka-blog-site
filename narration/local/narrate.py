@@ -34,7 +34,7 @@ NE_PAUSE = {'poem': {'para': 0.7, 'line': 0.38, 'title': 1.0},
 }
 
 # ---------------------------------------------------------------- text
-from text_rules import SKIP_HEADING as SKIP, SKIP_HEADING_ALSO, INTRO, filter_paragraphs, numbers_en, numbers_ne
+from text_rules import SKIP_HEADING as SKIP, SKIP_HEADING_ALSO, INTRO, filter_paragraphs, numbers_en, numbers_ne, times_en, times_ne
 DEV = re.compile(r'[ऀ-ॿ]')
 
 
@@ -169,15 +169,21 @@ def speakable(t, lang):
     t = re.sub(r'\s*[·•|]\s*', ', ', t)  # 'A · B · C' lists (related posts) keep a pause between items
     if lang == 'ne':
         from nepali_speech_prep import normalize_nepali_for_speech
-        t = numbers_ne(t)
+        t = numbers_ne(times_ne(t))
         t = normalize_nepali_for_speech(t, drop_english_parens=True, keep_verse_pauses=True)
         return re.sub(r'\s+', ' ', t).strip(' ,')
     t = re.sub(r'[“”«»]', '"', t).replace('’', "'").replace('‘', "'").replace('…', '...')
-    t = numbers_en(t)                                                  # years, dates and numbers as words
+    t = numbers_en(times_en(t))                                        # clock times, years, dates and numbers as words
     t = re.sub(r'\bBasava\b', 'Baasub', t)                             # the author's name, said baa-sa-bh
     t = re.sub(r'\s*[—–]\s*', ', ', t)                                # dashes become a short pause
     t = re.sub(r'\s+-+\s+', ', ', t)
     t = re.sub(r'(?m)-+\s*$', '', t)                                   # a dash ending a line of verse
+    t = re.sub(r'(?<=\w)-+\s+(?=\S)', ', ', t)                          # 'simple- I love you': a dash stuck to a word
+    t = re.sub(r'\s+-+(?=\w)', ', ', t)
+    t = re.sub(r'\s*[()]\s*', ', ', t)                                  # brackets become short pauses
+    t = re.sub(r'(?<=\w)\s*:\s*', ', ', t)                              # a colon is a pause, never a word
+    t = t.replace('"', '')
+    t = re.sub(r'\.{2,}', '.', t)                                      # '..' and '...' are one stop
     t = re.sub(r'(?<=\w)\s*/\s*(?=\w)', ' or ', t).replace('/', ' ')
     t = re.sub(r'[*_~`^|#•·▪◦‣<>\\\[\]{}]', ' ', t)
     t = t.replace('&', ' and ').replace('%', ' percent').replace('+', ' plus ').replace('=', ' equals ')
@@ -186,6 +192,7 @@ def speakable(t, lang):
     t = re.sub(r'\bc\.\s*(?=\d)', 'around ', t)
     t = re.sub(r'\s+([,.;:!?])', r'\1', t)
     t = re.sub(r'(,\s*){2,}', ', ', t)
+    t = re.sub(r',\s*([.;!?])', r'\1', t)
     return re.sub(r'\s+', ' ', t).strip(' ,')
 
 

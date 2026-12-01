@@ -138,3 +138,43 @@ def numbers_ne(t):
     # ordinals: ५औँ शताब्दी, २१औं
     t = re.sub(rf'({N})\s*(?:औँ|औं|ौँ|ौं)', lambda m: NE_ORD.get(val(m.group(1)), int_to_nepali(val(m.group(1))) + 'औँ'), t)
     return t
+
+
+# ---------------------------------------------------------------- clock times
+_DEV = str.maketrans('०१२३४५६७८९', '0123456789')
+
+
+def times_en(t):
+    """3:13 AM -> three thirteen A M; 8:00 -> eight o'clock; 8:05 pm -> eight oh five P M. Never a spoken colon."""
+    from num2words import num2words
+
+    def one(m):
+        h, mi, ap = int(m.group(1)), int(m.group(2)), (m.group(3) or '').replace('.', '').upper()
+        if h > 23 or mi > 59:
+            return m.group(0)
+        mid = '' if mi == 0 else (' oh ' + num2words(mi) if mi < 10 else ' ' + num2words(mi))
+        tail = (' ' + ' '.join(ap)) if ap else (" o'clock" if mi == 0 else '')
+        return num2words(h) + mid + tail
+    t = re.sub(r'\b(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*([AaPp]\.?[Mm])\b(?:\.(?=\s+[a-z]))?)?(?![\d:])', one, t)
+    t = re.sub(r'\b(\d{1,2})\s*([AaPp])\.?([Mm])\b(?:\.(?=\s+[a-z]))?', lambda m: f'{num2words(int(m.group(1)))} {m.group(2).upper()} {m.group(3).upper()}', t)
+    t = re.sub(r'\b24/7\b', 'twenty-four seven', t)
+    t = re.sub(r'\b(\d{3,5})\s?[-–]\s?(\d{3,5})\s*(BCE|BC|CE|AD)\b', r'\1 \3 to \2 \3', t)   # 5400-5000 BCE
+    # fractions and small ranges: 3/4 -> three quarters, 10-12 -> ten to twelve (years are handled by numbers_en)
+    frac = {(1, 2): 'a half', (1, 3): 'a third', (2, 3): 'two thirds', (1, 4): 'a quarter', (3, 4): 'three quarters'}
+    t = re.sub(r'(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])', lambda m: frac.get((int(m.group(1)), int(m.group(2))), f'{num2words(int(m.group(1)))} over {num2words(int(m.group(2)))}'), t)
+    return re.sub(r'(?<![\d\-–])(\d{1,3})\s?[-–]\s?(\d{1,3})(?![\d\-–])', lambda m: f'{num2words(int(m.group(1)))} to {num2words(int(m.group(2)))}', t)
+
+
+def times_ne(t):
+    """८:३० बजे -> आठ बजेर तीस मिनेट; ८:०० -> आठ बजे. Never a spoken colon."""
+    from nepali_speech_prep import int_to_nepali
+
+    def one(m):
+        h, mi = int(m.group(1).translate(_DEV)), int(m.group(2).translate(_DEV))
+        if h > 23 or mi > 59:
+            return m.group(0)
+        return int_to_nepali(h) + (' बजे' if mi == 0 else ' बजेर ' + int_to_nepali(mi) + ' मिनेट')
+    t = re.sub(r'(?<![\d०-९:])([\d०-९]{1,2}):([\d०-९]{2})(?![\d०-९:])(\s*बजे)?', one, t)
+    n = lambda x: int_to_nepali(int(x.translate(_DEV)))
+    t = re.sub(r'(?<![\d०-९/])([\d०-९]{1,2})/([\d०-९]{1,2})(?![\d०-९/])', lambda m: f'{n(m.group(1))} बटा {n(m.group(2))}', t)
+    return re.sub(r'(?<![\d०-९\-–])([\d०-९]{1,3})\s?[-–]\s?([\d०-९]{1,3})(?![\d०-९\-–])', lambda m: f'{n(m.group(1))}देखि {n(m.group(2))}', t)

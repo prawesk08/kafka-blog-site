@@ -1,0 +1,52 @@
+---
+// Home page "Newest" block: the most recent post, rendered at build time so it shows at first paint (no layout shift).
+// Sits between the hero and the Where to start block. Styles: public/kafka-home-fix.css (.kvip).
+import { posts, plainText } from '../lib/site.js';
+
+const p = posts[0];
+const ne = p.lang === 'ne';
+const words = plainText(p.body).split(/\s+/).filter(Boolean).length;
+const mins = Math.max(1, Math.round(words / (ne ? 160 : 220)));
+const cut = p.title.indexOf(':');
+const head = cut >= 5 ? p.title.slice(0, cut).trim() : p.title;
+const tail = cut >= 5 ? p.title.slice(cut + 1).trim() : '';
+const subM = String(p.body).match(/^\s*<p[^>]*>\s*(?:<em>)?([\s\S]*?)(?:<\/em>)?\s*<\/p>/);
+const sub = subM ? plainText(subM[1]).replace(/\s+/g, ' ').trim() : '';
+const lead = p.description || p.snippets.short;
+const img = (() => {
+  const u = p.featuredImage || '';
+  const m = u.match(/^(https:\/\/(?:lh\d\.googleusercontent\.com|img\.kafka\.blog\/googleusercontent\.com)\/d\/[^=?#]+)/);
+  return m ? m[1] + '=w1200' : u;
+})();
+const small = (w) => { const m = img.match(/^(.*\/d\/[^=?#]+)=w\d+$/); return m ? `${m[1]}=w${w}` : img; };
+const nice = (slug) => slug.split('-').map((w, i) => (i && /^(of|the|and|in|a)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(' ');
+const ser = p.labelNames.find((l) => l.startsWith('series-'));
+let part = 0, serName = '';
+if (ser) {
+  serName = nice(ser.slice(7));
+  const same = posts.filter((x) => x.labelNames.includes(ser) && x.lang === p.lang).sort((a, b) => Date.parse(a.published) - Date.parse(b.published));
+  part = same.findIndex((x) => x.path === p.path) + 1;
+}
+const cat = p.labelNames.find((l) => ['History', 'Science', 'Poetry', 'Literature', 'Letters', 'Stories', 'Organisms', 'Cancer'].includes(l)) || '';
+const pair = p.labelNames.find((l) => l.startsWith('pair-'));
+const twin = pair ? posts.find((x) => x !== p && x.labelNames.includes(pair)) : null;
+const dateTxt = new Intl.DateTimeFormat(ne ? 'ne-NP' : 'en-GB', { timeZone: 'America/New_York', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(p.published));
+const L = ne
+  ? { badge: 'नयाँ', kicker: 'भर्खरै प्रकाशित', read: 'पढ्नुहोस् ›', min: `${mins} मिनेट पढाइ`, part: `भाग ${part}` }
+  : { badge: 'New', kicker: 'Just published', read: 'Read the story ›', min: `${mins} min read`, part: `Part ${part}` };
+---
+<section class="kvip" aria-label={ne ? 'नयाँ लेख' : 'Newest post'} lang={ne ? 'ne' : 'en'} style={img ? `--vbg:url("${small(600)}")` : undefined}>
+  <a class="kvip-in" href={p.path}>
+    {img && <span class="kvip-pic"><img src={img} srcset={img.includes('=w') ? `${small(600)} 600w, ${small(900)} 900w, ${img} 1200w` : undefined} sizes="(max-width:700px) 100vw, 46vw" alt="" width="1200" height="800" fetchpriority="low" decoding="async"></span>}
+    <span class="kvip-tx">
+      <span class="kvip-k"><b class="kvip-badge">★ {L.badge}</b><span>{L.kicker}</span>{serName && <span class="kvip-ser">{serName}{part ? ` · ${L.part}` : ''}</span>}</span>
+      <span class="kvip-t">{head}</span>
+      {tail && <span class="kvip-st">{tail}</span>}
+      {sub && sub !== tail && <span class="kvip-sub">{sub}</span>}
+      <span class="kvip-lead">{lead}</span>
+      <span class="kvip-meta">{cat && <span>{cat}</span>}<span>{dateTxt}</span><span>{L.min}</span></span>
+      <span class="kvip-go">{L.read}</span>
+    </span>
+  </a>
+  {twin && <a class="kvip-twin" href={twin.path} lang={twin.lang}>{twin.lang === 'ne' ? 'नेपालीमा पढ्नुहोस् ›' : 'Read in English ›'}</a>}
+</section>

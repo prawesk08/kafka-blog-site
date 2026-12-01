@@ -602,3 +602,87 @@ html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item>.kx-pn>p{margin:0!impor
 html body .kafka-list .kshelf-strip:not(#kz)>.kafka-item>.kx-pn>.kx-go{margin:1px 0 0!important;font:700 10px/1.3 Inter,system-ui,sans-serif!important;color:#ffd9a0!important;text-decoration:none!important}
 html body .kafka-list .kshelf-strip:not(#kz):has(>.kafka-item:nth-child(3))>.kafka-item:first-child>.kx-pn>p{-webkit-line-clamp:6!important}
 }}
+/* v41 (2026-12-01): home page "Newest" VIP block (src/components/HomeVip.astro), inside section.wrap under the hero. */
+.kvip{position:relative;margin:16px 0 4px;border-radius:16px;border:1.5px solid #c9a24f;box-shadow:0 0 0 4px rgba(201,162,79,.16),0 12px 32px rgba(60,40,20,.16);background:#faf4e8;overflow:hidden;isolation:isolate;text-align:left}
+.kvip::before{content:"";position:absolute;inset:-40px;z-index:-1;background:var(--vbg,none) center/cover;filter:blur(40px) saturate(1.3);opacity:.24}
+.kvip-in{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);min-height:300px;color:#2b211c!important;text-decoration:none!important}
+.kvip-pic{position:relative;overflow:hidden;display:block;min-height:100%}
+.kvip-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.kvip-in:hover .kvip-pic img{transform:scale(1.04)}
+.kvip-tx{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:24px 30px 26px}
+.kvip-k{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:600 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a6a2c}
+.kvip-badge{display:inline-block;padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#b8862f,#e9c979 55%,#c9a24f);color:#2b1d08;font-weight:800;letter-spacing:.12em;box-shadow:0 1px 4px rgba(120,85,20,.3)}
+.kvip-ser{color:#6b5a4c}
+.kvip-t{display:block;font:700 40px/1.05 Fraunces,Georgia,serif;letter-spacing:-.01em;color:#1f1712}
+.kvip-st{display:block;margin-top:-2px;font:italic 500 22px/1.2 Fraunces,Georgia,serif;color:#7b4a2a}
+.kvip-sub{display:block;font:italic 400 16px/1.35 Spectral,Georgia,serif;color:#4b3c32}
+.kvip-lead{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:400 15px/1.5 Spectral,Georgia,serif;color:#3a2e26}
+.kvip-meta{display:flex;flex-wrap:wrap;gap:6px;font:500 11.5px/1 Inter,system-ui,sans-serif;color:#5a4a40}
+.kvip-meta>span{padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(123,45,38,.12)}
+.kvip-go{align-self:flex-start;margin-top:4px;padding:9px 18px;border-radius:999px;background:#2b211c;color:#f3d89a;font:700 13px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 3px 10px rgba(40,25,10,.25);transition:transform .15s,box-shadow .15s}
+.kvip-in:hover .kvip-go{transform:translateY(-1px);box-shadow:0 6px 14px rgba(40,25,10,.3)}
+.kvip-twin{position:absolute;right:16px;bottom:12px;font:600 12px/1 Inter,system-ui,sans-serif;color:#7b4a2a!important;text-decoration:none!important;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.6)}
+.kvip[lang=ne] .kvip-t{font-family:Martel,"Noto Sans Devanagari",serif;font-size:32px;line-height:1.3}
+.kvip[lang=ne] .kvip-k{letter-spacing:.02em}
+@media (max-width:700px){
+.kvip{margin:12px 0 2px;border-radius:14px}
+.kvip-in{display:block;position:relative;min-height:0}
+.kvip-pic{position:absolute;inset:0}
+.kvip-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.15) 0%,rgba(20,14,10,.55) 45%,rgba(20,14,10,.9) 100%)}
+.kvip-tx{position:relative;gap:6px;padding:72px 16px 16px;color:#fff}
+.kvip-k{color:#f3d89a;font-size:10px}
+.kvip-ser{color:#f1e6d6}
+.kvip-t{font-size:27px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.kvip-st{font-size:17px;color:#f3d89a}
+.kvip-sub{display:none}
+.kvip-lead{-webkit-line-clamp:2;font-size:14px;color:#f4ece2}
+.kvip-meta{font-size:10.5px}
+.kvip-meta>span{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#f4ece2}
+.kvip-go{padding:8px 14px;font-size:12.5px;background:#f3d89a;color:#2b1d08}
+.kvip-twin{right:12px;bottom:14px;background:rgba(0,0,0,.35);color:#f3d89a!important}
+.kvip[lang=ne] .kvip-t{font-size:24px}
+}
+/* v41 (2026-12-01): desktop shelves are bigger, squarer blocks: 3 rows x 3 columns of larger tiles with facts, pills and a tidbit
+   (filled by shelfDetails() from /shelf-facts.json). On shelves with 4+ items the top pick fills the whole first column
+   (all three rows), a near-square feature card with every fact. Two ids (:not(#kz):not(#kz2)) beat the v37/v38 rules. */
+.kafka-list .kshelf-strip>.kafka-item>.kz-x{display:none}
+.kafka-list .kshelf-strip{scroll-padding-left:8px}
+@layer kfix{@media (min-width:701px){
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2){--kcol:calc((100% - 28px)/3);--krow:178px;grid-template-columns:none!important;grid-auto-columns:var(--kcol)!important;grid-template-rows:var(--krow)!important;gap:14px!important;padding:10px!important;justify-content:start!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4)){grid-template-rows:repeat(3,var(--krow))!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):not(:has(>.kafka-item:nth-child(10))){justify-content:safe center!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item,html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item:first-child{grid-row:auto!important;grid-column:auto!important;display:grid!important;grid-template-columns:100px minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important;align-content:start!important;column-gap:16px!important;row-gap:0!important;padding:14px 16px 12px 14px!important;text-align:left!important;flex-direction:row!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kt-art,html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item:first-child>.kt-art{grid-column:1!important;grid-row:1/-1!important;align-self:start!important;width:100px!important;height:150px!important}
+html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz):not(#kz2)>.kafka-item,html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz):not(#kz2)>.kafka-item:first-child{grid-template-columns:120px minmax(0,1fr)!important}
+html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kt-art,html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz):not(#kz2)>.kafka-item:first-child>.kt-art{width:120px!important;height:120px!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>h3,html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item:first-child>h3{grid-column:2!important;grid-row:1!important;align-self:start!important;margin:0!important;width:auto!important;font-size:17px!important;line-height:1.2!important;text-align:left!important;-webkit-line-clamp:2!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kafka-item-by,html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item:first-child>.kafka-item-by{grid-column:2!important;grid-row:2!important;margin:4px 0 0!important;width:auto!important;font-size:12px!important;text-align:left!important;-webkit-line-clamp:1!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item.kz-on>.kafka-item-by{display:none!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x{grid-column:2!important;grid-row:2/-1!important;display:flex!important;flex-direction:column!important;gap:3px!important;margin-top:5px!important;min-width:0!important;overflow:hidden!important;font:400 12px/1.35 Inter,system-ui,sans-serif!important;color:#4a3b31!important;text-align:left!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x>p{margin:0!important;padding:0!important;font:inherit!important;color:inherit!important;text-align:left!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x>.kz-f{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x i{font-style:normal!important;font-weight:600!important;color:#8a6a2c!important;margin-right:2px!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x>.kz-t{display:flex!important;flex-wrap:wrap!important;gap:4px!important;margin:3px 0 1px!important;max-height:21px!important;overflow:hidden!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x>.kz-t>span{padding:2px 8px!important;border-radius:999px!important;background:rgba(255,255,255,.65)!important;border:1px solid rgba(123,45,38,.14)!important;font:500 10.5px/1.4 Inter,system-ui,sans-serif!important;color:#5a4a40!important;white-space:nowrap!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x>.kz-b{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;font-size:11.5px!important;color:#5a4a40!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x b{font-weight:700!important;color:#7b4a2a!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x>.kz-q{font:italic 400 15px/1.4 Spectral,Georgia,serif!important;color:#3a2e26!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x>.kz-n{font-size:13px!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2)>.kafka-item>.kz-x>.kz-go{align-self:flex-start!important;margin-top:6px!important;padding:7px 14px!important;border-radius:999px!important;background:#2b211c!important;color:#f3d89a!important;font:700 12px/1 Inter,system-ui,sans-serif!important;text-decoration:none!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child{grid-column:1!important;grid-row:1/span 3!important;grid-template-columns:minmax(0,38%) minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important;column-gap:22px!important;padding:22px 24px!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kt-art{width:100%!important;height:auto!important;aspect-ratio:2/3!important;max-height:100%!important;border-radius:6px!important;box-shadow:0 6px 18px rgba(40,25,10,.3)!important}
+html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child{grid-template-columns:minmax(0,42%) minmax(0,1fr)!important}
+html body .kafka-list[data-list="songs"] .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kt-art{width:100%!important;height:auto!important;aspect-ratio:1!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>h3{font-size:26px!important;line-height:1.15!important;-webkit-line-clamp:3!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>h3::before{display:block!important;margin:0 0 6px!important;font-size:10.5px!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kz-x{gap:6px!important;margin-top:10px!important;font-size:13.5px!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kz-x>.kz-f{white-space:normal!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kz-x>.kz-t{max-height:none!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kz-x>.kz-b{-webkit-line-clamp:3!important;font-size:12.5px!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kx-pn{display:none!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child:hover{transform:none!important}
+}
+@media (min-width:701px) and (max-width:1199px){
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2){--kcol:calc((100% - 14px)/2);--krow:170px}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>h3{font-size:21px!important}
+}}

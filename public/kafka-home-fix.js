@@ -614,13 +614,56 @@
     });
   }
 
+  /* every sideways strip opens at its first tile (the top post), until the reader touches anything */
+  var LEFT = '.kafka-list .kshelf-strip, .kstart5, .k3list, .three .col ol.klist.kxs, ol.klist.kxs, .kxs3';
+  var leftOff = false;
+  function stripsLeft() {
+    if (leftOff) return;
+    [].forEach.call(document.querySelectorAll(LEFT), function (s) { if (s.scrollLeft > 0) s.scrollLeft = 0; });
+  }
+  function startLeft() {
+    var stop = function () { leftOff = true; };
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, stop, { capture: true, passive: true }); });
+    document.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { capture: true, passive: true });
+    [0, 200, 600, 1200, 2000, 3000, 4500, 6500, 9000].forEach(function (t) { setTimeout(stripsLeft, t); });
+    window.addEventListener('load', stripsLeft);
+    window.addEventListener('pageshow', function () { leftOff = false; stripsLeft(); setTimeout(stripsLeft, 400); });
+  }
+
+  /* shelf tiles on desktop: key facts, genre pills and a tidbit from each item page (/shelf-facts.json, written at build) */
+  var FACTS = null;
+  function shelfDetails() {
+    if (!document.querySelector('.kafka-list .kshelf-strip')) return;
+    if (!FACTS) FACTS = fetch('/shelf-facts.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+    FACTS.then(function (F) {
+      [].forEach.call(document.querySelectorAll('.kafka-list .kshelf-strip > .kafka-item'), function (it) {
+        if (it.querySelector(':scope > .kz-x')) return;
+        var a = it.querySelector('.kafka-item-more a[href]'); if (!a) return;
+        var o = F[pth(a.href)]; if (!o) return;
+        var top = it === it.parentNode.firstElementChild;
+        var x = document.createElement('div'); x.className = 'kz-x';
+        var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+        (o.f || []).slice(0, top ? 6 : 3).forEach(function (f) { var r = el('p', 'kz-f'); r.appendChild(el('i', '', f[0])); r.appendChild(document.createTextNode(' ' + f[1])); x.appendChild(r); });
+        if (o.t && o.t.length) { var t = el('p', 'kz-t'); o.t.slice(0, top ? 4 : 3).forEach(function (g) { t.appendChild(el('span', '', g)); }); x.appendChild(t); }
+        if (top) {
+          var q = it.querySelector('.kafka-item-quote'); if (q && q.textContent.trim()) x.appendChild(el('p', 'kz-q', q.textContent.trim()));
+          var kb = it.querySelector('.kafka-item-note .kn-body') || it.querySelector('.kafka-item-note'), kl = it.querySelector('.kafka-item-note .kn-label');
+          if (kb && kb.textContent.trim()) { var n = el('p', 'kz-n'); n.appendChild(el('b', '', (kl && kl.textContent.trim()) || 'Why I keep it')); n.appendChild(document.createTextNode(' ' + kb.textContent.trim())); x.appendChild(n); }
+        }
+        (o.b || []).slice(0, top ? 3 : 1).forEach(function (b) { var r = el('p', 'kz-b'); r.appendChild(el('b', '', 'Did you know?')); r.appendChild(document.createTextNode(' ' + b)); x.appendChild(r); });
+        if (top) { var go = el('a', 'kz-go', 'Facts, tidbits & why I like it ›'); go.href = a.getAttribute('href'); x.appendChild(go); }
+        it.appendChild(x); it.classList.add('kz-on');
+      });
+    });
+  }
+
   function init() {
-    hold3();
+    hold3(); startLeft();
     twoCol(); setInterval(twoCol, 1000); fullList(); setInterval(fullList, 500);
     cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics();
-    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); if (++lt > 40) clearInterval(li2); }, 800);
+    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); shelfDetails(); if (++lt > 40) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
-    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); shelfDetails(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
     (function again() { if (!order() && ++f < 40) setTimeout(again, 400); })();
     watch();

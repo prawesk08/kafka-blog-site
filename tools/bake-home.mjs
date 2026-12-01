@@ -57,6 +57,8 @@ function grab() {
   c.querySelectorAll('.kx-pg,.kx-bar,.kd-welcome').forEach((e) => e.remove());
   c.querySelectorAll('.is-loading').forEach((e) => e.classList.remove('is-loading'));
   c.querySelectorAll('.kx-open').forEach((e) => e.classList.remove('kx-open'));
+  // film icons are decided again in the reader's browser (kafka-collections.js v136): this machine cannot read the film list
+  c.querySelectorAll('.kfilm-btn').forEach((e) => e.setAttribute('data-kfb', '1'));
   c.setAttribute('data-kbaked', '1');
   c.querySelectorAll('.kstart5,.kstart3').forEach((e) => e.setAttribute('data-kbaked', '1'));
   const s5 = c.querySelectorAll('.kstart5>a.k5').length, s3 = c.querySelectorAll('.kstart3 a.k5').length;
@@ -69,6 +71,7 @@ function grab() {
     hc.querySelectorAll('.sec-h[data-kx3]').forEach((e) => e.setAttribute('data-kx3', 'baked'));
     hc.querySelectorAll('.is-loading').forEach((e) => e.classList.remove('is-loading'));
     hc.querySelectorAll('.kx-open').forEach((e) => e.classList.remove('kx-open'));
+    hc.querySelectorAll('.kfilm-btn').forEach((e) => e.setAttribute('data-kfb', '1'));
     home = hc.innerHTML;
     // the marks the scripts left on the container itself (which posts it shows, which passes are done) travel with it
     const at = {}; for (const a of h.attributes) if (a.name !== 'id' && a.name !== 'class' && a.name !== 'style') at[a.name] = a.value;

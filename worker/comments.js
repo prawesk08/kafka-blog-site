@@ -6,6 +6,9 @@
 // Nothing a reader sends is shown on the site until it is approved. A new comment must pass Cloudflare Turnstile
 // (the "are you human" check): TURNSTILE_SITE_KEY is a public var, TURNSTILE_SECRET a Worker secret. Without the
 // secret the form says comments are closed, so the site never takes unchecked comments.
+// Each new comment is also emailed to NOTIFY_EMAIL (a Worker secret, a verified Email Routing address) through the
+// MAIL send_email binding. Without either, comments still wait in /admin as before.
+import { EmailMessage } from 'cloudflare:email';
 
 const J = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 
@@ -39,7 +42,7 @@ async function sha(s) {
   return [...new Uint8Array(b)].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
-export async function comments(env, request, url, allowed) {
+export async function comments(env, request, url, allowed, ctx) {
   const sub = url.pathname.replace(/^\/api\/comments\/?/, '');
   if (!env.DB) return J({ error: 'no database' }, 500);
   await schema(env.DB);
@@ -48,7 +51,7 @@ export async function comments(env, request, url, allowed) {
     return request.method === 'POST' ? review(env, request) : reviewList(env, url);
   }
   if (sub) return J({ error: 'not found' }, 404);
-  if (request.method === 'POST') return add(env, request, url);
+  if (request.method === 'POST') return add(env, request, url, ctx);
   if (request.method !== 'GET') return J({ error: 'GET or POST' }, 405);
 
   const path = String(url.searchParams.get('p') || '').split(/[?#]/)[0].slice(0, 200);
@@ -56,7 +59,7 @@ export async function comments(env, request, url, allowed) {
   return J({ comments: r.results || [], sitekey: env.TURNSTILE_SECRET ? env.TURNSTILE_SITE_KEY || '' : '' }, 200, { 'Cache-Control': 'public, max-age=30' });
 }
 
-async function add(env, request, url) {
+async function add(env, request, url, ctx) {
   // only the site's own pages may send comments
   const origin = request.headers.get('Origin') || '';
   if (origin && origin !== url.origin) return J({ error: 'wrong site' }, 403);
@@ -102,6 +105,7 @@ async function add(env, request, url) {
   const lang = (post.l || []).includes('lang-ne') ? 'ne' : 'en';
   await env.DB.prepare('INSERT INTO comments (path, name, body, created, ip, country, lang) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
     .bind(path, name, body, now, who, country, lang).run();
+  if (env.MAIL && env.NOTIFY_EMAIL && ctx) ctx.waitUntil(notify(env, url, { path, name, body, country, title: post.t || path }));
   return J({ ok: true });
 }
 
@@ -127,4 +131,37 @@ async function review(env, request) {
     ? env.DB.prepare('DELETE FROM comments WHERE id = ?1').bind(id)
     : env.DB.prepare('UPDATE comments SET status = ?1, reviewed = ?2 WHERE id = ?3').bind(to, now, id)));
   return J({ ok: true, done: ids.length });
+}
+
+// ---------- the email to बासभ about a new comment ----------
+const FROM = 'comments@kafka.blog';
+const b64 = (s) => { const b = new TextEncoder().encode(s); let x = ''; for (let i = 0; i < b.length; i++) x += String.fromCharCode(b[i]); return btoa(x); };
+const head = (s) => '=?UTF-8?B?' + b64(s) + '?=';
+async function notify(env, url, c) {
+  try {
+    const site = 'https://www.kafka.blog';
+    const text = [
+      `${c.name || 'A reader'} left a comment on "${c.title}"${c.country ? ' (from ' + c.country + ')' : ''}:`,
+      '',
+      c.body,
+      '',
+      'It is waiting for you. Approve or hide it here:',
+      site + '/admin/next/#/comments',
+      '',
+      'The post: ' + site + c.path,
+    ].join('\n');
+    const raw = [
+      `From: ${head('kafka.blog comments')} <${FROM}>`,
+      `To: <${env.NOTIFY_EMAIL}>`,
+      `Subject: ${head('New comment: ' + c.title)}`,
+      `Date: ${new Date().toUTCString()}`,
+      `Message-ID: <${crypto.randomUUID()}@kafka.blog>`,
+      'MIME-Version: 1.0',
+      'Content-Type: text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding: base64',
+      '',
+      b64(text).replace(/.{76}/g, '$&\r\n'),
+    ].join('\r\n');
+    await env.MAIL.send(new EmailMessage(FROM, env.NOTIFY_EMAIL, raw));
+  } catch (e) { console.warn('comment email failed: ' + e.message); }
 }

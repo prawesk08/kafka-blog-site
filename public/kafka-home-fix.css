@@ -800,7 +800,10 @@ html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere{order:3!import
 html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox{order:4!important}
 html body aside.side:not(#kq1):not(#kq2):not(#kq3)>nav.box.lists{order:5!important}
 html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere>button{width:auto!important;height:42px!important;padding:0 14px!important;border-radius:12px!important;border:0!important;background:#3a2e27!important;color:#f3d89a!important;font:600 13px/1 Inter,system-ui,sans-serif!important;white-space:nowrap!important}
-html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere>button::before{content:"\2726\00a0 "!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere>button{font-size:0!important;padding:0 13px!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere>button::before{content:"\2726\00a0 Surprise"!important;font:600 13px/1 Inter,system-ui,sans-serif!important;color:#f3d89a!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box>form.search{padding-right:2px!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box>form.search button{width:30px!important;min-width:30px!important;height:30px!important;background:transparent url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a4a40' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") no-repeat 50% 50%/16px!important}
 html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere>button::after{content:none!important}
 html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox{margin:10px 0 0!important;padding:10px 10px 10px!important;border-radius:14px!important;background:rgba(201,162,79,.09)!important;border:1px solid rgba(201,162,79,.22)!important}
 html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox>.h{display:flex!important;align-items:center!important;gap:6px!important;height:auto!important;margin:0 2px 8px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:600 12.5px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#5a4a40!important;justify-content:flex-start!important}

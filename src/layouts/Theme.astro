@@ -509,6 +509,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <link as="script" fetchpriority="low" href="/kafka-titles.js?v=2" rel="preload"><script is:inline type="text/kdefer" data-src="/kafka-titles.js?v=2"></script>
 <link as="script" fetchpriority="low" href="/kafka-swipe.js?v=2" rel="preload"><script is:inline type="text/kdefer" data-src="/kafka-swipe.js?v=2"></script>
 <link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-audio-schema.js?v=6" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-audio-schema.js?v=6"></script>
+<style is:inline>.kx-host{cursor:pointer}</style>
+<script is:inline>//
+/* v1 whole-tile click: a click anywhere on a list row or tile (the "What you'll find" hover box included) opens the post; links and buttons inside keep their own action */
+document.addEventListener('click',function(e){if(e.defaultPrevented||e.button!==0)return;var t=e.target;if(!t||!t.closest)return;var h=t.closest('.kx-host');if(!h)return;
+if(t.closest('a[href],button,[role=button],[role=link],input,select,textarea,label,audio,video'))return;
+var sel=window.getSelection&&String(window.getSelection());if(sel&&sel.length>2)return;
+var a=h.querySelector('h2 a[href],h3 a[href],a.tt[href],a.kx-cv[href],a.kser-pic[href],a.kx-go[href]');if(!a)return;
+if(e.metaKey||e.ctrlKey||e.shiftKey){window.open(a.href,'_blank','noopener');return}location.href=a.href});
+//</script>
 <script is:inline>//
 /* v1 paint-first loader: the page scripts above used to run (defer) before the browser drew anything, so the header picture waited ~1.5 s behind them.
    They now start, in the same order, right after the header picture is on screen (or 2.5 s at most). Listeners they add for DOMContentLoaded / load

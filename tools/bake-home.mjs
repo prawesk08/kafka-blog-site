@@ -81,6 +81,11 @@ function grab() {
   return { html: c.outerHTML, s5, s3, home, sig, rows, hidden, fp };
 }
 
+// Pictures on img.kafka.blog cannot be fetched from GitHub's machines (they get a bot check instead of the picture), and a
+// picture that fails makes the scripts hide it or swap it, which would then be saved into the page. The markup does not depend
+// on what the pictures show, so each one is answered with a small blank picture here; readers' browsers load the real ones.
+const BLANK = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAEklEQVR4nGP48uHVf2TMQFAAAIrXLZ3GN+KnAAAAAElFTkSuQmCC', 'base64');
+const blankPictures = (ctx) => ctx.route(/^https:\/\/img\.kafka\.blog\//, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: BLANK }));
 const browser = await chromium.launch();
 let srv = null;
 try {
@@ -105,11 +110,12 @@ try {
         });
         await ctx.route(/^https:\/\/(?!assets\.kafka\.blog|www\.kafka\.blog|kafka\.blog)/, (r) => r.abort());
       }
+      await blankPictures(ctx);
       const page = await ctx.newPage();
       const bad = [];
       const mine = (u) => { try { const h = new URL(u).host; return h === new URL(origin).host || /(^|\.)kafka\.blog$/.test(h); } catch { return false; } };
       const note = (u, what) => { if (mine(u) && (/\/feeds\/|\.(js|css)(\?|$)/.test(u) || (!LOCAL && /img\.kafka\.blog|\.(webp|jpe?g|png)(\?|$)/.test(u)))) bad.push(what + ' ' + u.slice(0, 140)); };
-      page.on('requestfailed', (r) => note(r.url(), 'failed'));
+      page.on('requestfailed', (r) => { const t = (r.failure() || {}).errorText || 'failed'; if (!/ERR_ABORTED/.test(t)) note(r.url(), t); });
       page.on('response', (r) => { if (r.status() >= 400) note(r.url(), String(r.status())); });
       try {
         await page.goto(origin + '/?kbake=0', { waitUntil: 'load', timeout: 60000 });
@@ -139,6 +145,7 @@ try {
   {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
     await ctx.addInitScript(() => { try { localStorage.setItem('k_me', '1'); } catch (e) {} });
+    await blankPictures(ctx);
     if (LOCAL) await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });
     const page = await ctx.newPage();
     await page.goto(origin + '/?kbake=0', { waitUntil: 'load', timeout: 60000 });

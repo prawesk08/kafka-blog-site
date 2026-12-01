@@ -93,7 +93,7 @@
       return '<a class="row" href="' + href + '"><span class="g"><span class="t1">' + title + '</span><span class="t2">' + sub + '</span></span><span class="chip' + (n ? '' : ' sage') + '">' + (n ? n + ' to look at' : 'All done') + '</span></a>';
     };
     return '<section class="hero"><div><div class="hi">नमस्ते, बासभ</div><p>' +
-      (drafts.length ? drafts.length + ' draft' + (drafts.length > 1 ? 's' : '') + ' waiting. ' : '') + '<span id="built">' + builtLine() + '</span></p></div>' +
+      (drafts.length ? drafts.length + ' draft' + (drafts.length > 1 ? 's' : '') + ' waiting. ' : '') + '<span id="built">' + builtLine() + '</span></p>' + livePill() + '</div>' +
       '<div class="bar"><a class="btn dark" href="' + NEW_URL + '">Write a new post</a></div></section>' +
 
       '<div class="grid4">' +
@@ -116,6 +116,37 @@
       '</section><section class="card"><h2>Recently published</h2><div class="stack">' +
       live.slice(0, 4).map(function (p) { return mini(p, (p.series ? seriesName(p.series) + ' · ' : '') + day(p.date)); }).join('') +
       '</div></section></div>';
+  }
+
+  // ---------- Home, live: who is reading now and today's count, refreshed while the page is open ----------
+  var HL = { on: false, timer: 0, now: null, tick: 0 };
+  function livePill() {
+    var n = HL.now;
+    return '<div class="live' + (n ? ' on' : '') + '" id="home-live" role="status"><i aria-hidden="true"></i>' +
+      (n == null ? 'Checking who is reading…' : n ? num(n) + (n === 1 ? ' page' : ' pages') + ' opened in the last 5 minutes' : 'Nobody reading right now') + '</div>';
+  }
+  function homeTick() {
+    if (document.hidden) return;
+    statsFetch('realtime').then(function (j) {
+      HL.now = j.liveNow || 0; ST.live = j; if (j.total != null) ST.total = j.total;
+      var el = document.getElementById('home-live'); if (el) el.outerHTML = livePill();
+    }).catch(function () {});
+    statsFetch('day').then(function (s) {
+      var v = (s.buckets || []).reduce(function (a, b) { return a + (b.n || 0); }, 0).toLocaleString();
+      var el = document.getElementById('readers');
+      if (el && S.readers !== v) { el.textContent = v; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+      S.readers = v;
+    }).catch(function () {});
+    // a new build (a post went live, from here or anywhere): refresh the lists without a reload
+    if (++HL.tick % 3 === 0) fetch('/_admin/build.json', { headers: authH(), cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (b) {
+      if (b && D && b.built && b.built !== D.built && PUB.state !== 'building') reloadIndex();
+    }).catch(function () {});
+  }
+  function homeWatch(on) {
+    if (on === HL.on) return;
+    HL.on = on; clearInterval(HL.timer);
+    if (!on) return;
+    homeTick(); HL.timer = setInterval(homeTick, 20000);
   }
 
   // ---------- Posts and pages ----------
@@ -222,7 +253,7 @@
   // Numbers come from the site's own visitor counts (/api/stats). They count pages read, not people.
   var ST = { range: 'week', data: null, err: '', total: null, shown: 0, live: null, table: false, timer: null, on: false };
   var num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
-  var C_NE = '#a8503f', C_EN = '#3b72a6', C_OT = '#a07a1c'; // checked for colour-blind separation on the card background
+  var C_NE = '#4f46e5', C_EN = '#0ea5e9', C_OT = '#f59e0b'; // checked for colour-blind separation on the card background
   var regionName = (function () { var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {} return function (c) { if (!c || c === 'XX') return 'Unknown'; try { return (dn && dn.of(c)) || c; } catch (e) { return c; } }; })();
   var pathLabel = function (path) {
     var t = titleOf(path); if (t) return { title: t.title || path, ne: t.lang === 'ne', cover: t.cover };
@@ -337,10 +368,10 @@
         var l = pathLabel(t.path);
         return '<a class="st-top" style="--tint:' + tint(t.path) + '" href="' + esc(t.path) + '" target="_blank" rel="noopener"><span class="no">' + (i + 1) + '</span>' + img(l.cover, 'thumb') + '<span class="t1' + (l.ne ? ' ne' : '') + '">' + esc(l.title) + '</span><b>' + num(t.n) + '</b></a>';
       }).join('') || '<div class="empty">Nothing counted in this period.</div>') + '</div></section>' +
-      '<section class="card"><h2>Where readers come from</h2>' + meters((j.refs || []).slice(0, 8), '#8a463e', function (r) { return r.host === '(direct)' || !r.host ? 'Direct (typed, apps, bookmarks)' : r.host; }) + '</section></div>' +
-      '<div class="grid3"><section class="card"><h2>Countries</h2>' + meters((j.countries || []).slice(0, 6), '#3f6b4b', function (r) { return regionName(r.code); }) + '</section>' +
-      '<section class="card"><h2>Searched for</h2>' + meters((j.terms || []).slice(0, 6), '#8f6f2e', function (r) { return r.term; }) + '</section>' +
-      '<section class="card"><h2>Phone or computer</h2>' + meters(j.devices || [], '#4c6a8a', function (r) { return { mobile: 'Phone', desktop: 'Computer', tablet: 'Tablet', bot: 'Robots' }[r.kind] || (r.kind ? r.kind.charAt(0).toUpperCase() + r.kind.slice(1) : 'Unknown'); }) + '</section></div>' +
+      '<section class="card"><h2>Where readers come from</h2>' + meters((j.refs || []).slice(0, 8), '#4f46e5', function (r) { return r.host === '(direct)' || !r.host ? 'Direct (typed, apps, bookmarks)' : r.host; }) + '</section></div>' +
+      '<div class="grid3"><section class="card"><h2>Countries</h2>' + meters((j.countries || []).slice(0, 6), '#0d9488', function (r) { return regionName(r.code); }) + '</section>' +
+      '<section class="card"><h2>Searched for</h2>' + meters((j.terms || []).slice(0, 6), '#d97706', function (r) { return r.term; }) + '</section>' +
+      '<section class="card"><h2>Phone or computer</h2>' + meters(j.devices || [], '#0ea5e9', function (r) { return { mobile: 'Phone', desktop: 'Computer', tablet: 'Tablet', bot: 'Robots' }[r.kind] || (r.kind ? r.kind.charAt(0).toUpperCase() + r.kind.slice(1) : 'Unknown'); }) + '</section></div>' +
       '<p class="foot">Listening and film counts are not collected yet, so they are not shown. Times are in your own time zone.</p>';
   }
 
@@ -399,6 +430,7 @@
     document.title = (r === 'posts' ? 'Posts' : r === 'media' ? 'Media' : r === 'stats' ? 'Stats' : 'Home') + ' · Kafkaintherun admin';
     window.scrollTo(0, y);
     statsWatch(r === 'stats');
+    homeWatch(r === '' || r === 'home');
     if (focus) { var el = document.getElementById(focus); if (el) { el.focus(); var v = el.value; el.value = ''; el.value = v; } }
   }
   app.addEventListener('click', function (e) {

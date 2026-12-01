@@ -15,7 +15,7 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var icon = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var IC = {
-    back: icon('<path d="M15 18l-6-6 6-6"/>'), gear: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'),
+    back: icon('<path d="M15 18l-6-6 6-6"/>'), eye: icon('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), gear: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'),
     link: icon('<path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/>'),
     pic: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 7"/>'),
     ul: icon('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
@@ -181,9 +181,11 @@
         '<div class="kx-status"><b id="kx-name"></b><span id="kx-state"></span></div><span class="grow"></span>' +
         '<div class="seg" id="kx-langs" role="group" aria-label="Language of this pair"' + (twin ? '' : ' hidden') + '><button type="button" data-lang="en" class="' + (ne ? '' : 'on') + '"' + (ne && !twin ? ' disabled title="No English twin linked yet"' : '') + '>English</button><button type="button" data-lang="ne" class="ne ' + (ne ? 'on' : '') + '"' + (!ne && !twin ? ' disabled title="No Nepali twin linked yet"' : '') + '>नेपाली</button></div>' +
         '<div class="seg kx-views" role="group" aria-label="Width"><button type="button" data-view="write">Write</button><button type="button" data-view="desk">Desktop</button><button type="button" data-view="phone">Phone</button></div>' +
+        '<button type="button" class="btn sm keep" id="kx-prev" aria-pressed="false">' + IC.eye + '<span>Preview</span></button>' +
         '<button type="button" class="btn sm" id="kx-gear" aria-label="Post settings">' + IC.gear + '<span>Settings</span></button>' +
         '<button type="button" class="btn sm dark" id="kx-save">Save</button></header>' +
         '<div id="kx-note"></div>' +
+        '<div class="kx-pvbar" id="kx-pvbar">Preview<div class="seg" role="group" aria-label="Preview as"><button type="button" data-pv="phone">Phone</button><button type="button" data-pv="desk">Desktop</button></div></div>' +
         '<div class="kx-body"><main class="kx-main"><div class="kx-paper" id="kx-paper">' +
         '<div class="kx-kick" id="kx-kick"></div>' +
         '<textarea id="kx-title" class="kx-title" rows="1" placeholder="' + (ne ? 'शीर्षक' : 'Title') + '" aria-label="Title"></textarea>' +
@@ -275,6 +277,20 @@
       Array.prototype.forEach.call(app.querySelectorAll('[data-view]'), function (b) { b.classList.toggle('on', b.dataset.view === v); });
       if (titleEl) { grow(titleEl); grow(subEl); }
     }
+    // Preview: the post as a reader sees it, read-only, at phone or desktop width
+    function setPreview(on, width) {
+      st.preview = on;
+      var root = app.querySelector('.kx'), c = $('#kx-canvas'), b = $('#kx-prev');
+      root.classList.toggle('kx-preview', on);
+      if (c) c.contentEditable = on ? 'false' : 'true';
+      if (titleEl) { titleEl.readOnly = on; subEl.readOnly = on; }
+      b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('on', on);
+      b.querySelector('span').textContent = on ? 'Edit' : 'Preview';
+      var w = width || (window.innerWidth < 900 ? 'phone' : 'desk');
+      setView(on ? w : 'write');
+      Array.prototype.forEach.call(app.querySelectorAll('[data-pv]'), function (x) { x.classList.toggle('on', x.dataset.pv === w); });
+      if (on) { st.drawer = false; drawDrawer(); window.scrollTo(0, 0); }
+    }
     function touch(body) {
       st.dirty = true; if (body) st.bodyDirty = true; st.note = ''; st.err = '';
       drawState();
@@ -294,6 +310,8 @@
       $('#kx-back').addEventListener('click', function (e) { e.preventDefault(); leave(function () { st.dirty = false; location.hash = '#/posts'; }); });
       $('#kx-gear').onclick = function () { st.drawer = !st.drawer; drawDrawer(); };
       $('#kx-save').onclick = save;
+      $('#kx-prev').onclick = function () { setPreview(!st.preview); };
+      Array.prototype.forEach.call(app.querySelectorAll('[data-pv]'), function (x) { x.onclick = function () { setPreview(true, x.dataset.pv); }; });
       Array.prototype.forEach.call(app.querySelectorAll('[data-view]'), function (b) { b.onclick = function () { setView(b.dataset.view); }; });
       Array.prototype.forEach.call(app.querySelectorAll('[data-lang]'), function (b) {
         b.onclick = function () { var t = twinMeta(); if (b.dataset.lang === st.lang || !t) return; leave(function () { st.dirty = false; location.hash = '#/edit/' + t.file; }); };

@@ -496,19 +496,33 @@ function start(){run();var t=0;new MutationObserver(function(){if(t)return;t=set
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
 //</script>
 
-<script is:inline defer="defer" src="https://assets.kafka.blog/kafka-core.js?v=251"></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-core.js?v=251" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-core.js?v=251"></script>
 {(D.view.isPost) ? (<Fragment>
-<script is:inline defer="defer" src="https://assets.kafka.blog/kafka-post.js?v=206"></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-post.js?v=206" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-post.js?v=206"></script>
 </Fragment>) : null}
-<script is:inline defer="defer" src="https://assets.kafka.blog/kafka-ui.js?v=188"></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-ui.js?v=188" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-ui.js?v=188"></script>
 <link href="https://assets.kafka.blog/kafka-collections.css?v=123" rel="stylesheet">
-<script is:inline defer="defer" src="https://assets.kafka.blog/kafka-collections.js?v=134"></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-collections.js?v=134" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-collections.js?v=134"></script>
 <link href="/kafka-home-fix.css?v=36" rel="stylesheet">
-<script is:inline defer="defer" src="/kafka-home-fix.js?v=36"></script>
+<link as="script" fetchpriority="low" href="/kafka-home-fix.js?v=36" rel="preload"><script is:inline type="text/kdefer" data-src="/kafka-home-fix.js?v=36"></script>
 <link href="/kafka-titles.css?v=2" rel="stylesheet">
-<script is:inline defer="defer" src="/kafka-titles.js?v=2"></script>
-<script is:inline defer="defer" src="/kafka-swipe.js?v=2"></script>
-<script is:inline defer="defer" src="https://assets.kafka.blog/kafka-audio-schema.js?v=6"></script>
+<link as="script" fetchpriority="low" href="/kafka-titles.js?v=2" rel="preload"><script is:inline type="text/kdefer" data-src="/kafka-titles.js?v=2"></script>
+<link as="script" fetchpriority="low" href="/kafka-swipe.js?v=2" rel="preload"><script is:inline type="text/kdefer" data-src="/kafka-swipe.js?v=2"></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-audio-schema.js?v=6" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-audio-schema.js?v=6"></script>
+<script is:inline>//
+/* v1 paint-first loader: the page scripts above used to run (defer) before the browser drew anything, so the header picture waited ~1.5 s behind them.
+   They now start, in the same order, right after the header picture is on screen (or 2.5 s at most). Listeners they add for DOMContentLoaded / load
+   after those events have passed are run straight away, so nothing that waits for them is lost. */
+(function(){var d=document,w=window,fired={DOMContentLoaded:0,load:0};
+d.addEventListener('DOMContentLoaded',function(){fired.DOMContentLoaded=1},true);w.addEventListener('load',function(){fired.load=1},true);
+function patch(t,okTypes){var add=t.addEventListener;t.addEventListener=function(type,fn,opt){if(fired[type]&&okTypes.indexOf(type)>-1&&fn){var self=this;setTimeout(function(){try{var ev=new Event(type);typeof fn==='function'?fn.call(self,ev):fn.handleEvent&&fn.handleEvent(ev)}catch(e){setTimeout(function(){throw e})}},0)}return add.apply(this,arguments)}}
+patch(d,['DOMContentLoaded']);patch(w,['DOMContentLoaded','load']);
+var go=0;function start(){if(go)return;go=1;[].forEach.call(d.querySelectorAll('script[type="text/kdefer"]'),function(o){var e=d.createElement('script');e.src=o.getAttribute('data-src');e.async=false;o.parentNode.insertBefore(e,o)})}
+function afterPaint(){requestAnimationFrame(function(){setTimeout(start,0)})}
+var m=(getComputedStyle(d.documentElement).getPropertyValue('--hero-art')||'').match(/url\(["']?([^"')]+)/);
+if(m){var im=new Image();im.onload=im.onerror=afterPaint;im.src=m[1];if(im.complete)afterPaint()}else afterPaint();
+setTimeout(start,2500)})();
+//</script>
 <script is:inline>//
 /* v169 list artwork: covers and poster tiles on Books, Movies, Songs, Series */
 (function(){function go(){try{(function(){

@@ -101,7 +101,7 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
     p.twin = t ? { path: t.path, title: t.title } : null;
     p._t = t;
     const a = audio && audio[p.path], f = films && films[p.path];
-    p.audio = a ? { f: !!a.f, m: !!a.m } : null;
+    p.audio = a ? { f: !!a.f, m: !!a.m, engine: a.engine || '', made: a.made || '' } : null;
     p.film = f && (f.v16 || f.v9) ? { title: f.title || '', seconds: f.duration || 0 } : null;
   }
 

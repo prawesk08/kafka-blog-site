@@ -1,0 +1,88 @@
+name: Narration
+
+# Records narration for new posts after every publish, and for one post on request
+# (the admin's "Record narration" button, or Actions > Narration > Run workflow).
+# Settings: narration/config.mjs. Secrets (Settings > Secrets and variables > Actions), never in files:
+#   AZURE_SPEECH_KEY, AZURE_SPEECH_REGION   Microsoft Azure Speech resource (English essays)
+#   GEMINI_API_KEY                          Google AI Studio key (Nepali, poems, letters, stories)
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY   Cloudflare R2 token for the kafka-audio bucket only
+#   DEPLOY_HOOK_URL                         same Deploy Hook the Worker uses, so the site rebuilds afterwards
+
+on:
+  pull_request:
+    paths: ['narration/**', 'scripts/narrate.mjs', '.github/workflows/narrate.yml']
+  push:
+    branches: [astro-migration]
+    paths: ['content/posts/**', 'narration/**']
+  workflow_dispatch:
+    inputs:
+      path:
+        description: 'One post to record again, e.g. /2026/12/my-post.html (empty = every post that needs it)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Only list what would be recorded'
+        type: boolean
+        default: false
+
+# one recording job at a time, so two runs never write manifest.json together
+concurrency:
+  group: narration
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  narrate:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Record
+        env:
+          NARRATE_PATH: ${{ inputs.path }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: node scripts/narrate.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
+
+  # Test recording on a pull request that changes the narration code: records one post into a download
+  # (Actions > this run > Artifacts). Nothing is uploaded to audio.kafka.blog and the site is not touched.
+  # Skipped until the needed secret exists. Change NARRATE_TEST_PATH to test another post.
+  sample:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NARRATE_TEST_PATH: /2026/11/birth-of-civilization-2-first-city-eridu.html
+      AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+      AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Record a test
+        run: |
+          if [ -z "$AZURE_SPEECH_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then echo "No Azure or Gemini key yet; nothing to test."; exit 0; fi
+          node scripts/narrate.mjs --path "$NARRATE_TEST_PATH" --sample-out narration-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narration-test
+          path: narration-test/
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,6 @@
+models/
+out/
+.venv/
+__pycache__/
+voices/
+chatterbox-nepali/

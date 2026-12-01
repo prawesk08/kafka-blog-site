@@ -72,7 +72,7 @@ const fmt = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_Y
       </section>
       <form class="kc-form" novalidate>
         <p class="kc-lead">{isNe ? 'तपाईंको विचार लेख्नुहोस्। खाता चाहिँदैन। बासभले पढेपछि यहाँ देखिनेछ।' : 'Leave a thought. No sign-in needed. It shows here once बासभ has read it.'}</p>
-        <label class="kc-name"><span>{isNe ? 'नाम' : 'Name'}</span><input name="name" maxlength="60" autocomplete="name" placeholder={isNe ? 'तपाईंको नाम' : 'Your name (optional)'} /></label>
+        <label class="kc-name"><span>{isNe ? 'नाम' : 'Name'}</span><input name="name" maxlength="60" autocomplete="name" placeholder={isNe ? 'तपाईंको नाम' : 'Your name'} /></label>
         <label class="kc-body"><span>{isNe ? 'प्रतिक्रिया' : 'Comment'}</span><textarea name="body" rows="1" maxlength="3000" required placeholder={isNe ? 'यहाँ लेख्नुहोस्…' : 'Write here…'}></textarea></label>
         <label class="kc-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
         <div class="kc-row"><div class="kc-check"></div><button type="submit">{isNe ? 'पठाउनुहोस्' : 'Send'}</button></div>

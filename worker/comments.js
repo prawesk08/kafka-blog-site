@@ -6,9 +6,12 @@
 // Nothing a reader sends is shown on the site until it is approved. A new comment must pass Cloudflare Turnstile
 // (the "are you human" check): TURNSTILE_SITE_KEY is a public var, TURNSTILE_SECRET a Worker secret. Without the
 // secret the form says comments are closed, so the site never takes unchecked comments.
+<<<<<<< HEAD
 // Each new comment is also emailed to NOTIFY_EMAIL (a Worker secret, a verified Email Routing address) through the
 // MAIL send_email binding. Without either, comments still wait in /admin as before.
 import { EmailMessage } from 'cloudflare:email';
+=======
+>>>>>>> fea36227297ec818011c6865d13f524035563f5c
 
 const J = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 
@@ -42,7 +45,11 @@ async function sha(s) {
   return [...new Uint8Array(b)].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
+<<<<<<< HEAD
 export async function comments(env, request, url, allowed, ctx) {
+=======
+export async function comments(env, request, url, allowed) {
+>>>>>>> fea36227297ec818011c6865d13f524035563f5c
   const sub = url.pathname.replace(/^\/api\/comments\/?/, '');
   if (!env.DB) return J({ error: 'no database' }, 500);
   await schema(env.DB);
@@ -51,7 +58,11 @@ export async function comments(env, request, url, allowed, ctx) {
     return request.method === 'POST' ? review(env, request) : reviewList(env, url);
   }
   if (sub) return J({ error: 'not found' }, 404);
+<<<<<<< HEAD
   if (request.method === 'POST') return add(env, request, url, ctx);
+=======
+  if (request.method === 'POST') return add(env, request, url);
+>>>>>>> fea36227297ec818011c6865d13f524035563f5c
   if (request.method !== 'GET') return J({ error: 'GET or POST' }, 405);
 
   const path = String(url.searchParams.get('p') || '').split(/[?#]/)[0].slice(0, 200);
@@ -59,7 +70,11 @@ export async function comments(env, request, url, allowed, ctx) {
   return J({ comments: r.results || [], sitekey: env.TURNSTILE_SECRET ? env.TURNSTILE_SITE_KEY || '' : '' }, 200, { 'Cache-Control': 'public, max-age=30' });
 }
 
+<<<<<<< HEAD
 async function add(env, request, url, ctx) {
+=======
+async function add(env, request, url) {
+>>>>>>> fea36227297ec818011c6865d13f524035563f5c
   // only the site's own pages may send comments
   const origin = request.headers.get('Origin') || '';
   if (origin && origin !== url.origin) return J({ error: 'wrong site' }, 403);
@@ -105,7 +120,10 @@ async function add(env, request, url, ctx) {
   const lang = (post.l || []).includes('lang-ne') ? 'ne' : 'en';
   await env.DB.prepare('INSERT INTO comments (path, name, body, created, ip, country, lang) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
     .bind(path, name, body, now, who, country, lang).run();
+<<<<<<< HEAD
   if (env.MAIL && env.NOTIFY_EMAIL && ctx) ctx.waitUntil(notify(env, url, { path, name, body, country, title: post.t || path }));
+=======
+>>>>>>> fea36227297ec818011c6865d13f524035563f5c
   return J({ ok: true });
 }
 
@@ -132,6 +150,7 @@ async function review(env, request) {
     : env.DB.prepare('UPDATE comments SET status = ?1, reviewed = ?2 WHERE id = ?3').bind(to, now, id)));
   return J({ ok: true, done: ids.length });
 }
+<<<<<<< HEAD
 
 // ---------- the email to बासभ about a new comment ----------
 const FROM = 'comments@kafka.blog';
@@ -165,3 +184,5 @@ async function notify(env, url, c) {
     await env.MAIL.send(new EmailMessage(FROM, env.NOTIFY_EMAIL, raw));
   } catch (e) { console.warn('comment email failed: ' + e.message); }
 }
+=======
+>>>>>>> fea36227297ec818011c6865d13f524035563f5c

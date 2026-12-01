@@ -72,9 +72,9 @@ const mk = (p) => {
   };
 };
 export const posts = postsRaw.map(mk); // newest first
-// Fingerprint of everything the pre-built home block shows about the posts (tools/bake-home.mjs). The home page carries it in
+// Fingerprint of everything the pre-built home blocks show: the posts and the Most read order (tools/bake-home.mjs). The home page carries it in
 // <meta name="kbake-key">; a saved block is only used while its key equals this one.
-export const bakeKey = createHash('sha1').update(JSON.stringify(postsRaw.map((p) => [p.path, p.title, p.updated, p.description || '', (p.labels || []).join(',')]))).digest('hex').slice(0, 16);
+export const bakeKey = createHash('sha1').update(JSON.stringify([popular, postsRaw.map((p) => [p.path, p.title, p.updated, p.description || '', (p.labels || []).join(',')])])).digest('hex').slice(0, 16);
 export const pages = pagesRaw.map(mk);
 const byPath = Object.fromEntries([...posts, ...pages].map((p) => [p.path, p]));
 export const findByPath = (path) => byPath[path];

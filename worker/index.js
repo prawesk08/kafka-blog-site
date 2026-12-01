@@ -58,11 +58,7 @@ const worker = {
     if (path === '/api/hit') return hit(env, ctx, request);
     if (path === '/api/stats') return stats(env, request, url);
     if (path === '/api/rebuild') return rebuild(env, request);
-<<<<<<< HEAD
     if (path === '/api/comments' || path.startsWith('/api/comments/')) return comments(env, request, url, allowed, ctx);
-=======
-    if (path === '/api/comments' || path.startsWith('/api/comments/')) return comments(env, request, url, allowed);
->>>>>>> fea36227297ec818011c6865d13f524035563f5c
     if (path === '/api/callback') return oauthCallback(env, url, request);
     if (path.startsWith('/feeds/')) return feeds(env, url, path, q);
     if ((m0 = path.match(/^\/__proxy\/(assets|audio)\/(.*)$/))) {

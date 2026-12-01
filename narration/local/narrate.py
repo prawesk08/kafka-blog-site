@@ -35,7 +35,7 @@ NE_PAUSE = {'poem': {'para': 0.8, 'line': 0.38, 'title': 1.1},
 
 # ---------------------------------------------------------------- text
 STOP = re.compile(r'^(references?|sources|bibliography|further reading|read (also|next)|सन्दर्भ|स्रोत|यो पनि पढ्नुहोस्|थप पढ्नुहोस्)', re.I)
-SKIP = re.compile(r'^(faqs?|frequently asked|questions people ask|धेरैले सोध्ने|प्रायः सोधिने)', re.I)
+from text_rules import SKIP_HEADING as SKIP, INTRO, filter_paragraphs, numbers_en, numbers_ne
 DEV = re.compile(r'[ऀ-ॿ]')
 
 
@@ -115,7 +115,7 @@ def html_paragraphs(body, kind):
         if skip:
             continue
         out.append(re.sub(r'\n{2,}', '\n', t) if kind == 'poem' else re.sub(r'\n+', ' ', t))
-    return out
+    return filter_paragraphs(out)
 
 
 def text_paragraphs(text, kind):
@@ -167,11 +167,11 @@ def speakable(t, lang):
     t = re.sub(r'https?://\S+', '', t)
     if lang == 'ne':
         from nepali_speech_prep import normalize_nepali_for_speech
-        t = t.replace('स.पू.', 'सन् पूर्व').replace('ई.पू.', 'ईसा पूर्व').replace('इ.पू.', 'ईसा पूर्व')
+        t = numbers_ne(t)
         t = normalize_nepali_for_speech(t, drop_english_parens=True, keep_verse_pauses=True)
         return re.sub(r'\s+', ' ', t).strip(' ,')
     t = re.sub(r'[“”«»]', '"', t).replace('’', "'").replace('‘', "'").replace('…', '...')
-    t = re.sub(r'(\d)\s*[–—-]\s*(\d)', r'\1 to \2', t)            # 1990–1995
+    t = numbers_en(t)                                                  # years, dates and numbers as words
     t = re.sub(r'\s*[—–]\s*', ', ', t)                                # dashes become a short pause
     t = re.sub(r'\s+-+\s+', ', ', t)
     t = re.sub(r'(?m)-+\s*$', '', t)                                   # a dash ending a line of verse
@@ -282,7 +282,7 @@ def gap(sec):
 def narrate(title, paras, lang, kind, voice, progress=lambda done, total: None):
     st = dict(STYLES[kind], **(NE_PAUSE.get(kind, {}) if lang == 'ne' else {}))
     speed = st['speed'][lang]
-    units = []  # (text, pause after)
+    units = [(INTRO[lang], 0.9)]  # (text, pause after); every narration opens with the Kafkaintherun line
     if title:
         units.append((title, st['title']))
     for p in paras:

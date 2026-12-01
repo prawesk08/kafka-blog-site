@@ -4,6 +4,11 @@
 import Widget from '../components/Widget.astro';
 import HomeVip from '../components/HomeVip.astro';
 const { D } = Astro.props;
+// Ready-made "Where to start" block for the home page (tools/bake-home.mjs). Used only while its key still matches the
+// posts being built; otherwise the page builds the block in the browser as before.
+import { bakeKey as KKEY } from '../lib/site.js';
+import KB from '../data/baked-home.json';
+const KBAKE = KB && KB.phone && KB.wide && KB.key === KKEY ? KB : null;
 const J = (s) => JSON.stringify(String(s ?? '')).slice(1, -1);
 // Post pages run the theme scripts before the first paint (plain defer): they add the film, pull quotes and pictures inside the text,
 // and starting them after the paint made the text jump under the reader. Other pages keep the paint-first start (see the loader below).
@@ -30,6 +35,7 @@ try{Object.defineProperty(window,"KAFKA_CFG",{configurable:true,enumerable:true,
 <link href="https://img.kafka.blog" rel="preconnect">
 <link href="https://img.kafka.blog" rel="dns-prefetch">
 
+{(D.view.isHomepage) ? (<Fragment><meta name="kbake-key" content={KKEY}></Fragment>) : null}
 {(D.view.isHomepage) ? (<Fragment><link as="image" fetchpriority="high" href="https://assets.kafka.blog/band/kafka-header-home@2x.webp" media="(min-resolution: 2dppx) and (min-width: 850px), (min-width: 1700px)" rel="preload" type="image/webp"></Fragment>) : null}
 
 <style is:inline>/* header photo crop on phones and tablets: the same rule as kafka-home-fix.css 5a, here so the header is drawn once, final, at first paint (that stylesheet loads at the end of the page) */@layer kfix{@media (max-width:1100px),(orientation:landscape) and (max-height:900px) and (max-width:1500px){  html body section.wrap>.hero{background-image:linear-gradient(90deg,rgba(251,250,247,.88) 0,rgba(251,250,247,.72) 34%,rgba(251,250,247,.2) 58%,rgba(251,250,247,0) 74%),var(--hero-art)!important;background-size:100% 100%,cover!important;background-position:0 0,center!important;background-repeat:no-repeat!important}}}</style>
@@ -54,7 +60,7 @@ document.addEventListener("DOMContentLoaded",(function(){if(/^#poems-in-english/
 (function(){function fit(){Array.prototype.forEach.call(document.querySelectorAll(".series2 .scol details.run"),(function(d){var l=d.querySelector(".slist");if(!l)return;l.style.maxHeight="";if(window.innerWidth>=700&&l.getBoundingClientRect().bottom>d.getBoundingClientRect().bottom+1)l.style.maxHeight=d.clientHeight+"px"}))}window.addEventListener("load",(function(){fit();setTimeout(fit,1500);setTimeout(fit,4e3)}));window.addEventListener("resize",(function(){clearTimeout(window.__kfit);window.__kfit=setTimeout(fit,200)}))})();
 window.KAFKA_SERIES_PAGES={"series-sumer":"/p/sumer.html","series-britannia":"/p/roman-britannia.html","series-biology":"/p/biology-and-cancer.html","series-organisms":"/p/organisms.html","series-katha":"/p/stories.html","series-kavita":"/p/nepali-kavita.html","series-poems":"/p/nepali-kavita.html#poems-in-english"};
 (function(){var P=window.KAFKA_SERIES_PAGES;var m=location.pathname.match(/^\/search\/label\/(series-[\w-]+)/);if(m&&P[m[1]]){location.replace(P[m[1]]);return}function fix(root){Array.prototype.forEach.call((root||document).querySelectorAll('a[href*="/search/label/series-"]'),(function(a){var k=(a.getAttribute("href").match(/\/search\/label\/(series-[\w-]+)/)||[])[1];if(k&&P[k])a.setAttribute("href",P[k])}))}document.addEventListener("DOMContentLoaded",(function(){fix();if(window.MutationObserver)new MutationObserver((function(ms){ms.forEach((function(x){Array.prototype.forEach.call(x.addedNodes||[],(function(n){if(n.querySelectorAll)fix(n.parentNode||n)}))}))})).observe(document.body,{childList:true,subtree:true})}))})();
-window.kNear=function(el,margin){return new Promise((function(ok){var m=margin||1200;if(!el||!window.IntersectionObserver||el.getBoundingClientRect().top<=window.innerHeight+m){ok();return}var io=new IntersectionObserver((function(es){if(es.some((function(e){return e.isIntersecting}))){io.disconnect();ok()}}),{rootMargin:m+"px 0px"});io.observe(el)}))};
+window.kNear=function(el,margin){return new Promise((function(ok){var m=margin||1200;/* window.__kbaked: the ready-made Where to start block is in the page, so the home blocks below it start further down; they are still built at once, as they were when that block was added later */if(!el||!window.IntersectionObserver||(window.__kbaked&&(el.id==="kafka-home"||el.id==="kafka-recent"||el.id==="kafka-top"))||el.getBoundingClientRect().top<=window.innerHeight+m){ok();return}var io=new IntersectionObserver((function(es){if(es.some((function(e){return e.isIntersecting}))){io.disconnect();ok()}}),{rootMargin:m+"px 0px"});io.observe(el)}))};
 (function(){if(!window.MutationObserver||!window.IntersectionObserver)return;var open=/#c\d|comment/.test(location.hash),held=[],watching=false;function release(){open=true;held.forEach((function(f){var u=f.getAttribute("data-ksrc");if(u){f.removeAttribute("data-ksrc");f.setAttribute("src",u)}}));held=[]}function hold(f){if(open||!f||f.tagName!=="IFRAME"||f.getAttribute("data-ksrc"))return;var u=f.getAttribute("src")||"";if(!/blogger\.com\/comment\/frame/.test(u))return;f.setAttribute("data-ksrc",u);f.setAttribute("src","about:blank");held.push(f);if(!watching){watching=true;var box=document.getElementById("comments")||f;window.kNear(box,900).then(release)}}new MutationObserver((function(ms){ms.forEach((function(m){if(m.type==="attributes")hold(m.target);Array.prototype.forEach.call(m.addedNodes||[],(function(n){if(n.tagName==="IFRAME")hold(n);else if(n.querySelectorAll)Array.prototype.forEach.call(n.querySelectorAll("iframe"),hold)}))}))})).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});window.addEventListener("hashchange",(function(){if(/#c\d|comment/.test(location.hash))release()}))})();
 if(["/2026/11/roman-britannia-bhag-4-lamo-bidai.html","/2026/11/roman-britannia-bhag-3-parkhal-ra-yuddhapramukh.html","/2026/11/roman-britannia-bhag-2-roman-britanniako-janma.html","/2026/11/roman-britannia-bhag-1-daityaharuko-kaam.html","/2026/11/sumerko-patan-bilap-ra-bhagnawashesh.html","/2026/11/sumerko-punarutthan-guti-andhakaryug-ra-nava-sumeriya-punarjagaran.html","/2026/11/akkadka-sargon-pahilo-samrajyako-udaya.html","/2026/11/uruk-sahar-manav-sabhyatako-pahilo-mahanagar-ra-akshar.html","/2026/11/ur-ra-lagash-vyapar-ra-yuddhako-naya-yug.html","/2026/11/badhidekhi-khetsamma-eridu-pahilo-sahar-sumer.html","/2026/11/dui-nadiko-bichma-mesopotamia-sumer-sabhyata.html","/2026/11/sansar-dubaeko-badhi-himhatti-wrangel.html","/2026/11/nobel-chautho-kursi.html","/2026/11/bifar-nepali-itihas-bhag-1-shitala-maju.html","/2026/11/bifar-nepali-itihas-bhag-2-khop.html","/2026/11/sharirma-dera-jamaune-virus-cancer-bhag-1.html","/2026/11/cancer-janya-virus-sabaima-bhag-2.html","/2026/11/kushim-sukkalgir-pahila-naam.html","/2026/11/bhui-chhadeko-gaun-katha.html","/2026/11/phatyangra-salah-kasari-banchha.html","/2026/11/thakthake-salamander-khutta-feri-palauchha.html","/2026/11/lobster-budho-hudaina-telomerase.html","/2026/11/bam-machha-rahasyamaya-jiwan.html","/2026/11/faith-before-farming-gobekli-tepe-boncuklu-tarla.html","/2026/10/covid-long-covid-purana-rog.html","/2026/10/mamachela-phupuchela-bihe-genetic-rog.html","/2026/10/mirgaula-pratyaropan-nepali.html","/2026/10/hatti-lai-cancer-kina-lagdaina.html","/2026/09/jin-ra-dna-pratilipi.html","/2026/09/musama-cancer-jitiyo-manisma-kahile.html","/2026/09/rosalind-franklin-nepali.html","/2026/06/nomad.html","/2026/02/coldnepal.html","/2026/01/ramita.html","/2026/01/congress.html","/2026/01/love.html","/2026/01/prithivi.html","/2026/01/comrade.html","/2026/01/city.html","/2025/12/mycity.html","/2025/12/juthi.html","/2025/11/again.html","/2025/11/ranabahadur.html","/2025/11/nepal-2.html","/2025/11/antarey.html","/2025/11/coldsilence.html","/2025/10/shadow.html","/2025/10/misicinnepal.html","/2025/10/lettertoher.html","/2025/10/lettertome.html","/2025/10/mapinroom.html","/2025/09/nostalgia.html","/2025/09/chaupadi.html","/2025/08/usaka-lagi-kabita.html","/2025/07/labkush.html","/2025/07/sunandflower.html","/2025/06/soil.html","/2025/06/nepal.html","/2025/06/nosurnames.html","/2025/06/caste.html","/2025/05/buddha.html","/2025/05/manusi.html","/2025/05/meyouus.html","/2025/04/silence.html","/2025/04/cat.html","/2025/04/rosalind-franklin-ra-aru.html","/2025/04/chaaturey.html","/2025/04/mirageofpolitics.html","/2025/04/storminside.html","/2025/04/questions.html","/2025/04/deshbhakti.html","/2025/04/coldfeeling.html","/2025/04/karkidai.html","/2025/04/silentimage.html","/2025/04/silentbuddha.html","/2025/04/gravidsoul.html","/2025/04/e-timi.html","/2025/04/collectivestupidity.html","/2025/04/ho-ma-bahula-hun.html","/2025/03/u-dhruva-ma-parikrama.html","/2025/03/realityofdreams.html","/2025/03/bhavsunya.html","/2025/03/poetry.html","/2025/03/booksandauthors.html","/2025/03/dhuwanma-chaleko-sahar.html","/2024/12/prashna-sodhyo-bhanera.html","/2024/10/aaja-mero-janmadin.html","/2024/09/palpasa.html","/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html","/p/nepali-kavita.html","/p/stories.html"].indexOf(location.pathname)>-1)document.documentElement.lang="ne";
 document.addEventListener("DOMContentLoaded",(function(){var kv=document.getElementById("kview"),p=document.querySelector(".prose");if(!kv||kv.getAttribute("data-view")!=="post"||!p||document.documentElement.lang==="ne")return;var t=p.textContent,d=(t.match(/[\u0900-\u097f]/g)||[]).length,l=(t.match(/[A-Za-z]/g)||[]).length;if(d>l)document.documentElement.lang="ne"}));
@@ -403,7 +409,22 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
     <div class="bio"><div class="kbio"><p class="tags"><span class="tr tr1"><span class="tag t1" style="--w:13">Immunotherapy</span><span class="tag t2" style="--w:17">Molecular Biology</span><span class="tag t1 t5" style="--w:9">Evolution</span></span><span class="tr tr2"><span class="tag t3" style="--w:17">Occasional Writer</span><span class="tag t4" style="--w:23">Occasional Photographer</span></span></p><p class="line">Stories from <mark>history</mark>, <mark class="m2">science</mark>, and the <em>in-between</em>.</p><p class="line quest">Still in search of <span class="zz">sleep</span>, <span class="wob">sanity</span> and the Shire.</p><p class="kq"><svg aria-hidden="true" class="cage" viewBox="0 0 44 52"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M17 4h4M19 4v5"></path><path d="M7 24a12 13 0 0 1 24 0v20H7z"></path><path d="M13 13v31M19 11v33M25 13v31"></path><path d="M4 44h30"></path></g><path d="M33 10c2-3 5-4 8-3c-2 1-3 2-3 4c2-1 4 0 5 1c-3 1-6 1-8 0c-1 0-2-1-2-2z" fill="currentColor"></path></svg><span><q>A cage went in search of a bird.</q><cite>Kafka</cite></span></p></div></div>
   </div>
 </div>{(D.view.isHomepage) ? (<HomeVip />) : null}</section>
-{(D.view.isHomepage) ? (<Fragment><div aria-hidden="true" id="kdoors-slot"></div></Fragment>) : null}
+{(D.view.isHomepage) ? (<Fragment>{KBAKE ? (<Fragment><template id="kbake-phone" set:html={KBAKE.phone}></template><template id="kbake-wide" set:html={KBAKE.wide}></template>{KBAKE.welcome ? (<template id="kbake-welcome" set:html={KBAKE.welcome}></template>) : null}</Fragment>) : null}<div aria-hidden="true" id="kdoors-slot"></div>{KBAKE ? (<script is:inline>//
+/* v1 ready-made "Where to start" block: put in place before the first paint (phone or wide copy). Left out for readers who chose
+   नेपाली or English (their list differs) and with ?kbake=0; the scripts then build the block as they always did. */
+(function(){var d=document,w=d.getElementById('kbake-wide'),p=d.getElementById('kbake-phone'),s=d.getElementById('kdoors-slot');
+try{var l=null;try{l=localStorage.getItem('kafka-lang')}catch(e){}
+if(s&&w&&p&&!/[?&]kbake=0/.test(location.search)&&(!l||l==='all')){var t=(window.matchMedia&&matchMedia('(min-width:900px)').matches)?w:p;
+s.parentNode.replaceChild(t.content,s);window.__kbaked=1;d.documentElement.setAttribute('data-klang','all');d.documentElement.classList.add('k3-on');
+/* first visit: the "New here?" box goes in now too (same test as kafka-ui.js, which then finds it and only wires its close button) */
+try{var wl=d.getElementById('kbake-welcome'),kt=d.querySelector('.kdoors .kd-top'),first=0;try{first=(!localStorage.getItem('kafka-seen')||sessionStorage.getItem('kafka-first'))&&!localStorage.getItem('kafka-welcome-off')}catch(e){}
+if(wl&&kt&&first){kt.parentNode.insertBefore(wl.content,kt.nextSibling);d.documentElement.classList.add('kfirst')}}catch(e){}
+/* the four doors stack their two names when they do not fit side by side; that depends on the screen width, so it is tested here
+   (same test as doorsEven in kafka-collections.js) instead of trusting the saved copy */
+try{var g=d.querySelector('.kdoors .kd-grid');if(g){g.classList.remove('kd-stack');if([].some.call(g.querySelectorAll('.kd-door'),function(x){var a=x.querySelector('.kd-ne'),b=x.querySelector('.kd-en');return a&&b&&b.offsetTop>a.offsetTop+4}))g.classList.add('kd-stack')}}catch(e){}
+}}catch(e){}
+if(w)w.remove();if(p)p.remove();var wl2=d.getElementById('kbake-welcome');if(wl2)wl2.remove()})();
+//</script>) : null}</Fragment>) : null}
 
 
 <div class="kafka-pop-src section" id="popular"><Widget type="PopularPosts" id="PopularPosts1" title={"Top posts"} D={D} /></div>
@@ -521,7 +542,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 {(D.view.isPost) ? (<Fragment>
 <link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-post.js?v=206" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-post.js?v=206")}></script>
 </Fragment>) : null}
-<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-ui.js?v=188" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-ui.js?v=188")}></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-ui.js?v=189" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-ui.js?v=189")}></script>
 <link href="https://assets.kafka.blog/kafka-collections.css?v=123" rel="stylesheet">
 <link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-collections.js?v=134" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-collections.js?v=134")}></script>
 <link href="/kafka-home-fix.css?v=51" rel="stylesheet">
@@ -746,9 +767,9 @@ setTimeout(start,2500)})();
  var isNe=function(s){return /[ऀ-ॿ]/.test(s||'')};
  /* 1. five posts under All / नेपाली / English */
  function start5(){
-  var g=q('.kd-lang');if(!g||q('.kstart5'))return;
-  var box=document.createElement('div');box.className='kstart5';box.setAttribute('aria-live','polite');
-  g.parentNode.insertBefore(box,g.nextSibling);
+  var g=q('.kd-lang'),box=q('.kstart5'),baked=!!(box&&box.getAttribute('data-kbaked'));if(!g||(box&&!baked))return;
+  if(baked)box.removeAttribute('data-kbaked');else{box=document.createElement('div');box.className='kstart5';box.setAttribute('aria-live','polite');
+  g.parentNode.insertBefore(box,g.nextSibling)}
   var cache={};
   function show(l){
    var path=l==='ne'?'/-/Nepali':l==='en'?'/-/English':'';
@@ -760,7 +781,8 @@ setTimeout(start,2500)})();
    }).catch(function(){box.classList.remove('is-loading')});
   }
   g.addEventListener('click',function(ev){var b=ev.target.closest('button[data-l]');if(b)setTimeout(function(){show(b.getAttribute('data-l'))},0)});
-  var cur=q('button[aria-pressed="true"]',g);show(cur?cur.getAttribute('data-l'):'all');
+  /* a ready-made strip already shows the All list */
+  if(!baked){var cur=q('button[aria-pressed="true"]',g);show(cur?cur.getAttribute('data-l'):'all')}
  }
  /* 2. wheels: ‹ › pager with counter, endless, follows the All / नेपाली / English choice (v172) */
  function L(){return document.documentElement.getAttribute('data-klang')||'all'}
@@ -931,12 +953,13 @@ setTimeout(start,2500)})();
  }
  function lang(){var b=document.querySelector('.kd-lang button[aria-pressed="true"]');return b?b.getAttribute('data-l'):'all'}
  function setup(){
-  var g=document.querySelector('.kd-lang');if(!g||document.querySelector('.kstart3'))return !!g;
+  var g=document.querySelector('.kd-lang'),ex=document.querySelector('.kstart3'),baked=!!(ex&&ex.getAttribute('data-kbaked'));if(!g||(ex&&!baked))return !!g;
+  if(baked){box=ex;box.removeAttribute('data-kbaked');if(box.children.length)cur='all'}else{
   box=document.createElement('div');box.className='kstart3';box.setAttribute('aria-live','polite');
-  var after=document.querySelector('.kstart5')||g;after.parentNode.insertBefore(box,after.nextSibling);
+  var after=document.querySelector('.kstart5')||g;after.parentNode.insertBefore(box,after.nextSibling)}
   document.documentElement.classList.add('k3-on');
   g.addEventListener('click',function(ev){var b=ev.target.closest('button[data-l]');if(b)setTimeout(function(){draw(b.getAttribute('data-l'))},0)});
-  if(MQ.matches)draw(lang());
+  if(MQ.matches&&cur===null)draw(lang());
   var mqf=function(){if(MQ.matches&&cur===null)draw(lang())};if(MQ.addEventListener)MQ.addEventListener('change',mqf);else MQ.addListener(mqf);
   return true}
  function go(){if(!setup()){var n=0;(function t(){if(setup()||n++>40)return;setTimeout(t,250)})()}}

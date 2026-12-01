@@ -599,11 +599,13 @@
     [].forEach.call(document.querySelectorAll('.kafka-list .kshelf-strip > .kafka-item'), function (it) {
       if (it.querySelector(':scope > .kx-pn')) return;
       var note = it.querySelector('.kafka-item-note'), q = it.querySelector('.kafka-item-quote');
-      var txt = ((note && note.textContent) || (q && q.textContent) || '').replace(/\s+/g, ' ').trim();
+      var kb = note && note.querySelector('.kn-body'), kl = note && note.querySelector('.kn-label');
+      if (note && !kb && note.querySelector('.kn-text')) return;
+      var txt = ((kb && kb.textContent) || (note && note.textContent) || (q && q.textContent) || '').replace(/\s+/g, ' ').trim();
       if (!txt) return;
       var more = it.querySelector('.kafka-item-more a[href]'), img = it.querySelector('.kt-art img');
       var pn = document.createElement('div'); pn.className = 'kx-pn';
-      var b = document.createElement('b'); b.textContent = 'Why it stays';
+      var b = document.createElement('b'); b.textContent = (kl && kl.textContent.trim()) || 'Why I keep it';
       var pp = document.createElement('p'); pp.textContent = txt;
       pn.appendChild(b); pn.appendChild(pp);
       if (more) { var go = document.createElement('a'); go.className = 'kx-go'; go.href = more.getAttribute('href'); go.textContent = 'Read more \u203a'; pn.appendChild(go); }

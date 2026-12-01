@@ -29,6 +29,9 @@ STYLES = {
     'story': {'speed': {'en': 0.95, 'ne': 0.96}, 'para': 0.8, 'line': 0.0, 'title': 1.2, 'music': 0.0},
     'poem': {'speed': {'en': 0.86, 'ne': 0.9}, 'para': 1.3, 'line': 0.45, 'title': 1.6, 'music': 0.11},
 }
+# Nepali poems follow the sample readings: many small pauses inside the line, shorter stops at line and verse ends.
+NE_PAUSE = {'poem': {'para': 0.8, 'line': 0.38, 'title': 1.1},
+}
 
 # ---------------------------------------------------------------- text
 STOP = re.compile(r'^(references?|sources|bibliography|further reading|read (also|next)|सन्दर्भ|स्रोत|यो पनि पढ्नुहोस्|थप पढ्नुहोस्)', re.I)
@@ -277,7 +280,7 @@ def gap(sec):
 
 
 def narrate(title, paras, lang, kind, voice, progress=lambda done, total: None):
-    st = STYLES[kind]
+    st = dict(STYLES[kind], **(NE_PAUSE.get(kind, {}) if lang == 'ne' else {}))
     speed = st['speed'][lang]
     units = []  # (text, pause after)
     if title:
@@ -295,7 +298,11 @@ def narrate(title, paras, lang, kind, voice, progress=lambda done, total: None):
     for i, (t, pause) in enumerate(units):
         t = speakable(t, lang)
         if re.search(r'\w', t):
-            out += [say(t, lang, voice, speed, kind), gap(pause)]
+            a = say(t, lang, voice, speed, kind)
+            if lang == 'ne':  # Nepali: open small pauses between words, like the sample readings (see cadence.py)
+                import cadence
+                a = cadence.breathe(a, SR, kind, seed=i)
+            out += [a, gap(pause)]
         progress(i + 1, len(units))
     return np.concatenate(out)
 

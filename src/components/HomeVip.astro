@@ -37,7 +37,7 @@ const L = ne
 ---
 <section class="kvip" aria-label={ne ? 'नयाँ लेख' : 'Newest post'} lang={ne ? 'ne' : 'en'} style={img ? `--vbg:url("${small(600)}")` : undefined}>
   <a class="kvip-in" href={p.path}>
-    {img && <span class="kvip-pic"><img src={img} srcset={img.includes('=w') ? `${small(600)} 600w, ${small(900)} 900w, ${img} 1200w` : undefined} sizes="(max-width:700px) 100vw, 46vw" alt="" width="1200" height="800" fetchpriority="low" decoding="async"></span>}
+    {img && <span class="kvip-pic"><img src={img} srcset={img.includes('=w') ? `${small(600)} 600w, ${small(900)} 900w, ${img} 1200w` : undefined} sizes="(max-width:700px) 100vw, 46vw" alt="" width="1200" height="800" fetchpriority="high" decoding="async"></span>}
     <span class="kvip-tx">
       <span class="kvip-k"><b class="kvip-badge">★ {L.badge}</b><span>{L.kicker}</span>{serName && <span class="kvip-ser">{serName}{part ? ` · ${L.part}` : ''}</span>}</span>
       <span class="kvip-t">{head}</span>

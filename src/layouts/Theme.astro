@@ -582,7 +582,12 @@ patch(d,['DOMContentLoaded']);patch(w,['DOMContentLoaded','load']);
 var go=0;function start(){if(go)return;go=1;[].forEach.call(d.querySelectorAll('script[type="text/kdefer"]'),function(o){var e=d.createElement('script');e.src=o.getAttribute('data-src');e.async=false;o.parentNode.insertBefore(e,o)})}
 function afterPaint(){requestAnimationFrame(function(){setTimeout(start,0)})}
 var m=(getComputedStyle(d.documentElement).getPropertyValue('--hero-art')||'').match(/url\(["']?([^"')]+)/);
-if(m){var im=new Image();im.onload=im.onerror=afterPaint;im.src=m[1];if(im.complete)afterPaint()}else afterPaint();
+/* v2: on the home page the newest-post picture is the biggest thing on a phone screen, so the scripts wait for it as well as the header picture */
+var need=0,got=0;function one(){if(++got>=need)afterPaint()}
+function hold(im){need++;if(im.complete)setTimeout(one,0);else{im.addEventListener('load',one);im.addEventListener('error',one)}}
+if(m){var im=new Image();im.src=m[1];hold(im)}
+var kv=d.querySelector('.kvip-pic img');if(kv)hold(kv);
+if(!need)afterPaint();
 setTimeout(start,2500)})();
 //</script>
 <script is:inline>//

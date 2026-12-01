@@ -220,7 +220,7 @@ def piper(name):
 CB = HERE / 'chatterbox-nepali'
 REFS = HERE / 'voices'
 # (expressiveness, variation, cfg_weight: lower = slower, more deliberate) per reading style
-CLONE = {'essay': (0.4, 0.7, 0.5), 'story': (0.5, 0.75, 0.4), 'poem': (0.6, 0.8, 0.3)}
+CLONE = {'essay': (0.4, 0.7, 0.5), 'story': (0.6, 0.8, 0.5), 'poem': (0.6, 0.8, 0.5)}
 
 
 def clone_ready(voice):
@@ -261,11 +261,41 @@ def resample(x, sr):
     return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
 
 
+# English poems, letters and stories: Kokoro reads them flatly, so they use the original English Chatterbox, which
+# speaks in the voice and manner of a short clip of the blog's own English narration (voices/en-f.wav, en-m.wav).
+# English essays stay on Kokoro.
+CLONE_EN = {'story': (0.6, 0.8, 0.5), 'poem': (0.7, 0.8, 0.5)}
+
+
+def clone_en_ready(voice, kind):
+    return kind in CLONE_EN and (CB / 'src').exists() and (REFS / f'en-{voice}.wav').exists() and not os.environ.get('NARRATE_KOKORO')
+
+
+def chatterbox_en():
+    if 'cb_en' not in _engines:
+        sys.path.insert(0, str(CB / 'src'))
+        import torch
+        from chatterbox.tts import ChatterboxTTS
+        dev = 'mps' if torch.backends.mps.is_available() and not os.environ.get('NARRATE_CPU') else 'cpu'
+        _engines['cb_en'] = ChatterboxTTS.from_pretrained(dev)
+    return _engines['cb_en']
+
+
+def say_clone_en(text, voice, kind):
+    import torch
+    m = chatterbox_en(); ex, temp, cfg = CLONE_EN[kind]
+    with torch.inference_mode():
+        wav = m.generate(text, audio_prompt_path=str(REFS / f'en-{voice}.wav'), exaggeration=ex, temperature=temp, cfg_weight=cfg)
+    return wav.squeeze().detach().cpu().numpy().astype(np.float32), int(getattr(m, 'sr', 24000))
+
+
 def say(text, lang, voice, speed, kind='essay'):
     v = VOICES[lang][voice]
     with _lock:
         if lang == 'ne' and clone_ready(voice):
             a, sr = say_clone(text, voice, kind)
+        elif lang == 'en' and clone_en_ready(voice, kind):
+            a, sr = say_clone_en(text, voice, kind)
         elif v[0] == 'kokoro':
             a, sr = kokoro().create(text, voice=v[1], speed=speed, lang='en-us')
         else:
@@ -297,6 +327,8 @@ def narrate(title, paras, lang, kind, voice, progress=lambda done, total: None):
                 # is cut only at a line end. Line by line the voice drops its pitch and stops after every line, which
                 # sounded robotic (and one-word lines came out badly).
                 lines = verse_chunks(lines)
+            elif clone_en_ready(voice, kind):  # the English cloned voice too: a verse at a time
+                lines = verse_chunks(lines, end='.')
             for i, l in enumerate(lines):
                 units.append((l, st['para'] if i == len(lines) - 1 else st['line']))
         else:
@@ -318,7 +350,9 @@ def narrate(title, paras, lang, kind, voice, progress=lambda done, total: None):
                     b = say(t, lang, voice, speed, kind)
                     a = b if abs(rate(t, b) - 0.095) < abs(rate(t, a) - 0.095) else a
             LOG.append({'text': t, 'seconds': round(len(a) / SR, 2), 'per_letter': round(rate(t, a), 3), 'ok': rate_ok(t, a)})
-            if lang == 'ne':  # Nepali: open small pauses between words, like the sample readings (see cadence.py)
+            if lang == 'ne' and kind == 'essay':  # Nepali essays only: open small pauses between words (see cadence.py).
+                # Never for poems or stories: most dips it can open are inside words (stop consonants), which made
+                # the poem words hard to make out. Poems and stories get pauses only between units.
                 import cadence
                 a = cadence.breathe(cadence.squash(a, SR), SR, kind, seed=i)
             out += [a, gap(pause)]
@@ -326,17 +360,17 @@ def narrate(title, paras, lang, kind, voice, progress=lambda done, total: None):
     return np.concatenate(out)
 
 
-def verse_chunks(lines, limit=200):
+def verse_chunks(lines, limit=200, end='।'):
     out, cur = [], ''
     for l in (x.strip() for x in lines):
-        l = l if re.search(r'[,।?!॥]$', l) else l.rstrip(' -—–') + ','
+        l = l if re.search(r'[,।?!॥.;:]$', l) else l.rstrip(' -—–') + ','
         if cur and len(cur) + len(l) + 1 > limit:
             out.append(cur); cur = l
         else:
             cur = (cur + ' ' + l).strip()
     if cur:
         out.append(cur)
-    return [re.sub(r',$', '।', c) for c in out]
+    return [re.sub(r',$', end, c) for c in out]
 
 
 LOG = []  # per line: text, seconds, seconds per letter (written next to the MP3 when NARRATE_LOG=1)

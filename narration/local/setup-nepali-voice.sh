@@ -23,6 +23,16 @@ for v in f m; do
   "$FF" -v error -y -ss 40 -t 14 -i voices/src-$v.mp3 -ac 1 -ar 24000 -af "loudnorm=I=-16:TP=-1.5:LRA=11" voices/ne-$v.wav
   rm voices/src-$v.mp3
 done
+# English reciting voice (poems, letters, stories): clips of the blog's own English poem narration.
+# Replace voices/en-f.wav or en-m.wav with any clean 10-15 second clip to change the voice.
+ESRC=${ENGLISH_REF:-https://audio.kafka.blog/en/echoes-of-faded-love}
+for v in f m; do
+  [ -s voices/en-$v.wav ] && continue
+  [ $v = f ] && AT=25 || AT=115
+  curl -L --fail -s -o voices/src-$v.mp3 "$ESRC-$v.mp3" || continue
+  "$FF" -v error -y -ss $AT -t 12 -i voices/src-$v.mp3 -ac 1 -ar 24000 -af "loudnorm=I=-16:TP=-1.5:LRA=11" voices/en-$v.wav
+  rm voices/src-$v.mp3
+done
 echo "Downloading the voice model and trying one sentence..."
 .venv/bin/python - <<'PY'
 import narrate as n, time

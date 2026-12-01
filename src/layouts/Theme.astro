@@ -409,14 +409,21 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
     <div class="bio"><div class="kbio"><p class="tags"><span class="tr tr1"><span class="tag t1" style="--w:13">Immunotherapy</span><span class="tag t2" style="--w:17">Molecular Biology</span><span class="tag t1 t5" style="--w:9">Evolution</span></span><span class="tr tr2"><span class="tag t3" style="--w:17">Occasional Writer</span><span class="tag t4" style="--w:23">Occasional Photographer</span></span></p><p class="line">Stories from <mark>history</mark>, <mark class="m2">science</mark>, and the <em>in-between</em>.</p><p class="line quest">Still in search of <span class="zz">sleep</span>, <span class="wob">sanity</span> and the Shire.</p><p class="kq"><svg aria-hidden="true" class="cage" viewBox="0 0 44 52"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M17 4h4M19 4v5"></path><path d="M7 24a12 13 0 0 1 24 0v20H7z"></path><path d="M13 13v31M19 11v33M25 13v31"></path><path d="M4 44h30"></path></g><path d="M33 10c2-3 5-4 8-3c-2 1-3 2-3 4c2-1 4 0 5 1c-3 1-6 1-8 0c-1 0-2-1-2-2z" fill="currentColor"></path></svg><span><q>A cage went in search of a bird.</q><cite>Kafka</cite></span></p></div></div>
   </div>
 </div>{(D.view.isHomepage) ? (<HomeVip />) : null}</section>
-{(D.view.isHomepage) ? (<Fragment>{KBAKE ? (<Fragment><template id="kbake-phone" set:html={KBAKE.phone}></template><template id="kbake-wide" set:html={KBAKE.wide}></template></Fragment>) : null}<div aria-hidden="true" id="kdoors-slot"></div>{KBAKE ? (<script is:inline>//
+{(D.view.isHomepage) ? (<Fragment>{KBAKE ? (<Fragment><template id="kbake-phone" set:html={KBAKE.phone}></template><template id="kbake-wide" set:html={KBAKE.wide}></template>{KBAKE.welcome ? (<template id="kbake-welcome" set:html={KBAKE.welcome}></template>) : null}</Fragment>) : null}<div aria-hidden="true" id="kdoors-slot"></div>{KBAKE ? (<script is:inline>//
 /* v1 ready-made "Where to start" block: put in place before the first paint (phone or wide copy). Left out for readers who chose
    नेपाली or English (their list differs) and with ?kbake=0; the scripts then build the block as they always did. */
 (function(){var d=document,w=d.getElementById('kbake-wide'),p=d.getElementById('kbake-phone'),s=d.getElementById('kdoors-slot');
 try{var l=null;try{l=localStorage.getItem('kafka-lang')}catch(e){}
 if(s&&w&&p&&!/[?&]kbake=0/.test(location.search)&&(!l||l==='all')){var t=(window.matchMedia&&matchMedia('(min-width:900px)').matches)?w:p;
-s.parentNode.replaceChild(t.content,s);window.__kbaked=1;d.documentElement.setAttribute('data-klang','all');d.documentElement.classList.add('k3-on')}}catch(e){}
-if(w)w.remove();if(p)p.remove()})();
+s.parentNode.replaceChild(t.content,s);window.__kbaked=1;d.documentElement.setAttribute('data-klang','all');d.documentElement.classList.add('k3-on');
+/* first visit: the "New here?" box goes in now too (same test as kafka-ui.js, which then finds it and only wires its close button) */
+try{var wl=d.getElementById('kbake-welcome'),kt=d.querySelector('.kdoors .kd-top'),first=0;try{first=(!localStorage.getItem('kafka-seen')||sessionStorage.getItem('kafka-first'))&&!localStorage.getItem('kafka-welcome-off')}catch(e){}
+if(wl&&kt&&first){kt.parentNode.insertBefore(wl.content,kt.nextSibling);d.documentElement.classList.add('kfirst')}}catch(e){}
+/* the four doors stack their two names when they do not fit side by side; that depends on the screen width, so it is tested here
+   (same test as doorsEven in kafka-collections.js) instead of trusting the saved copy */
+try{var g=d.querySelector('.kdoors .kd-grid');if(g){g.classList.remove('kd-stack');if([].some.call(g.querySelectorAll('.kd-door'),function(x){var a=x.querySelector('.kd-ne'),b=x.querySelector('.kd-en');return a&&b&&b.offsetTop>a.offsetTop+4}))g.classList.add('kd-stack')}}catch(e){}
+}}catch(e){}
+if(w)w.remove();if(p)p.remove();var wl2=d.getElementById('kbake-welcome');if(wl2)wl2.remove()})();
 //</script>) : null}</Fragment>) : null}
 
 

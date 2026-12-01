@@ -95,10 +95,26 @@ try {
     console.log(`bake-home: ${name} ${g.html.length} bytes, ${g.s5} strip posts, ${g.s3} column posts`);
     await ctx.close();
   }
+  // the "New here?" box of a first visit, kept apart: the page adds it only for a reader who has not been here before
+  {
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 900 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('k_me', '1'); } catch (e) {} });
+    if (LOCAL) await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });
+    const page = await ctx.newPage();
+    await page.goto(origin + '/?kbake=0', { waitUntil: 'load', timeout: 60000 });
+    out.welcome = '';
+    try {
+      await page.waitForSelector('.kdoors .kd-welcome .kd-pick', { timeout: 20000 });
+      await page.waitForTimeout(5000);
+      out.welcome = await page.evaluate(() => { const e = document.querySelector('.kdoors .kd-welcome'); return e ? e.outerHTML : ''; });
+    } catch (e) { console.warn('bake-home: no first-visit box found, left out'); }
+    console.log(`bake-home: welcome ${out.welcome.length} bytes`);
+    await ctx.close();
+  }
   const file = join(ROOT, 'src/data/baked-home.json');
   let old = null;
   try { old = JSON.parse(await readFile(file, 'utf8')); } catch {}
-  if (old && old.key === out.key && old.phone === out.phone && old.wide === out.wide) { console.log('bake-home: no change'); }
+  if (old && old.key === out.key && old.phone === out.phone && old.wide === out.wide && (old.welcome || '') === out.welcome) { console.log('bake-home: no change'); }
   else { out.built = new Date().toISOString(); await writeFile(file, JSON.stringify(out)); }
   console.log('bake-home: key ' + out.key);
 } finally {

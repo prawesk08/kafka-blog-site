@@ -5,7 +5,8 @@
 .comments-box .kc-form label>span{font:600 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a726a}
 .comments-box .kc-form input,.comments-box .kc-form textarea{box-sizing:border-box;width:100%;margin:0;border:1px solid rgba(107,78,55,.2);border-radius:10px;background:rgba(255,255,255,.82);
   font:400 15.5px/1.5 Inter,Martel,system-ui,sans-serif;color:#191918;padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
-.comments-box .kc-form textarea{resize:vertical;min-height:44px;max-height:420px}
+.comments-box .kc-form input{height:44px}
+.comments-box .kc-form textarea{resize:none;height:44px;min-height:44px;max-height:360px;overflow:hidden}
 .comments-box .kc-form input:focus,.comments-box .kc-form textarea:focus{border-color:rgba(154,80,71,.55);box-shadow:0 0 0 3px rgba(154,80,71,.12)}
 .comments-box .kc-form[lang=ne] input,.comments-box .kc-form[lang=ne] textarea,.comments-box .kc-form[lang=ne] .kc-lead{font-family:Martel,Inter,system-ui,sans-serif}
 .comments-box .kc-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}

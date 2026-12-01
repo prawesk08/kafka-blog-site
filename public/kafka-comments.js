@@ -90,6 +90,11 @@
     return loaded;
   }
   form.addEventListener('focusin', human);
+  // the comment field starts one line high, like the name, and grows with the text
+  var grow = function () { var t = F.body; t.style.height = '44px'; t.style.height = Math.min(Math.max(t.scrollHeight + 2, 44), 360) + 'px'; t.style.overflowY = t.scrollHeight > 358 ? 'auto' : 'hidden'; };
+  F.body.addEventListener('input', grow);
+  F.body.addEventListener('focus', function () { if (!F.body.value) F.body.style.height = '88px'; });
+  F.body.addEventListener('blur', function () { if (!F.body.value) F.body.style.height = ''; });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -107,7 +112,7 @@
           btn.disabled = false;
           if (!r.ok) { say(T[r.j.error] || T.fail, true); if (window.turnstile) window.turnstile.reset(widget); return; }
           list.appendChild(item({ name: name, body: body }, true)); count();
-          F.body.value = ''; say(T.thanks);
+          F.body.value = ''; F.body.style.height = ''; say(T.thanks);
           if (window.turnstile) window.turnstile.reset(widget);
         }, function () { btn.disabled = false; say(T.fail, true); });
     });

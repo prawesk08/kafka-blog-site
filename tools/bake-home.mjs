@@ -1,0 +1,107 @@
+// Pre-builds the home page's "Where to start" block.
+//
+// The block is put together in the reader's browser by the theme scripts, so it used to appear a moment after the
+// header. This tool opens the home page in a headless browser, lets the scripts build the block, and saves the result
+// (one copy for phones, one for wide screens) to src/data/baked-home.json. The next site build puts that ready-made
+// block straight into the page; the scripts then pick it up instead of building it again.
+//
+//   node tools/bake-home.mjs                      -> reads https://www.kafka.blog/?kbake=0
+//   BAKE_LOCAL=1 ASSETS_DIR=../kafka-blog-assests node tools/bake-home.mjs   -> reads ./dist through the Worker code
+//
+// The saved file carries a "key" (a fingerprint of the posts, read from the page's kbake-key meta). The build only uses the
+// block when the key still matches the posts being built, so a stale copy is never shown: the page just falls back to building it in the browser.
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile, writeFile, stat } from 'node:fs/promises';
+import { join, extname, resolve } from 'node:path';
+
+const ROOT = resolve(new URL('..', import.meta.url).pathname);
+const LOCAL = !!process.env.BAKE_LOCAL;
+const ASSETS_DIR = process.env.ASSETS_DIR ? resolve(process.env.ASSETS_DIR) : null;
+const BASE = process.env.BAKE_URL || 'https://www.kafka.blog';
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.ndjson': 'application/x-ndjson' };
+
+async function fileRes(dir, p) {
+  try {
+    const f = join(dir, decodeURIComponent(p));
+    if (!f.startsWith(dir)) return null;
+    const s = await stat(f);
+    if (!s.isFile()) return null;
+    return new Response(await readFile(f), { headers: { 'content-type': TYPES[extname(f)] || 'application/octet-stream' } });
+  } catch { return null; }
+}
+
+async function localServer() {
+  const dist = join(ROOT, 'dist');
+  const worker = (await import(join(ROOT, 'worker/index.js'))).default;
+  const env = { ASSETS: { fetch: async (u) => (await fileRes(dist, new URL(u.url || u).pathname)) || new Response('not found', { status: 404 }) } };
+  const srv = createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url, 'https://www.kafka.blog');
+      let r = req.method === 'GET' ? await fileRes(dist, url.pathname) : null;
+      if (!r) r = await worker.fetch(new Request(url, { method: req.method, headers: req.headers }), env, { waitUntil() {} });
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      res.end(Buffer.from(await r.arrayBuffer()));
+    } catch (e) { res.writeHead(500); res.end(String(e)); }
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  return srv;
+}
+
+// Runs in the page: a cleaned copy of the finished block.
+function grab() {
+  const k = document.querySelector('.kdoors');
+  if (!k) return null;
+  const c = k.cloneNode(true);
+  // scroll hints are added back by the scripts (they take no room)
+  c.querySelectorAll('.kx-pg,.kx-bar,.kd-welcome').forEach((e) => e.remove());
+  c.querySelectorAll('.is-loading').forEach((e) => e.classList.remove('is-loading'));
+  c.querySelectorAll('.kx-open').forEach((e) => e.classList.remove('kx-open'));
+  c.setAttribute('data-kbaked', '1');
+  c.querySelectorAll('.kstart5,.kstart3').forEach((e) => e.setAttribute('data-kbaked', '1'));
+  const s5 = c.querySelectorAll('.kstart5>a.k5').length, s3 = c.querySelectorAll('.kstart3 a.k5').length;
+  return { html: c.outerHTML, s5, s3 };
+}
+
+const browser = await chromium.launch();
+let srv = null;
+try {
+  if (LOCAL) srv = await localServer();
+  const origin = LOCAL ? `http://127.0.0.1:${srv.address().port}` : BASE;
+  const out = {};
+  for (const [name, width] of [['phone', 412], ['wide', 1300]]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    // a returning reader with no language chosen: no "New here?" box, the All list
+    await ctx.addInitScript(() => { try { localStorage.setItem('kafka-seen', '1'); localStorage.setItem('k_me', '1'); } catch (e) {} });
+    if (LOCAL) {
+      await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });
+      await ctx.route(/^https:\/\/assets\.kafka\.blog\//, async (r) => {
+        const f = ASSETS_DIR && (await fileRes(ASSETS_DIR, new URL(r.request().url()).pathname));
+        if (!f) return r.abort();
+        r.fulfill({ status: 200, contentType: f.headers.get('content-type'), body: Buffer.from(await f.arrayBuffer()) });
+      });
+      await ctx.route(/^https:\/\/(?!assets\.kafka\.blog|www\.kafka\.blog|kafka\.blog)/, (r) => r.abort());
+    }
+    const page = await ctx.newPage();
+    await page.goto(origin + '/?kbake=0', { waitUntil: 'load', timeout: 60000 });
+    // the strip under the language buttons is the last piece to arrive
+    await page.waitForFunction((w) => document.querySelectorAll('.kstart5>a.k5').length > 5 && (w < 900 || document.querySelectorAll('.kstart3 a.k5').length > 5), width, { timeout: 45000 });
+    await page.waitForTimeout(6000);
+    const g = await page.evaluate(grab);
+    if (!g || g.s5 < 6) throw new Error(`${name}: block not built (${JSON.stringify(g && { s5: g.s5, s3: g.s3 })})`);
+    out[name] = g.html;
+    out.key = await page.evaluate(() => { const m = document.querySelector('meta[name="kbake-key"]'); return m ? m.content : ''; });
+    if (!out.key) throw new Error('the page has no kbake-key meta (site build too old?)');
+    console.log(`bake-home: ${name} ${g.html.length} bytes, ${g.s5} strip posts, ${g.s3} column posts`);
+    await ctx.close();
+  }
+  const file = join(ROOT, 'src/data/baked-home.json');
+  let old = null;
+  try { old = JSON.parse(await readFile(file, 'utf8')); } catch {}
+  if (old && old.key === out.key && old.phone === out.phone && old.wide === out.wide) { console.log('bake-home: no change'); }
+  else { out.built = new Date().toISOString(); await writeFile(file, JSON.stringify(out)); }
+  console.log('bake-home: key ' + out.key);
+} finally {
+  await browser.close();
+  if (srv) srv.close();
+}

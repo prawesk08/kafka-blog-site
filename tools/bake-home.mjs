@@ -76,7 +76,9 @@ function grab() {
     const st = document.getElementById('k-even-rows');
     rows = st ? st.textContent : '';
   }
-  return { html: c.outerHTML, s5, s3, home, sig, rows };
+  const hidden = [...document.querySelectorAll('.kdoors img, #kafka-home img')].filter((i) => /display:\s*none/.test(i.getAttribute('style') || '')).length;
+  const fp = [...document.querySelectorAll('.kx-fp img')].map((i) => i.src.slice(-28)).join(',');
+  return { html: c.outerHTML, s5, s3, home, sig, rows, hidden, fp };
 }
 
 const browser = await chromium.launch();
@@ -86,36 +88,56 @@ try {
   const origin = LOCAL ? `http://127.0.0.1:${srv.address().port}` : BASE;
   const out = {};
   for (const [name, width] of [['phone', 412], ['wide', 1300]]) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
-    // a returning reader with no language chosen: no "New here?" box, the All list
-    await ctx.addInitScript(() => { try { localStorage.setItem('kafka-seen', '1'); localStorage.setItem('k_me', '1'); } catch (e) {} });
-    if (LOCAL) {
-      await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });
-      await ctx.route(/^https:\/\/assets\.kafka\.blog\//, async (r) => {
-        const f = ASSETS_DIR && (await fileRes(ASSETS_DIR, new URL(r.request().url()).pathname));
-        if (!f) return r.abort();
-        r.fulfill({ status: 200, contentType: f.headers.get('content-type'), body: Buffer.from(await f.arrayBuffer()) });
-      });
-      await ctx.route(/^https:\/\/(?!assets\.kafka\.blog|www\.kafka\.blog|kafka\.blog)/, (r) => r.abort());
+    // A copy is only kept when the page loaded cleanly: every feed answered and no picture failed. Otherwise a hiccup on the
+    // network at this moment would be saved into the page for every reader. Three tries, then the job fails and nothing changes.
+    let g = null, why = '';
+    for (let attempt = 1; attempt <= 3 && !g; attempt++) {
+      // deviceScaleFactor 2: the scripts pick picture sizes by screen density, and most readers are on dense screens
+      const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 2 });
+      // a returning reader with no language chosen: no "New here?" box, the All list
+      await ctx.addInitScript(() => { try { localStorage.setItem('kafka-seen', '1'); localStorage.setItem('k_me', '1'); } catch (e) {} });
+      if (LOCAL) {
+        await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });
+        await ctx.route(/^https:\/\/assets\.kafka\.blog\//, async (r) => {
+          const f = ASSETS_DIR && (await fileRes(ASSETS_DIR, new URL(r.request().url()).pathname));
+          if (!f) return r.abort();
+          r.fulfill({ status: 200, contentType: f.headers.get('content-type'), body: Buffer.from(await f.arrayBuffer()) });
+        });
+        await ctx.route(/^https:\/\/(?!assets\.kafka\.blog|www\.kafka\.blog|kafka\.blog)/, (r) => r.abort());
+      }
+      const page = await ctx.newPage();
+      const bad = [];
+      const mine = (u) => { try { const h = new URL(u).host; return h === new URL(origin).host || /(^|\.)kafka\.blog$/.test(h); } catch { return false; } };
+      const note = (u, what) => { if (mine(u) && (/\/feeds\/|\.(js|css)(\?|$)/.test(u) || (!LOCAL && /img\.kafka\.blog|\.(webp|jpe?g|png)(\?|$)/.test(u)))) bad.push(what + ' ' + u.slice(0, 140)); };
+      page.on('requestfailed', (r) => note(r.url(), 'failed'));
+      page.on('response', (r) => { if (r.status() >= 400) note(r.url(), String(r.status())); });
+      try {
+        await page.goto(origin + '/?kbake=0', { waitUntil: 'load', timeout: 60000 });
+        // the strip under the language buttons is the last piece to arrive
+        await page.waitForFunction((w) => document.querySelectorAll('.kstart5>a.k5').length > 5 && (w < 900 || document.querySelectorAll('.kstart3 a.k5').length > 5), width, { timeout: 45000 });
+        await page.waitForTimeout(6000);
+        const x = await page.evaluate(grab);
+        if (!x || x.s5 < 6) why = `block not built (${JSON.stringify(x && { s5: x.s5, s3: x.s3 })})`;
+        else if (bad.length) why = `${bad.length} requests failed, e.g. ${bad.slice(0, 3).join(' ; ')}`;
+        else if (x.hidden) why = `${x.hidden} pictures were hidden after failing to load`;
+        else {
+          g = x;
+          out.key = await page.evaluate(() => { const m = document.querySelector('meta[name="kbake-key"]'); return m ? m.content : ''; });
+        }
+      } catch (e) { why = String(e.message || e).slice(0, 200); }
+      if (!g) console.warn(`bake-home: ${name} try ${attempt}: ${why}`);
+      await ctx.close();
     }
-    const page = await ctx.newPage();
-    await page.goto(origin + '/?kbake=0', { waitUntil: 'load', timeout: 60000 });
-    // the strip under the language buttons is the last piece to arrive
-    await page.waitForFunction((w) => document.querySelectorAll('.kstart5>a.k5').length > 5 && (w < 900 || document.querySelectorAll('.kstart3 a.k5').length > 5), width, { timeout: 45000 });
-    await page.waitForTimeout(6000);
-    const g = await page.evaluate(grab);
-    if (!g || g.s5 < 6) throw new Error(`${name}: block not built (${JSON.stringify(g && { s5: g.s5, s3: g.s3 })})`);
+    if (!g) throw new Error(`${name}: no clean copy after 3 tries (${why})`);
+    if (!out.key) throw new Error('the page has no kbake-key meta (site build too old?)');
     out[name] = g.html;
     const N = name[0].toUpperCase() + name.slice(1);
     out['home' + N] = g.home; out['sig' + N] = g.sig; out['rows' + N] = g.rows;
-    out.key = await page.evaluate(() => { const m = document.querySelector('meta[name="kbake-key"]'); return m ? m.content : ''; });
-    if (!out.key) throw new Error('the page has no kbake-key meta (site build too old?)');
-    console.log(`bake-home: ${name} ${g.html.length} bytes, ${g.s5} strip posts, ${g.s3} column posts, home blocks ${g.home.length} bytes, row rules ${g.rows.length} bytes`);
-    await ctx.close();
+    console.log(`bake-home: ${name} ${g.html.length} bytes, ${g.s5} strip posts, ${g.s3} column posts, home blocks ${g.home.length} bytes, row rules ${g.rows.length} bytes, featured pictures ${g.fp}`);
   }
   // the "New here?" box of a first visit, kept apart: the page adds it only for a reader who has not been here before
   {
-    const ctx = await browser.newContext({ viewport: { width: 412, height: 900 } });
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
     await ctx.addInitScript(() => { try { localStorage.setItem('k_me', '1'); } catch (e) {} });
     if (LOCAL) await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });
     const page = await ctx.newPage();

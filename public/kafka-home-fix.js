@@ -651,7 +651,8 @@
           var kb = it.querySelector('.kafka-item-note .kn-body') || it.querySelector('.kafka-item-note'), kl = it.querySelector('.kafka-item-note .kn-label');
           if (kb && kb.textContent.trim()) { var n = el('p', 'kz-n'); n.appendChild(el('b', '', (kl && kl.textContent.trim()) || 'Why I keep it')); n.appendChild(el('span', '', kb.textContent.trim())); y.appendChild(n); }
         }
-        (o.b || []).slice(0, 1).forEach(function (b) { var r = el('p', 'kz-b'); r.appendChild(el('b', '', 'Did you know?')); r.appendChild(top ? el('span', '', b) : document.createTextNode(' ' + b)); y.appendChild(r); });
+        if (top && o.b && o.b.length) { var rb = el('p', 'kz-b'); rb.appendChild(el('b', '', 'Did you know?')); o.b.slice(0, 2).forEach(function (b) { rb.appendChild(el('span', '', b)); }); y.appendChild(rb); }
+        else (o.b || []).slice(0, 1).forEach(function (b) { var r = el('p', 'kz-b'); r.appendChild(el('b', '', 'Did you know?')); r.appendChild(document.createTextNode(' ' + b)); y.appendChild(r); });
         if (top) { var go = el('a', 'kz-go', 'Facts & tidbits \u203a'); go.href = a.getAttribute('href'); y.appendChild(go); it.appendChild(x); it.appendChild(y); it.classList.add('kz-on'); return; }
         it.appendChild(x); it.classList.add('kz-on');
       });

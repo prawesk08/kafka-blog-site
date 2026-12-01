@@ -650,7 +650,7 @@
           var kb = it.querySelector('.kafka-item-note .kn-body') || it.querySelector('.kafka-item-note'), kl = it.querySelector('.kafka-item-note .kn-label');
           if (kb && kb.textContent.trim()) { var n = el('p', 'kz-n'); n.appendChild(el('b', '', (kl && kl.textContent.trim()) || 'Why I keep it')); n.appendChild(document.createTextNode(' ' + kb.textContent.trim())); x.appendChild(n); }
         }
-        (o.b || []).slice(0, top ? 3 : 1).forEach(function (b) { var r = el('p', 'kz-b'); r.appendChild(el('b', '', 'Did you know?')); r.appendChild(document.createTextNode(' ' + b)); x.appendChild(r); });
+        (o.b || []).slice(0, top ? 2 : 1).forEach(function (b) { var r = el('p', 'kz-b'); r.appendChild(el('b', '', 'Did you know?')); r.appendChild(document.createTextNode(' ' + b)); x.appendChild(r); });
         if (top) { var go = el('a', 'kz-go', 'Facts, tidbits & why I like it ›'); go.href = a.getAttribute('href'); x.appendChild(go); }
         it.appendChild(x); it.classList.add('kz-on');
       });

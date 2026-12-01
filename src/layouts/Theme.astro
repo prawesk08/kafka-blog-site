@@ -5,6 +5,9 @@ import Widget from '../components/Widget.astro';
 import HomeVip from '../components/HomeVip.astro';
 const { D } = Astro.props;
 const J = (s) => JSON.stringify(String(s ?? '')).slice(1, -1);
+// Post pages run the theme scripts before the first paint (plain defer): they add the film, pull quotes and pictures inside the text,
+// and starting them after the paint made the text jump under the reader. Other pages keep the paint-first start (see the loader below).
+const KS = (u) => (D.view.isPost ? { src: u, defer: true } : { type: 'text/kdefer', 'data-src': u });
 ---
 <!DOCTYPE html>
 <html lang="en"><head><script is:inline>(function(){if(location.hostname==="www.kafka.blog"||!window.fetch)return;var f=window.fetch;window.fetch=function(u,i){if(typeof u==="string")u=u.replace(/^https:\/\/(assets|audio)\.kafka\.blog\//,"/__proxy/$1/");return f.call(this,u,i)}})();</script>
@@ -279,6 +282,23 @@ window.kafkaLd=function(el){try{if(!el||el.type!=="text/x-kafka-ld")return;var t
 <link crossorigin="anonymous" href="https://fonts.gstatic.com" rel="preconnect">
 <link as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Martel:wght@300;400;600;700&amp;family=Spectral:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600&amp;display=optional" rel="preload"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Martel:wght@300;400;600;700&amp;family=Spectral:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600&amp;display=optional" media="print" onload={"this.media=\"all\""} rel="stylesheet"><noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Martel:wght@300;400;600;700&amp;family=Spectral:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600&amp;display=optional" rel="stylesheet"></noscript>
 <link href="https://assets.kafka.blog/kafka-skin-v187.css?v=189" rel="stylesheet">
+{(D.view.isPost) ? (<Fragment><style is:inline>html.khold .post-head,html.khold article.prose{opacity:0}html.kshown .post-head,html.kshown article.prose{transition:opacity .15s}</style>
+<script is:inline>//
+/* v1 no-jump posts: the theme scripts rebuild the top of a post (kicker, listen row, film, first-letter styling), which moved the text
+   by ~400px after it was already on screen. The title block and the text now stay invisible (their room is kept) until that work has
+   settled, then show once, in place. Never longer than 2 s after the page has been read in, or 4 s in all, whatever happens. */
+(function(){var h=document.documentElement,done=0,last='',same=0;h.classList.add('khold');
+function show(){if(done)return;done=1;h.classList.remove('khold');h.classList.add('kshown');try{performance.mark('kpost-shown')}catch(e){}}
+function tick(){if(done)return;var hd=document.querySelector('.post-head'),pr=document.querySelector('article.prose');
+if(hd&&pr&&hd.querySelector('.klrow')&&(!document.querySelector('meta[property="og:video"]')||document.getElementById('kfilm'))){
+var p=pr.querySelector('p:not(.kafka-excerpt)'),v=Math.round(pr.getBoundingClientRect().top+scrollY)+'/'+(p?Math.round(p.getBoundingClientRect().top+scrollY)+'/'+p.offsetHeight:'');
+if(v===last){if(++same>=3)return show()}else{last=v;same=0}}
+setTimeout(tick,60)}
+tick();setTimeout(show,4000);document.addEventListener('DOMContentLoaded',function(){setTimeout(show,2000)})})();
+//</script></Fragment>) : null}
+<!-- also linked lower down (their place in the cascade); loading them here first means the header is drawn at its final size -->
+<link href="https://assets.kafka.blog/kafka-collections.css?v=123" rel="stylesheet">
+<link href="/kafka-home-fix.css?v=51" rel="stylesheet">
 
 <script is:inline>//
 /* v154 image fit: request listing images at shown size */
@@ -497,19 +517,19 @@ function start(){run();var t=0;new MutationObserver(function(){if(t)return;t=set
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
 //</script>
 
-<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-core.js?v=251" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-core.js?v=251"></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-core.js?v=251" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-core.js?v=251")}></script>
 {(D.view.isPost) ? (<Fragment>
-<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-post.js?v=206" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-post.js?v=206"></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-post.js?v=206" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-post.js?v=206")}></script>
 </Fragment>) : null}
-<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-ui.js?v=188" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-ui.js?v=188"></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-ui.js?v=188" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-ui.js?v=188")}></script>
 <link href="https://assets.kafka.blog/kafka-collections.css?v=123" rel="stylesheet">
-<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-collections.js?v=134" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-collections.js?v=134"></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-collections.js?v=134" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-collections.js?v=134")}></script>
 <link href="/kafka-home-fix.css?v=51" rel="stylesheet">
-<link as="script" fetchpriority="low" href="/kafka-home-fix.js?v=48" rel="preload"><script is:inline type="text/kdefer" data-src="/kafka-home-fix.js?v=48"></script>
+<link as="script" fetchpriority="low" href="/kafka-home-fix.js?v=48" rel="preload"><script is:inline {...KS("/kafka-home-fix.js?v=48")}></script>
 <link href="/kafka-titles.css?v=2" rel="stylesheet">
-<link as="script" fetchpriority="low" href="/kafka-titles.js?v=2" rel="preload"><script is:inline type="text/kdefer" data-src="/kafka-titles.js?v=2"></script>
-<link as="script" fetchpriority="low" href="/kafka-swipe.js?v=2" rel="preload"><script is:inline type="text/kdefer" data-src="/kafka-swipe.js?v=2"></script>
-<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-audio-schema.js?v=6" rel="preload"><script is:inline type="text/kdefer" data-src="https://assets.kafka.blog/kafka-audio-schema.js?v=6"></script>
+<link as="script" fetchpriority="low" href="/kafka-titles.js?v=2" rel="preload"><script is:inline {...KS("/kafka-titles.js?v=2")}></script>
+<link as="script" fetchpriority="low" href="/kafka-swipe.js?v=2" rel="preload"><script is:inline {...KS("/kafka-swipe.js?v=2")}></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-audio-schema.js?v=6" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-audio-schema.js?v=6")}></script>
 <style is:inline>.kx-host{cursor:pointer}</style>
 <script is:inline>//
 /* v1 whole-tile click: a click anywhere on a list row or tile (the "What you'll find" hover box included) opens the post; links and buttons inside keep their own action */

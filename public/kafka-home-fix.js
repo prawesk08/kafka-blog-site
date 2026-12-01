@@ -640,7 +640,7 @@
         if (it.querySelector(':scope > .kz-x')) return;
         var a = it.querySelector('.kafka-item-more a[href]'); if (!a) return;
         var o = F[pth(a.href)]; if (!o) return;
-        var top = it === it.parentNode.firstElementChild;
+        var top = it === it.parentNode.firstElementChild && it.parentNode.children.length >= 4;
         var x = document.createElement('div'); x.className = 'kz-x';
         var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
         (o.f || []).slice(0, top ? 4 : 3).forEach(function (f) { var r = el('p', 'kz-f'); r.appendChild(el('i', '', f[0])); r.appendChild(document.createTextNode(' ' + f[1])); x.appendChild(r); });

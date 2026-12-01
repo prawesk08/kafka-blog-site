@@ -60,7 +60,23 @@ function grab() {
   c.setAttribute('data-kbaked', '1');
   c.querySelectorAll('.kstart5,.kstart3').forEach((e) => e.setAttribute('data-kbaked', '1'));
   const s5 = c.querySelectorAll('.kstart5>a.k5').length, s3 = c.querySelectorAll('.kstart3 a.k5').length;
-  return { html: c.outerHTML, s5, s3 };
+  // the home blocks under it (Featured, Most read, Most recent, Series), built by kafka-core.js into #kafka-home
+  const h = document.getElementById('kafka-home');
+  let home = '', sig = '', rows = '';
+  if (h && h.getAttribute('data-ksig') && h.querySelector('.wheel-plane')) {
+    const hc = h.cloneNode(true);
+    // tile strips stay as built, pager lines included; 'baked' tells kafka-collections.js (v135) to keep them and only wire them
+    hc.querySelectorAll('.sec-h[data-kx3]').forEach((e) => e.setAttribute('data-kx3', 'baked'));
+    hc.querySelectorAll('.is-loading').forEach((e) => e.classList.remove('is-loading'));
+    hc.querySelectorAll('.kx-open').forEach((e) => e.classList.remove('kx-open'));
+    home = hc.innerHTML;
+    // the marks the scripts left on the container itself (which posts it shows, which passes are done) travel with it
+    const at = {}; for (const a of h.attributes) if (a.name !== 'id' && a.name !== 'class' && a.name !== 'style') at[a.name] = a.value;
+    sig = JSON.stringify(at);
+    const st = document.getElementById('k-even-rows');
+    rows = st ? st.textContent : '';
+  }
+  return { html: c.outerHTML, s5, s3, home, sig, rows };
 }
 
 const browser = await chromium.launch();
@@ -90,9 +106,11 @@ try {
     const g = await page.evaluate(grab);
     if (!g || g.s5 < 6) throw new Error(`${name}: block not built (${JSON.stringify(g && { s5: g.s5, s3: g.s3 })})`);
     out[name] = g.html;
+    const N = name[0].toUpperCase() + name.slice(1);
+    out['home' + N] = g.home; out['sig' + N] = g.sig; out['rows' + N] = g.rows;
     out.key = await page.evaluate(() => { const m = document.querySelector('meta[name="kbake-key"]'); return m ? m.content : ''; });
     if (!out.key) throw new Error('the page has no kbake-key meta (site build too old?)');
-    console.log(`bake-home: ${name} ${g.html.length} bytes, ${g.s5} strip posts, ${g.s3} column posts`);
+    console.log(`bake-home: ${name} ${g.html.length} bytes, ${g.s5} strip posts, ${g.s3} column posts, home blocks ${g.home.length} bytes, row rules ${g.rows.length} bytes`);
     await ctx.close();
   }
   // the "New here?" box of a first visit, kept apart: the page adds it only for a reader who has not been here before
@@ -114,7 +132,7 @@ try {
   const file = join(ROOT, 'src/data/baked-home.json');
   let old = null;
   try { old = JSON.parse(await readFile(file, 'utf8')); } catch {}
-  if (old && old.key === out.key && old.phone === out.phone && old.wide === out.wide && (old.welcome || '') === out.welcome) { console.log('bake-home: no change'); }
+  if (old && old.key === out.key && old.phone === out.phone && old.wide === out.wide && (old.welcome || '') === out.welcome && ['homePhone', 'homeWide', 'sigPhone', 'sigWide', 'rowsPhone', 'rowsWide'].every((k) => (old[k] || '') === (out[k] || ''))) { console.log('bake-home: no change'); }
   else { out.built = new Date().toISOString(); await writeFile(file, JSON.stringify(out)); }
   console.log('bake-home: key ' + out.key);
 } finally {

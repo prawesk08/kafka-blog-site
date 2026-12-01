@@ -10,7 +10,7 @@ on:
     - cron: '7,37 * * * *'   # cheap check: only bakes when the posts on the live site changed
     - cron: '52 8 * * *'     # daily full bake (picks up script and style changes made outside this repository)
   push:
-    branches: [astro-migration]
+    branches: [astro-migration, 'claude/project-thread-476zcb']   # the second one is only for this change's preview; removed before merge
     paths-ignore:
       - 'src/data/baked-home.json'
   workflow_dispatch:

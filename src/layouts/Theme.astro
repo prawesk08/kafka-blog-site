@@ -445,6 +445,17 @@ if(w)w.remove();if(p)p.remove();var wl2=d.getElementById('kbake-welcome');if(wl2
 </Fragment>) : (D.view.isHomepage) ? (<Fragment>
 <div class="home-main">
   <div id="kafka-home"><p class="k-loading">Loading posts…</p><noscript><nav aria-label="Sections"><ul><li><a href="/p/history.html">History</a></li><li><a href="/p/science.html">Science</a></li><li><a href="/p/nepali-kavita.html">Poetry</a></li><li><a href="/p/letters.html">Letters</a></li><li><a href="/p/stories.html">Stories</a></li><li><a href="/p/series.html">Series</a></li><li><a href="/search/label/Nepali">Nepali</a></li><li><a href="/search/label/English">English</a></li></ul></nav></noscript></div>
+{KBAKE && KBAKE.homePhone && KBAKE.homeWide ? (<Fragment><template id="kbake-home-phone" set:html={KBAKE.homePhone}></template><template id="kbake-home-wide" set:html={KBAKE.homeWide}></template><script is:inline define:vars={{ KSIG: [KBAKE.sigPhone || '', KBAKE.sigWide || ''], KROWS: [KBAKE.rowsPhone || '', KBAKE.rowsWide || ''] }}>
+/* v1 ready-made home blocks (Featured, Most read, Most recent, Series): put in place before the first paint when the Where to start
+   block above was (window.__kbaked). kafka-core.js keeps them when they still show the right posts, or paints them afresh.
+   The row sizes the scripts had worked out come along as a stylesheet and are dropped the moment the scripts write their own. */
+(function(){var d=document,w=d.getElementById('kbake-home-wide'),p=d.getElementById('kbake-home-phone'),h=d.getElementById('kafka-home');
+try{if(h&&w&&p&&window.__kbaked){var wide=window.matchMedia&&matchMedia('(min-width:900px)').matches,t=wide?w:p;
+h.textContent='';h.appendChild(t.content);var at={};try{at=JSON.parse(KSIG[wide?1:0]||'{}')}catch(e){}var ks=[];for(var k in at){h.setAttribute(k,at[k]);if(k!=='data-ksig')ks.push(k)}h.setAttribute('data-kbaked',ks.join(' ')||'1');
+var css=KROWS[wide?1:0];if(css){var st=d.createElement('style');st.id='k-even-rows-baked';st.textContent=css;d.head.appendChild(st);
+if(window.MutationObserver){var mo=new MutationObserver(function(){var own=d.getElementById('k-even-rows');if(own&&own.textContent){mo.disconnect();st.remove()}});mo.observe(d.head,{childList:true,subtree:true,characterData:true})}}}}catch(e){}
+if(w)w.remove();if(p)p.remove()})();
+</script></Fragment>) : null}
   <div class="sec-h" id="photos"><img alt="" data-doodle="photographs"><h2><span>Photographs</span></h2><a class="more" href="/p/photos.html">All photographs ›</a> <a class="more" href="https://www.instagram.com/naharchowck/">Instagram ›</a></div>
   <ul class="gallery" id="kafka-gallery"></ul>
   <dialog aria-label="Photo viewer" class="viewer" id="kafka-viewer"><button aria-label="Close" class="v-close" type="button">✕</button><button aria-label="Previous" class="v-prev" type="button">‹</button><figure><img alt=""><figcaption><span class="v-n"></span></figcaption></figure><button aria-label="Next" class="v-next" type="button">›</button></dialog>
@@ -538,13 +549,13 @@ function start(){run();var t=0;new MutationObserver(function(){if(t)return;t=set
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
 //</script>
 
-<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-core.js?v=251" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-core.js?v=251")}></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-core.js?v=252" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-core.js?v=252")}></script>
 {(D.view.isPost) ? (<Fragment>
 <link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-post.js?v=206" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-post.js?v=206")}></script>
 </Fragment>) : null}
 <link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-ui.js?v=189" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-ui.js?v=189")}></script>
 <link href="https://assets.kafka.blog/kafka-collections.css?v=123" rel="stylesheet">
-<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-collections.js?v=134" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-collections.js?v=134")}></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-collections.js?v=135" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-collections.js?v=135")}></script>
 <link href="/kafka-home-fix.css?v=56" rel="stylesheet">
 <link as="script" fetchpriority="low" href="/kafka-home-fix.js?v=48" rel="preload"><script is:inline {...KS("/kafka-home-fix.js?v=48")}></script>
 <link href="/kafka-titles.css?v=2" rel="stylesheet">

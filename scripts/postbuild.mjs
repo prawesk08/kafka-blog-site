@@ -119,6 +119,14 @@ w('ads.txt', 'google.com, pub-9227280103943233, DIRECT, f08c47fec0942fa0\n');
 // ---------- list index for the Worker (search, paging) ----------
 /* the standfirst of each post that has one (the italic line under the headline), for the subtitle line on tiles */
 { const subs = {}; for (const p of posts) { const b = String(p.body || ''); const m = b.match(/class="kafka-subtitle"[^>]*>([\s\S]*?)<\//) || b.match(/^\s*<p[^>]*>\s*<em>([\s\S]*?)<\/em>\s*<\/p>/); const t = m ? plainText(m[1]).replace(/\s+/g, ' ').trim() : ''; if (t && t.length <= 160) subs[new URL(p.href).pathname] = t; } w('post-subs.json', JSON.stringify(subs)); }
+// Shelf tiles (Movies/Books/Songs/Series) show a few facts from each item page on desktop: key facts, genre pills and the first tidbit.
+{ const facts = {}; const txt = (h) => plainText(String(h)).replace(/\s+/g, ' ').trim();
+  for (const p of pages) { if (!/^\/p\/(movie|book|album|show|song)-/.test(p.path)) continue; const b = String(p.body || ''); const o = {};
+    const dl = b.match(/<dl class="kpg-facts">([\s\S]*?)<\/dl>/); if (dl) o.f = [...dl[1].matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)].map((m) => [txt(m[1]), txt(m[2])]).filter((x) => x[0] && x[1]);
+    const pl = b.match(/<ul class="kpg-pills">([\s\S]*?)<\/ul>/); if (pl) o.t = [...pl[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => txt(m[1])).filter(Boolean).slice(0, 4);
+    const bt = b.match(/<ul class="kpg-bits">([\s\S]*?)<\/ul>/); if (bt) o.b = [...bt[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => txt(m[1])).filter(Boolean).slice(0, 3);
+    if (o.f || o.t || o.b) facts[p.path] = o; }
+  w('shelf-facts.json', JSON.stringify(facts)); }
 w('_kidx.json', JSON.stringify(posts.map((p) => ({ i: p.id, u: p.href, t: p.title, d: p.date.iso8601, ds: String(p.date), l: p.labelNames, f: p.featuredImage, s: p.snippets.short, q: (p.title + ' ' + plainText(p.body).slice(0, 4000) + ' ' + p.labelNames.join(' ')).toLowerCase() }))));
 
 // ---------- page-level fixes written into the built HTML ----------

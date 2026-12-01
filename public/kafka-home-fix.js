@@ -594,13 +594,78 @@
     }
   }
 
+  /* shelf tiles (Movies/Books/Songs/Series): the same dark hover panel as the home page tiles, filled from the tile's own note */
+  function shelfPanels() {
+    [].forEach.call(document.querySelectorAll('.kafka-list .kshelf-strip > .kafka-item'), function (it) {
+      if (it.querySelector(':scope > .kx-pn')) return;
+      var note = it.querySelector('.kafka-item-note'), q = it.querySelector('.kafka-item-quote');
+      var kb = note && note.querySelector('.kn-body'), kl = note && note.querySelector('.kn-label');
+      if (note && !kb && note.querySelector('.kn-text')) return;
+      var txt = ((kb && kb.textContent) || (note && note.textContent) || (q && q.textContent) || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return;
+      var more = it.querySelector('.kafka-item-more a[href]'), img = it.querySelector('.kt-art img');
+      var pn = document.createElement('div'); pn.className = 'kx-pn';
+      var b = document.createElement('b'); b.textContent = (kl && kl.textContent.trim()) || 'Why I keep it';
+      var pp = document.createElement('p'); pp.textContent = txt;
+      pn.appendChild(b); pn.appendChild(pp);
+      if (more) { var go = document.createElement('a'); go.className = 'kx-go'; go.href = more.getAttribute('href'); go.textContent = 'Read more \u203a'; pn.appendChild(go); }
+      if (img && img.src) pn.style.setProperty('--pbg', 'url("' + img.src.replace(/"/g, '%22') + '")');
+      it.appendChild(pn);
+    });
+  }
+
+  /* every sideways strip opens at its first tile (the top post), until the reader touches anything */
+  var LEFT = '.kafka-list .kshelf-strip, .kstart5, .k3list, .three .col ol.klist.kxs, ol.klist.kxs, .kxs3';
+  var leftOff = false;
+  function stripsLeft() {
+    if (leftOff) return;
+    [].forEach.call(document.querySelectorAll(LEFT), function (s) { if (s.scrollLeft > 0) s.scrollLeft = 0; });
+  }
+  function startLeft() {
+    var stop = function () { leftOff = true; };
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, stop, { capture: true, passive: true }); });
+    document.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { capture: true, passive: true });
+    [0, 200, 600, 1200, 2000, 3000, 4500, 6500, 9000].forEach(function (t) { setTimeout(stripsLeft, t); });
+    window.addEventListener('load', stripsLeft);
+    window.addEventListener('pageshow', function () { leftOff = false; stripsLeft(); setTimeout(stripsLeft, 400); });
+  }
+
+  /* shelf tiles on desktop: key facts, genre pills and a tidbit from each item page (/shelf-facts.json, written at build) */
+  var FACTS = null;
+  function shelfDetails() {
+    if (!document.querySelector('.kafka-list .kshelf-strip')) return;
+    if (!FACTS) FACTS = fetch('/shelf-facts.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+    FACTS.then(function (F) {
+      [].forEach.call(document.querySelectorAll('.kafka-list .kshelf-strip > .kafka-item'), function (it) {
+        if (it.querySelector(':scope > .kz-x')) return;
+        var a = it.querySelector('.kafka-item-more a[href]'); if (!a) return;
+        var o = F[pth(a.href)]; if (!o) return;
+        var top = it === it.parentNode.firstElementChild && it.parentNode.children.length >= 4;
+        var x = document.createElement('div'); x.className = 'kz-x';
+        var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+        (o.f || []).slice(0, top ? 4 : 3).forEach(function (f) { var r = el('p', 'kz-f'); r.appendChild(el('i', '', f[0])); r.appendChild(document.createTextNode(' ' + f[1])); x.appendChild(r); });
+        var y = top ? el('div', 'kz-y') : x;
+        if (o.t && o.t.length) { var t = el('p', 'kz-t'); o.t.slice(0, top ? 4 : 3).forEach(function (g) { t.appendChild(el('span', '', g)); }); y.appendChild(t); }
+        if (top) {
+          var q = it.querySelector('.kafka-item-quote'); if (q && q.textContent.trim()) y.appendChild(el('p', 'kz-q', q.textContent.trim()));
+          var kb = it.querySelector('.kafka-item-note .kn-body') || it.querySelector('.kafka-item-note'), kl = it.querySelector('.kafka-item-note .kn-label');
+          if (kb && kb.textContent.trim()) { var n = el('p', 'kz-n'); n.appendChild(el('b', '', (kl && kl.textContent.trim()) || 'Why I keep it')); n.appendChild(el('span', '', kb.textContent.trim())); y.appendChild(n); }
+        }
+        if (top && o.b && o.b.length) { var rb = el('p', 'kz-b'); rb.appendChild(el('b', '', 'Did you know?')); o.b.slice(0, 2).forEach(function (b) { rb.appendChild(el('span', '', b)); }); y.appendChild(rb); }
+        else (o.b || []).slice(0, 1).forEach(function (b) { var r = el('p', 'kz-b'); r.appendChild(el('b', '', 'Did you know?')); r.appendChild(document.createTextNode(' ' + b)); y.appendChild(r); });
+        if (top) { var go = el('a', 'kz-go', 'Facts & tidbits \u203a'); go.href = a.getAttribute('href'); y.appendChild(go); it.appendChild(x); it.appendChild(y); it.classList.add('kz-on'); return; }
+        it.appendChild(x); it.classList.add('kz-on');
+      });
+    });
+  }
+
   function init() {
-    hold3();
+    hold3(); startLeft();
     twoCol(); setInterval(twoCol, 1000); fullList(); setInterval(fullList, 500);
     cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics();
-    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);
+    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); shelfDetails(); if (++lt > 40) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
-    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); shelfDetails(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
     (function again() { if (!order() && ++f < 40) setTimeout(again, 400); })();
     watch();

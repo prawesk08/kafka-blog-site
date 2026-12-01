@@ -753,6 +753,66 @@ html body aside.side:not(#kq1)>nav.box.lists>a .kl-ic svg,html body aside.side:n
 html body aside.side:not(#kq1)>nav.box.lists>a .kl-t,html body aside.side:not(#kq1) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8)>a .kl-t{display:block!important;font:600 11.5px/1.1 Inter,system-ui,sans-serif!important;color:#2b211c!important}
 html body aside.side:not(#kq1)>nav.box.lists>a .kl-s,html body aside.side:not(#kq1)>nav.box.lists>a .kl-c,html body aside.side:not(#kq1) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8)>a :is(.kl-s,.kl-c){display:none!important}
 }}
+/* v52 (2026-12-01): phone profile card, minimal rethink (v50 read as "2000s retro"). One calm white card:
+   identity row, quiet monochrome icon row, two slim fields with a small arrow button, a light Surprise me line,
+   and one row of shelf links. Hairlines instead of boxes; no dark pills, no caps label, no clip-art. */
+@layer kfix{@media (max-width:700px){
+html body aside.side:not(#kq1):not(#kq2){gap:0!important;margin-top:0!important;padding:18px 16px 8px!important;border-radius:20px!important;background:rgba(255,253,249,.97)!important;border:1px solid rgba(60,40,20,.08)!important;box-shadow:0 1px 2px rgba(60,40,20,.04),0 8px 24px rgba(60,40,20,.06)!important;backdrop-filter:none!important}
+html body aside.side:not(#kq1):not(#kq2)>.box{background:none!important;border:0!important;box-shadow:none!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.kprof{grid-template-columns:52px minmax(0,1fr)!important;column-gap:12px!important;padding:0!important;margin:0!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.kprof img.kp-ph{width:52px!important;height:52px!important;border:0!important;box-shadow:0 0 0 1px rgba(60,40,20,.12)!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.kprof .kp-nm{font:700 18px/1.15 Martel,"Noto Sans Devanagari",Fraunces,serif!important;color:#1f1712!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.kprof .kp-hd{font:400 12.5px/1.3 Inter,system-ui,sans-serif!important;color:#8a7a6c!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.kprof .kp-q{margin:10px 0 0!important;font:italic 400 14px/1.4 Spectral,Lora,Georgia,serif!important;color:#5a4a40!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.kprof .kp-soc{margin:14px 0 0!important;padding:12px 0 0!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;justify-items:center!important;gap:0!important;border:0!important;border-top:1px solid rgba(60,40,20,.08)!important;border-radius:0!important;background:none!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.kprof .kp-soc a.sico{width:34px!important;height:34px!important;border-radius:10px!important;background:none!important;border:0!important;box-shadow:none!important;filter:grayscale(1)!important;opacity:.72!important;transition:opacity .15s,filter .15s,background .15s!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.kprof .kp-soc a.sico:hover,html body aside.side:not(#kq1):not(#kq2)>.box.kprof .kp-soc a.sico:active{filter:none!important;opacity:1!important;background:rgba(60,40,20,.05)!important;transform:none!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.kprof .kp-soc a.sico svg{width:20px!important;height:20px!important}
+html body aside.side:not(#kq1):not(#kq2)>.box:has(>form){margin:12px 0 0!important;padding:0!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.subbox{margin-top:8px!important}
+html body aside.side:not(#kq1):not(#kq2)>.box>form{height:42px!important;padding:0 4px 0 38px!important;border-radius:12px!important;background:#f5f0e9 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a7a6c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px 50%/17px!important;border:1px solid transparent!important;box-shadow:none!important;gap:6px!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.subbox>form{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a7a6c' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2.5'/%3E%3Cpath d='M4 7l8 6 8-6'/%3E%3C/svg%3E")!important}
+html body aside.side:not(#kq1):not(#kq2)>.box>form:focus-within{background-color:#fff!important;border-color:rgba(201,162,79,.6)!important;box-shadow:0 0 0 3px rgba(201,162,79,.15)!important}
+html body aside.side:not(#kq1):not(#kq2)>.box>form input{padding:0!important;font:400 14.5px/1 Inter,system-ui,sans-serif!important;color:#2b211c!important}
+html body aside.side:not(#kq1):not(#kq2)>.box>form input::placeholder{color:#9a8b7d!important}
+html body aside.side:not(#kq1):not(#kq2)>.box>form button{width:34px!important;min-width:34px!important;height:34px!important;padding:0!important;border-radius:10px!important;background:#3a2e27 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") no-repeat 50% 50%/16px!important;color:transparent!important;font-size:0!important;overflow:hidden!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.somewhere{display:block!important;height:auto!important;margin:8px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.somewhere>.h,html body aside.side:not(#kq1):not(#kq2)>.box.somewhere>.note{display:none!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.somewhere>button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;height:40px!important;padding:0!important;border-radius:12px!important;border:1px dashed rgba(201,162,79,.55)!important;background:rgba(201,162,79,.07)!important;color:#6e521c!important;font:600 13.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:0!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.somewhere>button::before{content:"\2726\00a0\00a0"!important}
+html body aside.side:not(#kq1):not(#kq2)>.box.somewhere>button::after{content:"\00a0 a random piece"!important;font-weight:400!important;color:#8a7a6c!important}
+html body aside.side:not(#kq1):not(#kq2)>nav.box.lists,html body aside.side:not(#kq1):not(#kq2) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8){display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:0!important;margin:14px -4px 0!important;padding:8px 0 0!important;border-top:1px solid rgba(60,40,20,.08)!important}
+html body aside.side:not(#kq1):not(#kq2)>nav.box.lists>a,html body aside.side:not(#kq1):not(#kq2) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8)>a{height:56px!important;padding:4px 0!important;gap:5px!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important}
+html body aside.side:not(#kq1):not(#kq2)>nav.box.lists>a:active,html body aside.side:not(#kq1):not(#kq2) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8)>a:active,html body aside.side:not(#kq1):not(#kq2)>nav.box.lists>a:hover,html body aside.side:not(#kq1):not(#kq2) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8)>a:hover{background:rgba(60,40,20,.05)!important}
+html body aside.side:not(#kq1):not(#kq2)>nav.box.lists>a .kl-ic,html body aside.side:not(#kq1):not(#kq2) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8)>a .kl-ic{width:22px!important;height:22px!important;border-radius:0!important;background:none!important;color:#5a4a40!important;filter:none!important;opacity:1!important}
+html body aside.side:not(#kq1):not(#kq2)>nav.box.lists>a .kl-ic svg,html body aside.side:not(#kq1):not(#kq2) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8)>a .kl-ic svg{width:20px!important;height:20px!important;color:#5a4a40!important;stroke:#5a4a40!important;opacity:1!important}
+html body aside.side:not(#kq1):not(#kq2)>nav.box.lists>a .kl-ic svg *,html body aside.side:not(#kq1):not(#kq2) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8)>a .kl-ic svg *{stroke:#5a4a40!important;opacity:1!important}
+html body aside.side:not(#kq1):not(#kq2)>nav.box.lists>a .kl-t,html body aside.side:not(#kq1):not(#kq2) nav.box.lists:not(#v1):not(#v2):not(#v3):not(#v4):not(#v5):not(#v6):not(#v7):not(#v8)>a .kl-t{font:500 11.5px/1.1 Inter,system-ui,sans-serif!important;color:#4a3b31!important}
+}}
+/* v55 (2026-12-01): phone profile card, the three action rows rearranged (were three equal stretched bars).
+   Row 1: search field + a compact "Surprise" button beside it. Row 2: subscribe as a small tinted panel with its own title. */
+@layer kfix{@media (max-width:700px){
+html body aside.side:not(#kq1):not(#kq2):not(#kq3){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:8px!important;row-gap:0!important;align-items:start!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>*{grid-column:1/-1!important;order:9!important;min-width:0!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.kprof{order:1!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box:has(>form.search){order:2!important;grid-column:1!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere{order:3!important;grid-column:2!important;margin:12px 0 0!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox{order:4!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>nav.box.lists{order:5!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere>button{width:auto!important;height:42px!important;padding:0 14px!important;border-radius:12px!important;border:0!important;background:#3a2e27!important;color:#f3d89a!important;font:600 13px/1 Inter,system-ui,sans-serif!important;white-space:nowrap!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere>button{font-size:0!important;padding:0 13px!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere>button::before{content:"\2726\00a0 Surprise"!important;font:600 13px/1 Inter,system-ui,sans-serif!important;color:#f3d89a!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box>form.search{padding-right:2px!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box>form.search button{width:30px!important;min-width:30px!important;height:30px!important;background:transparent url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a4a40' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") no-repeat 50% 50%/16px!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.somewhere>button::after{content:none!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox{margin:10px 0 0!important;padding:10px 10px 10px!important;border-radius:14px!important;background:rgba(201,162,79,.09)!important;border:1px solid rgba(201,162,79,.22)!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox>.h{display:flex!important;align-items:center!important;gap:6px!important;height:auto!important;margin:0 2px 8px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:600 12.5px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#5a4a40!important;justify-content:flex-start!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox>.h img{display:none!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox>.h::before{content:"\2709"!important;font-size:14px!important;color:#8a6a2c!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox>.note{display:none!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox>form{height:40px!important;background-color:#fff!important;background-image:none!important;padding-left:14px!important;margin:0!important}
+html body aside.side:not(#kq1):not(#kq2):not(#kq3)>.box.subbox>form button{width:auto!important;min-width:0!important;height:32px!important;padding:0 14px!important;background:#3a2e27!important;color:#f3d89a!important;font:600 12.5px/1 Inter,system-ui,sans-serif!important;overflow:visible!important}
+}}
 /* v50 (2026-12-01): phone Newest block, text centred in the card (no empty band on top), even padding, even dark wash. */
 @media (max-width:700px){
 html body .kvip .kvip-pic::after{background:linear-gradient(180deg,rgba(20,14,10,.62) 0%,rgba(20,14,10,.72) 50%,rgba(20,14,10,.86) 100%)}

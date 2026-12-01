@@ -643,14 +643,14 @@
         var top = it === it.parentNode.firstElementChild;
         var x = document.createElement('div'); x.className = 'kz-x';
         var el = function (tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-        (o.f || []).slice(0, top ? 6 : 3).forEach(function (f) { var r = el('p', 'kz-f'); r.appendChild(el('i', '', f[0])); r.appendChild(document.createTextNode(' ' + f[1])); x.appendChild(r); });
+        (o.f || []).slice(0, top ? 4 : 3).forEach(function (f) { var r = el('p', 'kz-f'); r.appendChild(el('i', '', f[0])); r.appendChild(document.createTextNode(' ' + f[1])); x.appendChild(r); });
         if (o.t && o.t.length) { var t = el('p', 'kz-t'); o.t.slice(0, top ? 4 : 3).forEach(function (g) { t.appendChild(el('span', '', g)); }); x.appendChild(t); }
         if (top) {
           var q = it.querySelector('.kafka-item-quote'); if (q && q.textContent.trim()) x.appendChild(el('p', 'kz-q', q.textContent.trim()));
           var kb = it.querySelector('.kafka-item-note .kn-body') || it.querySelector('.kafka-item-note'), kl = it.querySelector('.kafka-item-note .kn-label');
           if (kb && kb.textContent.trim()) { var n = el('p', 'kz-n'); n.appendChild(el('b', '', (kl && kl.textContent.trim()) || 'Why I keep it')); n.appendChild(document.createTextNode(' ' + kb.textContent.trim())); x.appendChild(n); }
         }
-        (o.b || []).slice(0, top ? 2 : 1).forEach(function (b) { var r = el('p', 'kz-b'); r.appendChild(el('b', '', 'Did you know?')); r.appendChild(document.createTextNode(' ' + b)); x.appendChild(r); });
+        (o.b || []).slice(0, top ? 1 : 1).forEach(function (b) { var r = el('p', 'kz-b'); r.appendChild(el('b', '', 'Did you know?')); r.appendChild(document.createTextNode(' ' + b)); x.appendChild(r); });
         if (top) { var go = el('a', 'kz-go', 'Facts, tidbits & why I like it ›'); go.href = a.getAttribute('href'); x.appendChild(go); }
         it.appendChild(x); it.classList.add('kz-on');
       });

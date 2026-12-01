@@ -710,3 +710,8 @@ html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):not(#kz3):has(>.kafka-ite
 html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):not(#kz3):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kz-y>.kz-b>span+span{margin-top:6px!important}
 html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):not(#kz3):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kz-y>.kz-go{align-self:auto!important}
 }}
+@layer kfix{@media (min-width:701px){
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):not(#kz3):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kz-y>.kz-q{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;overflow:hidden!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):not(#kz3):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kz-y span{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:4!important;overflow:hidden!important}
+html body .kafka-list .kshelf-strip:not(#kz):not(#kz2):not(#kz3):has(>.kafka-item:nth-child(4))>.kafka-item:first-child>.kz-y>.kz-t>span{display:inline-block!important}
+}}

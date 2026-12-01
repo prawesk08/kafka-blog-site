@@ -160,15 +160,27 @@ def pieces(par, limit=380):
 
 
 def speakable(t, lang):
-    t = re.sub(r'\s*[—–]\s*', ', ', t).replace('…', '...').replace('·', ',')
-    t = re.sub(r'[“”«»]', '"', t).replace('’', "'").replace('‘', "'")
-    if lang == 'en':
-        t = re.sub(r'\bBCE\b', 'B C E', t)
-        t = re.sub(r'\bCE\b', 'C E', t)
-        t = re.sub(r'\bc\.\s*(?=\d)', 'around ', t)
-    else:
-        t = t.replace('स.पू.', 'सन् पूर्व').replace('ई.पू.', 'ईसा पूर्व').replace('वि.सं.', 'विक्रम संवत्')
-    return t.strip()
+    """Make a line safe to read aloud: no spoken dashes, slashes, stars or bullets; numbers and years as words."""
+    t = re.sub(r'https?://\S+', '', t)
+    if lang == 'ne':
+        from nepali_speech_prep import normalize_nepali_for_speech
+        t = t.replace('स.पू.', 'सन् पूर्व').replace('ई.पू.', 'ईसा पूर्व').replace('इ.पू.', 'ईसा पूर्व')
+        t = normalize_nepali_for_speech(t, drop_english_parens=True, keep_verse_pauses=True)
+        return re.sub(r'\s+', ' ', t).strip(' ,')
+    t = re.sub(r'[“”«»]', '"', t).replace('’', "'").replace('‘', "'").replace('…', '...')
+    t = re.sub(r'(\d)\s*[–—-]\s*(\d)', r'\1 to \2', t)            # 1990–1995
+    t = re.sub(r'\s*[—–]\s*', ', ', t)                                # dashes become a short pause
+    t = re.sub(r'\s+-+\s+', ', ', t)
+    t = re.sub(r'(?m)-+\s*$', '', t)                                   # a dash ending a line of verse
+    t = re.sub(r'(?<=\w)\s*/\s*(?=\w)', ' or ', t).replace('/', ' ')
+    t = re.sub(r'[*_~`^|#•·▪◦‣<>\\\[\]{}]', ' ', t)
+    t = t.replace('&', ' and ').replace('%', ' percent').replace('+', ' plus ').replace('=', ' equals ')
+    t = re.sub(r'\bBCE\b', 'B C E', t)
+    t = re.sub(r'\bCE\b', 'C E', t)
+    t = re.sub(r'\bc\.\s*(?=\d)', 'around ', t)
+    t = re.sub(r'\s+([,.;:!?])', r'\1', t)
+    t = re.sub(r'(,\s*){2,}', ', ', t)
+    return re.sub(r'\s+', ' ', t).strip(' ,')
 
 
 # ---------------------------------------------------------------- voices
@@ -196,6 +208,45 @@ def piper(name):
     return _engines[name]
 
 
+# The blog's own Nepali voice, rebuilt on this computer: Chatterbox-Nepali speaks the text in the voice of a short
+# reference clip (voices/ne-f.wav, voices/ne-m.wav) cut from the blog's existing Nepali narration.
+# Installed by setup-nepali-voice.sh. Without it, Nepali falls back to the plainer Piper voices.
+CB = HERE / 'chatterbox-nepali'
+REFS = HERE / 'voices'
+CLONE = {'essay': (0.4, 0.7), 'story': (0.5, 0.75), 'poem': (0.6, 0.8)}  # (expressiveness, variation) per reading style
+
+
+def clone_ready(voice):
+    return (CB / 'src').exists() and (REFS / f'ne-{voice}.wav').exists() and not os.environ.get('NARRATE_PIPER')
+
+
+def chatterbox():
+    if 'cb' not in _engines:
+        sys.path.insert(0, str(CB / 'src'))
+        import torch
+        from huggingface_hub import hf_hub_download
+        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+        dev = 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() and not os.environ.get('NARRATE_CPU') else 'cpu'
+        try:
+            model = ChatterboxMultilingualTTS.from_pretrained(dev)
+        except Exception:
+            dev = 'cpu'; model = ChatterboxMultilingualTTS.from_pretrained(dev)
+        sd = torch.load(hf_hub_download('officialuser/chatterbox-nepali', 't3_nepali_epoch_20.pt'), map_location=dev)
+        sd = sd.get('model_state_dict', sd.get('state_dict', sd)) if isinstance(sd, dict) else sd
+        model.t3.load_state_dict({k.replace('patched_model.', '').replace('model.', ''): v for k, v in sd.items()}, strict=False)
+        model.t3.to(dev).eval()
+        _engines['cb'] = model
+    return _engines['cb']
+
+
+def say_clone(text, voice, kind):
+    import torch
+    m = chatterbox(); ex, temp = CLONE.get(kind, CLONE['essay'])
+    with torch.inference_mode():
+        wav = m.generate(text=text, language_id='ne', audio_prompt_path=str(REFS / f'ne-{voice}.wav'), exaggeration=ex, temperature=temp)
+    return wav.squeeze().detach().cpu().numpy().astype(np.float32), int(getattr(m, 'sr', 24000))
+
+
 def resample(x, sr):
     if sr == SR or not len(x):
         return x.astype(np.float32)
@@ -203,10 +254,12 @@ def resample(x, sr):
     return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
 
 
-def say(text, lang, voice, speed):
+def say(text, lang, voice, speed, kind='essay'):
     v = VOICES[lang][voice]
     with _lock:
-        if v[0] == 'kokoro':
+        if lang == 'ne' and clone_ready(voice):
+            a, sr = say_clone(text, voice, kind)
+        elif v[0] == 'kokoro':
             a, sr = kokoro().create(text, voice=v[1], speed=speed, lang='en-us')
         else:
             from piper import SynthesisConfig
@@ -235,14 +288,14 @@ def narrate(title, paras, lang, kind, voice, progress=lambda done, total: None):
             for i, l in enumerate(lines):
                 units.append((l, st['para'] if i == len(lines) - 1 else st['line']))
         else:
-            ps = pieces(p)
+            ps = pieces(p, 210 if lang == 'ne' else 380)
             for i, s in enumerate(ps):
                 units.append((s, st['para'] if i == len(ps) - 1 else 0.28))
     out = [gap(0.4)]
     for i, (t, pause) in enumerate(units):
         t = speakable(t, lang)
         if re.search(r'\w', t):
-            out += [say(t, lang, voice, speed), gap(pause)]
+            out += [say(t, lang, voice, speed, kind), gap(pause)]
         progress(i + 1, len(units))
     return np.concatenate(out)
 

@@ -594,13 +594,31 @@
     }
   }
 
+  /* shelf tiles (Movies/Books/Songs/Series): the same dark hover panel as the home page tiles, filled from the tile's own note */
+  function shelfPanels() {
+    [].forEach.call(document.querySelectorAll('.kafka-list .kshelf-strip > .kafka-item'), function (it) {
+      if (it.querySelector(':scope > .kx-pn')) return;
+      var note = it.querySelector('.kafka-item-note'), q = it.querySelector('.kafka-item-quote');
+      var txt = ((note && note.textContent) || (q && q.textContent) || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return;
+      var more = it.querySelector('.kafka-item-more a[href]'), img = it.querySelector('.kt-art img');
+      var pn = document.createElement('div'); pn.className = 'kx-pn';
+      var b = document.createElement('b'); b.textContent = 'Why it stays';
+      var pp = document.createElement('p'); pp.textContent = txt;
+      pn.appendChild(b); pn.appendChild(pp);
+      if (more) { var go = document.createElement('a'); go.className = 'kx-go'; go.href = more.getAttribute('href'); go.textContent = 'Read more \u203a'; pn.appendChild(go); }
+      if (img && img.src) pn.style.setProperty('--pbg', 'url("' + img.src.replace(/"/g, '%22') + '")');
+      it.appendChild(pn);
+    });
+  }
+
   function init() {
     hold3();
     twoCol(); setInterval(twoCol, 1000); fullList(); setInterval(fullList, 500);
     cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics();
-    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); if (++lt > 40) clearInterval(li2); }, 800);
+    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); if (++lt > 40) clearInterval(li2); }, 800);
     featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
-    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
     (function again() { if (!order() && ++f < 40) setTimeout(again, 400); })();
     watch();

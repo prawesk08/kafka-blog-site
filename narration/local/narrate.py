@@ -34,8 +34,7 @@ NE_PAUSE = {'poem': {'para': 0.8, 'line': 0.38, 'title': 1.1},
 }
 
 # ---------------------------------------------------------------- text
-STOP = re.compile(r'^(references?|sources|bibliography|further reading|read (also|next)|सन्दर्भ|स्रोत|यो पनि पढ्नुहोस्|थप पढ्नुहोस्)', re.I)
-from text_rules import SKIP_HEADING as SKIP, INTRO, filter_paragraphs, numbers_en, numbers_ne
+from text_rules import SKIP_HEADING as SKIP, SKIP_HEADING_ALSO, INTRO, filter_paragraphs, numbers_en, numbers_ne
 DEV = re.compile(r'[ऀ-ॿ]')
 
 
@@ -107,9 +106,7 @@ def html_paragraphs(body, kind):
             if skip and n > skip:
                 continue
             skip = 0
-            if STOP.match(t):
-                break
-            if SKIP.match(t):
+            if SKIP.match(t) or SKIP_HEADING_ALSO.match(t):
                 skip = n
                 continue
         if skip:
@@ -172,6 +169,7 @@ def speakable(t, lang):
         return re.sub(r'\s+', ' ', t).strip(' ,')
     t = re.sub(r'[“”«»]', '"', t).replace('’', "'").replace('‘', "'").replace('…', '...')
     t = numbers_en(t)                                                  # years, dates and numbers as words
+    t = re.sub(r'\bBasava\b', 'Baasub', t)                             # the author's name, said baa-sa-bh
     t = re.sub(r'\s*[—–]\s*', ', ', t)                                # dashes become a short pause
     t = re.sub(r'\s+-+\s+', ', ', t)
     t = re.sub(r'(?m)-+\s*$', '', t)                                   # a dash ending a line of verse

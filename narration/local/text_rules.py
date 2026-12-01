@@ -1,15 +1,16 @@
 """What gets read aloud, and how numbers and dates are spoken. बासभ's rules (2026-12-01):
 
 - Every narration opens with one line: this is Kafkaintherun by बासभ, and it can be read at kafka.blog.
-- Read only the title, the synopsis (the line under the title) and the piece itself. Never the table of contents,
-  In short, FAQ, references, "first published in", series labels, "coming next", other-article links or credits.
+- Read the title, the synopsis (the line under the title) and the piece itself, plus (बासभ, later the same day) the
+  place and date a piece is signed with, "first published…" lines, "coming next" and the related posts at the end.
+  Never the table of contents, In short, FAQ, references, series labels, photo credits or share/listen buttons.
 - A year is read as a year ("nineteen ninety-one"), a date as a date ("November thirtieth"), and a plain number
   as a number ("twelve thousand"), in English and in Nepali.
 """
 import re
 
 INTRO = {
-    'en': 'This is Kafka in the Run, by Basava. You can read it at kafka dot blog.',
+    'en': 'This is Kafka in the Run, by Baasub. You can read it at kafka dot blog.',  # 'Baasub' is how the English voice says बासभ (baa-sa-bh) correctly
     'ne': 'यो काफ्का इन द रन हो, लेखक बासभ। यसलाई काफ्का डट ब्लगमा पढ्न सकिन्छ।',
 }
 
@@ -19,16 +20,15 @@ SKIP_HEADING = re.compile(r'^(faqs?|frequently asked|questions people ask|conten
 
 DROP = [
     re.compile(r'^[^.!?।]{2,60}\s[·•|]\s*(part|भाग)\s*[\d०-९ivx]+\.?$', re.I),                      # "Birth of Civilization · Part 2"
-    re.compile(r'^(coming next|next in|next:|up next|previously|earlier in this series|read (the )?(next|previous|first)|continue reading|this is part \S+ of)\b', re.I),
-    re.compile(r'^(अर्को भाग|अघिल्लो भाग|अर्को अङ्क|अर्को अंक|क्रमशः|यसअघिको भाग|यो शृङ्खलाको)'),
-    re.compile(r'^(this|the) (article|essay|piece|poem|story|post|column)\b.{0,60}\b(first |originally )?(published|appeared|printed)\b', re.I),
-    re.compile(r'^(originally|first) (published|appeared)\b', re.I),
-    re.compile(r'^यो (लेख|कविता|कथा|निबन्ध|आलेख|स्तम्भ)(?![\u0900-\u097F]).{0,80}(प्रकाशित|छापिएको)'),
     re.compile(r'^(photos?|images?|pictures?|illustrations?|credits?|source|sources|तस्बिर|तस्वीर|फोटो|चित्र|स्रोत)\s*[:：]', re.I),
     re.compile(r'^\((original text|source|sources|स्रोत|मूल पाठ)\b.*\)\.?$', re.I | re.S),
-    re.compile(r'^(बासभका अरू|more (poems|essays|stories) by\b|also by\b|related (posts|reading)\b|you may also like\b)', re.I),
+    re.compile(r'^(read this in (nepali|english)|यो (लेख|कविता|कथा) (अङ्ग्रेजी|अंग्रेजी|नेपाली)मा पढ्नुहोस्)', re.I),            # language switch link
     re.compile(r'^(share this|listen|सुन्नुहोस्|शेयर गर्नुहोस्)\s*$', re.I),
 ]
+
+
+# Sections that are left out wherever they are (the piece carries on after them).
+SKIP_HEADING_ALSO = re.compile(r'^(references?|sources|bibliography|notes|further reading|सन्दर्भ|स्रोत|थप पढ्नुहोस्)', re.I)
 
 
 def keep(par):
@@ -36,8 +36,17 @@ def keep(par):
     return bool(p) and not any(r.search(p) for r in DROP)
 
 
+TAIL = re.compile(r'\s*[·|,]?\s*(सबै (कविता|लेख|कथा)|all (poems|essays|stories|posts))\s*[›»>]*\s*$', re.I)
+
+
 def filter_paragraphs(paras):
-    return [p for p in paras if keep(p)]
+    out = []
+    for p in paras:
+        if keep(p):
+            p = TAIL.sub('', p).replace('›', '').replace('»', '').strip()  # "All poems ›" at the end of a related list
+            if p:
+                out.append(p)
+    return out
 
 
 # ---------------------------------------------------------------- English numbers and dates

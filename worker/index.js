@@ -103,6 +103,11 @@ const worker = {
       const hit = idx.find((p) => p.u.endsWith('/' + m[1] + '.html'));
       if (hit) return Response.redirect(hit.u, 301);
     }
+    // a post or page address typed or shared without its .html ending (/2025/05/manusi, /p/books/) -> the real page
+    if ((m = path.match(/^(\/(?:\d{4}\/\d{2}|p)\/[^/.]+)\/?$/))) {
+      const r = await env.ASSETS.fetch(new URL(encodeURI(m[1] + '.html'), url));
+      if (r.status === 200) return Response.redirect(SITE + encodeURI(m[1]) + '.html' + url.search, 301);
+    }
     return asset('/404.html', 404);
   },
 };
@@ -510,6 +515,28 @@ async function stats(env, request, url) {
     '90d': { n: sv(6), prev: counted(90) ? sv(7) : null },
   };
 
+  // everything since counting began, for the all-time tile
+  const everR = await env.DB.batch([
+    env.DB.prepare('SELECT path, SUM(n) AS n FROM views GROUP BY path ORDER BY n DESC'),
+    env.DB.prepare('SELECT day, SUM(n) AS n FROM views GROUP BY day ORDER BY n DESC LIMIT 1'),
+    env.DB.prepare('SELECT COUNT(DISTINCT day) AS n FROM views'),
+    env.DB.prepare("SELECT COUNT(DISTINCT code) AS n FROM countries WHERE code != 'XX' AND code != ''"),
+    env.DB.prepare('SELECT SUM(n) AS n FROM search_terms'),
+  ]);
+  const one = (i) => everR[i].results[0] || {};
+  const everPaths = everR[0].results || [];
+  const everTop = everPaths.find((r) => langs[String(r.path || '').split(/[?#]/)[0]]) || null;
+  let commentsN = null;
+  try {
+    const c = await env.DB.prepare('SELECT status, COUNT(*) AS n FROM comments GROUP BY status').all();
+    commentsN = { approved: 0, pending: 0, hidden: 0 };
+    for (const r of c.results || []) commentsN[r.status] = r.n;
+  } catch { /* no comments table yet */ }
+  const ever = {
+    days: one(2).n || 0, best: one(1).day ? { day: one(1).day, n: one(1).n } : null,
+    ...distinct(everPaths), top: everTop, countries: one(3).n || 0, searches: one(4).n || 0, comments: commentsN,
+  };
+
   if (range === 'realtime' || range === 'hour') {
     const windowSec = range === 'realtime' ? 1800 : 3600;
     const stepSec = range === 'realtime' ? 300 : 600;
@@ -530,7 +557,7 @@ async function stats(env, request, url) {
       buckets.push({ label: minsAgo === 0 ? 'Now' : `-${minsAgo}m`, n: o.n, ne: o.ne, en: o.en });
     }
     return new Response(JSON.stringify({
-      range, since, total, liveNow, liveFeed, buckets, spans, ...distinct(rowsR.results),
+      range, since, total, liveNow, liveFeed, buckets, spans, ever, ...distinct(rowsR.results),
       top: topR.results || [], refs: refsR.results || [],
       countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
     }), { headers: h });
@@ -559,7 +586,7 @@ async function stats(env, request, url) {
       buckets.push({ label: key.slice(11, 13) + ':00', key, n: o.n, ne: o.ne, en: o.en });
     }
     return new Response(JSON.stringify({
-      range, from: today, since, total, prev: (prevR.results[0] && prevR.results[0].n) || 0, liveNow, liveFeed, buckets, spans, ...distinct(hourlyR.results),
+      range, from: today, since, total, prev: (prevR.results[0] && prevR.results[0].n) || 0, liveNow, liveFeed, buckets, spans, ever, ...distinct(hourlyR.results),
       top: topR.results || [], refs: refsR.results || [],
       countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
     }), { headers: h });
@@ -589,7 +616,7 @@ async function stats(env, request, url) {
   // counting began on `since`: a comparison with the days before only means something if they were counted too
   const prev = since && since <= prevFrom ? ((prevR.results[0] && prevR.results[0].n) || 0) : null;
   return new Response(JSON.stringify({
-    range, from, since, total, prev, liveNow, liveFeed, buckets, spans, ...distinct(dayPathR.results), hours: hoursR.results || [],
+    range, from, since, total, prev, liveNow, liveFeed, buckets, spans, ever, ...distinct(dayPathR.results), hours: hoursR.results || [],
     daily: Object.keys(map).sort().map((day) => ({ day, n: map[day].n })),
     top: topR.results || [], refs: refsR.results || [],
     countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],

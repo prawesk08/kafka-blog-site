@@ -44,6 +44,10 @@ const cut = (s, n) => (s.length > n ? s.slice(0, n) + '...' : s);
 export const snippetShort = (html) => cut(plainText(html).trim(), 140);
 export const snippetLong = (html) => cut(plainText(html).trim(), 1000);
 export const firstImage = (html) => { const m = html.match(/<img[^>]+src=["']([^"']+)["']/i); return m ? decodeEntities(m[1]) : ''; };
+// The picture for tiles and list rows: the first real photo. The Shilapatra newspaper header / column graphic that opens
+// many articles reads as a screenshot when shrunk to a thumbnail, so tiles skip it (the post page and share card keep it).
+const SHILA = /^\s*(शिलापत्र|shilapatra|title\s*:)/i;
+export const tileImage = (html) => { for (const m of String(html).matchAll(/<img\b[^>]*>/gi)) { const src = (m[0].match(/\ssrc=["']([^"']+)["']/i) || [])[1]; if (!src) continue; const alt = decodeEntities((m[0].match(/\salt=["']([^"']*)["']/i) || [])[1] || ''); if (SHILA.test(alt)) continue; return decodeEntities(src); } return firstImage(html); };
 
 // ---------- labels ----------
 export const sortLabels = (ls) => [...ls].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
@@ -65,6 +69,7 @@ const mk = (p) => {
     published: p.published, updated: p.updated,
     snippets: { short: shortSnip, long: snippetLong(p.body) },
     featuredImage: firstImage(p.body),
+    tileImage: tileImage(p.body),
     description: p.description || '',
     seoTitle: p.seoTitle || '', keywords: p.keywords || '', social: p.social || '',
     comments: p.comments || [],

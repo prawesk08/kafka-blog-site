@@ -30,7 +30,7 @@ const v = D.view;
         </div>
         {D.posts.map((post) => (
           <article class="kcard" data-id={post.id}><span class="lbls" hidden="hidden">{post.labelNames.map((l) => <i>{l}</i>)}</span>
-            <a aria-hidden="true" class="pic" href={post.href} tabindex="-1">{post.featuredImage ? <img alt="" src={post.featuredImage} loading="lazy" /> : <img alt="" loading="lazy" />}</a>
+            <a aria-hidden="true" class="pic" href={post.href} tabindex="-1">{(post.tileImage || post.featuredImage) ? <img alt="" src={post.tileImage || post.featuredImage} loading="lazy" /> : <img alt="" loading="lazy" />}</a>
             <div><span class="chip-slot"></span>
               <h3><a href={post.href}>{post.title}</a></h3>
               <p class="exc">{post.snippets.short}</p>

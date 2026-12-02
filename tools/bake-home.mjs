@@ -33,6 +33,9 @@ async function fileRes(dir, p) {
 
 async function localServer() {
   const dist = join(ROOT, 'dist');
+  // the Worker code imports modules that only exist on Cloudflare (cloudflare:email); give Node empty stand-ins for them
+  const hooks = "export async function resolve(s,c,n){return s.startsWith('cloudflare:')?{url:'data:text/javascript,export class EmailMessage{};export default {}',shortCircuit:true}:n(s,c)}";
+  (await import('node:module')).register('data:text/javascript,' + encodeURIComponent(hooks));
   const worker = (await import(join(ROOT, 'worker/index.js'))).default;
   const env = { ASSETS: { fetch: async (u) => (await fileRes(dist, new URL(u.url || u).pathname)) || new Response('not found', { status: 404 }) } };
   const srv = createServer(async (req, res) => {

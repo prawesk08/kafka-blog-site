@@ -116,9 +116,9 @@
      strips skip posts already shown in Where to start and Featured, so each block adds something new */
   function homeOnce() {
     var vip = document.querySelector('.kvip-in'); if (!vip) return;
-    var seen = {}; seen[path(vip.href)] = 1;
+    var seen = {}, lists = 0; seen[path(vip.href)] = 1;
     [].forEach.call(document.querySelectorAll('.kstart3 a.k5, .kstart5 a.k5, #kafka-home .kx-fp a[href]'), function (a) {
-      if (a.closest('.kstart5') && !a.offsetParent) return; seen[path(a.href)] = 1;
+      if (!a.offsetParent) return; seen[path(a.href)] = 1; if (a.classList.contains('k5')) lists++;
     });
     [].forEach.call(document.querySelectorAll('#kafka-home .sec-h'), function (hd) {
       var t = hd.textContent; if (!/Most recent|More posts|Most read/.test(t)) return;
@@ -127,7 +127,7 @@
       var keep = tiles.filter(function (c) { var a = c.querySelector('a[href*="/20"]'); return !(a && seen[path(a.href)]); });
       if (keep.length < 6) return; /* never empty a strip */
       tiles.forEach(function (c) { var a = c.querySelector('a[href*="/20"]'); c.classList.toggle('kq-dup', !!(a && seen[path(a.href)])); });
-      var h2 = hd.querySelector('h2'); if (h2 && /^\s*Most recent\s*$/.test(h2.textContent)) h2.textContent = 'More posts';
+      var h2 = hd.querySelector('h2'); if (h2 && lists > 5 && /^\s*Most recent\s*$/.test(h2.textContent)) h2.textContent = 'More posts';
     });
   }
 

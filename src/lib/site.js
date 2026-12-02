@@ -131,3 +131,18 @@ export function makeD({ kind, item = null, list = [], label = null, query = null
   };
   return { blog: BLOG, view, posts: item ? [item] : list, newerPageUrl, olderPageUrl };
 }
+
+/* Post pictures: Drive photos are stored at 1200-1600 px, many as multi-MB PNGs. On the post page ask the image server for
+   WebP (-rw) at the width the reader needs (600 / 900 / 1200), so phones get a fraction of the bytes. Pictures that already
+   carry their own srcset are left as they are. */
+const DRIVE_IMG = /^(https:\/\/img\.kafka\.blog\/googleusercontent\.com\/d\/[^=?#"]+)=w(?:1200|1600)$/;
+const BLOGGER_IMG = /^(https:\/\/img\.kafka\.blog\/blogger\.googleusercontent\.com\/img\/[^"]+\/)s(?:1600|2048|1200)(\/[^\/"]+)$/;
+export const fitImgs = (html) => String(html).replace(/<img\b[^>]*>/gi, (tag) => {
+  if (/\ssrcset=/i.test(tag)) return tag;
+  const m = tag.match(/\ssrc="([^"]+)"/i); if (!m) return tag;
+  const g = m[1].match(BLOGGER_IMG);
+  if (g) return tag.replace(m[0], ` src="${g[1]}s1200-rw${g[2]}" srcset="${g[1]}s600-rw${g[2]} 600w, ${g[1]}s900-rw${g[2]} 900w, ${g[1]}s1200-rw${g[2]} 1200w" sizes="(max-width: 760px) 100vw, 760px"`);
+  const d = m[1].match(DRIVE_IMG); if (!d) return tag;
+  const b = d[1];
+  return tag.replace(m[0], ` src="${b}=w1200-rw" srcset="${b}=w600-rw 600w, ${b}=w900-rw 900w, ${b}=w1200-rw 1200w" sizes="(max-width: 760px) 100vw, 760px"`);
+});

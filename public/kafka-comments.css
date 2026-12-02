@@ -29,3 +29,26 @@
   .comments-box .kc-row{flex-wrap:wrap}
   .comments-box .kc-row button{width:100%;margin-left:0}
 }
+
+/* v2 (2026-12-02): a slimmer, quieter comment bar. Translucent warm canvas with a gold hairline (no red rule, no red button),
+   a smaller heading and lead, name + comment + Send in one row on wide screens. Sits right after the share bar. */
+html body section.comments-box#comments{margin:18px auto 14px!important;padding:14px 18px 14px!important;border:1px solid rgba(201,162,79,.3)!important;border-top:1px solid rgba(201,162,79,.3)!important;border-radius:14px!important;
+  background:linear-gradient(135deg,rgba(253,247,234,.74),rgba(246,239,228,.6))!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 22px -18px rgba(43,33,28,.35)!important}
+html body section.comments-box#comments>h2{display:block;margin:0 0 4px!important;padding:0!important;border:0!important;font:600 17px/1.3 Fraunces,Martel,Georgia,serif!important;color:#2b211c!important}
+html body section.comments-box#comments>h2::after,html body section.comments-box#comments>h2::before{display:none!important}
+.comments-box .kc-form{margin:2px 0 0;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) auto;gap:8px 10px;align-items:end}
+.comments-box .kc-lead{margin:0 0 2px;font-size:13px;line-height:1.4;color:#6b6259}
+.comments-box .kc-form label>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+.comments-box .kc-form input,.comments-box .kc-form textarea{height:40px;min-height:40px;padding:8px 12px;font-size:14.5px;border-color:rgba(160,128,80,.26);background:rgba(255,255,255,.66)}
+.comments-box .kc-form input:focus,.comments-box .kc-form textarea:focus{border-color:rgba(201,162,79,.75);box-shadow:0 0 0 3px rgba(201,162,79,.18)}
+.comments-box .kc-row{grid-column:3;align-self:end}
+.comments-box .kc-form:has(.kc-check:not(:empty)) .kc-row{grid-column:1/-1}
+.comments-box .kc-row button{background:#2b211c;color:#f3d89a;padding:0 20px;height:40px;font-size:13px;letter-spacing:.01em}
+.comments-box .kc-row button:hover{background:#3a2c24}
+.comments-box .kc-msg.err{color:#a5554b}
+@media (max-width:640px){
+  html body section.comments-box#comments{padding:12px 14px!important}
+  .comments-box .kc-form{grid-template-columns:1fr}
+  .comments-box .kc-row{grid-column:1}
+  .comments-box .kc-row button{width:100%}
+}

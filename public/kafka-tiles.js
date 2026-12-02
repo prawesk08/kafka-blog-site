@@ -91,7 +91,26 @@
     li.classList.add('kq-srow');
   }
 
+
+  /* shelves (Songs, Books, Movies, Photos, TV): the top pick fills the first column; the other tiles are spread over as few
+     columns as possible, 3, 2 or 1 per column, so no column is left half empty (sizes in kafka-home-fix.css v57) */
+  function shelves() {
+    [].forEach.call(document.querySelectorAll('.kafka-list .kshelf-strip'), function (st) {
+      var k = [].filter.call(st.children, function (c) { return c.classList.contains('kafka-item'); });
+      var sig = k.length + ':' + (k[0] && k[0].className);
+      if (st.__kq === sig && st.classList.contains('kq-shelf')) return;
+      k.forEach(function (c) { c.classList.remove('kq-r2', 'kq-r3', 'kq-r6'); });
+      if (k.length < 4) { st.classList.remove('kq-shelf'); return; }
+      var M = k.length - 1, C = Math.ceil(M / 3), base = Math.floor(M / C), extra = M % C, j = 1;
+      k[0].classList.add('kq-r6');
+      for (var i = 0; i < C; i++) { var n = base + (i < extra ? 1 : 0); for (var q = 0; q < n; q++) k[j++].classList.add('kq-r' + (6 / n)); }
+      st.setAttribute('data-kq-cols', String(Math.min(1 + C, 3)));
+      st.classList.add('kq-shelf'); st.__kq = k.length + ':' + k[0].className;
+    });
+  }
+
   function run() {
+    shelves();
     var hosts = document.querySelectorAll(ROWS);
     if (!hosts.length) return;
     Promise.all([sums(), subs()]).then(function (r) {

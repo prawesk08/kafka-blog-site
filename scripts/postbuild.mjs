@@ -29,7 +29,31 @@ const thumb = (u) => {
   if ((m = u.match(/^(?:https:\/\/(?:www\.)?kafka\.blog)?(\/media\/[^?#]+\.(?:webp|jpe?g|png|avif))$/i))) return SITE + m[1];
   return null;
 };
-const summary = (html) => plainText(html.replace(/<\/p>/gi, '')).replace(/\s+/g, ' ').trim().slice(0, 400);
+const bodyText = (html) => plainText(html.replace(/<\/p>/gi, '')).replace(/\s+/g, ' ').trim().slice(0, 400);
+// Each post's search description (the <meta name="description"> the built page carries). Tiles and hover panels read the
+// feed summary, which used to be the first 400 characters of the body: the italic standfirst, the "first published in
+// Shilapatra" note or the opening anecdote. The summary now starts with the description, then the body.
+const DESC = {};
+for (const p of posts) {
+  try {
+    const h = fs.readFileSync(path.join(OUT, new URL(p.href).pathname), 'utf8');
+    const m = h.match(/<meta content="([^"]*)" name="description"/) || h.match(/<meta name="description" content="([^"]*)"/);
+    if (m) DESC[p.href] = plainText(m[1]).replace(/\s+/g, ' ').trim();
+  } catch (e) {}
+}
+const NOTE = /<p[^>]*>(?:(?!<\/p>)[\s\S])*?(पहिलो पटक[^<]*शिलापत्र|first published[^<]*Shilapatra|शिलापत्रमा प्रकाशित)(?:(?!<\/p>)[\s\S])*?<\/p>/gi;
+const summaryOf = (p) => { const d = DESC[p.href] || p.description || ''; const b = bodyText(String(p.body || '').replace(NOTE, '')); return (d ? d + ' ' + (b.startsWith(d) ? b.slice(d.length) : b) : b).trim().slice(0, 400); };
+// a short second line for tiles when a post has neither "Title: Subtitle" nor a standfirst: the description's first phrase
+const subFrom = (d, title) => {
+  d = String(d || '').trim(); if (!d) return '';
+  const t0 = String(title || '').replace(/[।.!?\s]+$/, '').slice(0, 10);
+  const ok = (x) => x && x.length >= 18 && !(t0 && x.startsWith(t0));
+  const clip = (x) => { if (x.length <= 80) return x; const c = x.slice(0, 76); const i = c.lastIndexOf(' '); return c.slice(0, i > 30 ? i : 76).replace(/[,;:—–-]+$/, '') + '…'; };
+  const c = d.search(/[:：]\s/); if (c >= 18 && c <= 70 && ok(d.slice(0, c).trim())) return d.slice(0, c).trim();
+  const m = d.match(/^(.{18,80}?)[।.!?](\s|$)/); if (m && ok(m[1].trim())) return m[1].trim();
+  const k = d.match(/^(.{18,70}?)\s*[,—–]\s/) || d.match(/^(.{18,70}?)-\s/); if (k && ok(k[1].trim())) return k[1].trim();
+  const rest = t0 && d.startsWith(t0) ? '' : d; return rest ? clip(rest) : '';
+};
 
 const entry = (p, full) => {
   const e = {
@@ -39,7 +63,7 @@ const entry = (p, full) => {
     category: p.labelNames.map((term) => ({ scheme: 'http://www.blogger.com/atom/ns#', term })),
     title: { type: 'text', $t: p.title },
   };
-  if (full) e.content = { type: 'html', $t: p.body }; else e.summary = { type: 'text', $t: summary(p.body) };
+  if (full) e.content = { type: 'html', $t: p.body }; else e.summary = { type: 'text', $t: summaryOf(p) };
   const n = (p.comments || []).length;
   e.link = [
     { rel: 'replies', type: 'application/atom+xml', href: `${SITE}/feeds/${p.id}/comments/default`, title: 'Post Comments' },
@@ -49,7 +73,7 @@ const entry = (p, full) => {
     { rel: 'alternate', type: 'text/html', href: p.href, title: p.title },
   ];
   e.author = AUTHOR;
-  const t = thumb(p.featuredImage);
+  const t = thumb(p.tileImage || p.featuredImage);
   if (t) e.media$thumbnail = { xmlns$media: 'http://search.yahoo.com/mrss/', url: t, height: '72', width: '72' };
   e.thr$total = { $t: String(n) };
   return e;
@@ -118,7 +142,7 @@ w('ads.txt', 'google.com, pub-9227280103943233, DIRECT, f08c47fec0942fa0\n');
 
 // ---------- list index for the Worker (search, paging) ----------
 /* the standfirst of each post that has one (the italic line under the headline), for the subtitle line on tiles */
-{ const subs = {}; for (const p of posts) { const b = String(p.body || ''); const m = b.match(/class="kafka-subtitle"[^>]*>([\s\S]*?)<\//) || b.match(/^\s*<p[^>]*>\s*<em>([\s\S]*?)<\/em>\s*<\/p>/); const t = m ? plainText(m[1]).replace(/\s+/g, ' ').trim() : ''; if (t && t.length <= 160) subs[new URL(p.href).pathname] = t; } w('post-subs.json', JSON.stringify(subs)); }
+{ const subs = {}; for (const p of posts) { const b = String(p.body || ''); const m = b.match(/class="kafka-subtitle"[^>]*>([\s\S]*?)<\//) || b.match(/^\s*<p[^>]*>\s*<em>([\s\S]*?)<\/em>\s*<\/p>/); const t = m ? plainText(m[1]).replace(/\s+/g, ' ').trim().replace(/([^.])\.$/, '$1') : ''; if (t && t.length <= 160) subs[new URL(p.href).pathname] = t; else if (!/^.{5,}?\s*[:：]\s+\S/.test(p.title)) { const f = subFrom(DESC[p.href] || p.description, p.title); if (f && f !== p.title) subs[new URL(p.href).pathname] = f; } } w('post-subs.json', JSON.stringify(subs)); }
 // Shelf tiles (Movies/Books/Songs/Series) show a few facts from each item page on desktop: key facts, genre pills and the first tidbit.
 { const facts = {}; const txt = (h) => plainText(String(h)).replace(/\s+/g, ' ').trim();
   for (const p of pages) { if (!/^\/p\/(movie|book|album|show|song)-/.test(p.path)) continue; const b = String(p.body || ''); const o = {};
@@ -127,7 +151,7 @@ w('ads.txt', 'google.com, pub-9227280103943233, DIRECT, f08c47fec0942fa0\n');
     const bt = b.match(/<ul class="kpg-bits">([\s\S]*?)<\/ul>/); if (bt) o.b = [...bt[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => txt(m[1])).filter(Boolean).slice(0, 3);
     if (o.f || o.t || o.b) facts[p.path] = o; }
   w('shelf-facts.json', JSON.stringify(facts)); }
-w('_kidx.json', JSON.stringify(posts.map((p) => ({ i: p.id, u: p.href, t: p.title, d: p.date.iso8601, ds: String(p.date), l: p.labelNames, f: p.featuredImage, s: p.snippets.short, q: (p.title + ' ' + plainText(p.body).slice(0, 4000) + ' ' + p.labelNames.join(' ')).toLowerCase() }))));
+w('_kidx.json', JSON.stringify(posts.map((p) => ({ i: p.id, u: p.href, t: p.title, d: p.date.iso8601, ds: String(p.date), l: p.labelNames, f: p.tileImage || p.featuredImage, s: p.snippets.short, q: (p.title + ' ' + plainText(p.body).slice(0, 4000) + ' ' + p.labelNames.join(' ')).toLowerCase() }))));
 
 // ---------- page-level fixes written into the built HTML ----------
 // 1) Nepali posts and pages say so in the HTML itself (html lang, og:locale), not only after the page script runs,

@@ -27,7 +27,7 @@ if (ser) {
   const same = posts.filter((x) => x.labelNames.includes(ser) && x.lang === p.lang).sort((a, b) => Date.parse(a.published) - Date.parse(b.published));
   part = same.findIndex((x) => x.path === p.path) + 1;
 }
-const cat = p.labelNames.find((l) => ['History', 'Science', 'Poetry', 'Literature', 'Letters', 'Stories', 'Organisms', 'Cancer'].includes(l)) || '';
+const cat = p.labelNames.find((l) => ['History', 'Science', 'Poetry', 'Literature', 'Letters', 'Stories', 'Organisms', 'Cancer', 'Ramblings'].includes(l)) || '';
 const pair = p.labelNames.find((l) => l.startsWith('pair-'));
 const twin = pair ? posts.find((x) => x !== p && x.labelNames.includes(pair)) : null;
 const dateTxt = new Intl.DateTimeFormat(ne ? 'ne-NP' : 'en-GB', { timeZone: 'America/New_York', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(p.published));

@@ -101,7 +101,7 @@ try {
     let g = null, why = '';
     for (let attempt = 1; attempt <= 3 && !g; attempt++) {
       // deviceScaleFactor 2: the scripts pick picture sizes by screen density, and most readers are on dense screens
-      const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 2 });
+      const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 2, timezoneId: 'America/New_York' });
       // a returning reader with no language chosen: no "New here?" box, the All list
       await ctx.addInitScript(() => { try { localStorage.setItem('kafka-seen', '1'); localStorage.setItem('k_me', '1'); } catch (e) {} });
       if (LOCAL) {
@@ -146,7 +146,7 @@ try {
   }
   // the "New here?" box of a first visit, kept apart: the page adds it only for a reader who has not been here before
   {
-    const ctx = await browser.newContext({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2, timezoneId: 'America/New_York' });
     await ctx.addInitScript(() => { try { localStorage.setItem('k_me', '1'); } catch (e) {} });
     await blankPictures(ctx);
     if (LOCAL) await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });

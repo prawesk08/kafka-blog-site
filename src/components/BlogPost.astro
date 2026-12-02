@@ -3,6 +3,7 @@
 import frag from '../data/theme-fragments.json';
 import cfg from '../data/site-config.json';
 import { neighbours } from '../lib/nav.js';
+import { fitImgs } from '../lib/site.js';
 const { post, D } = Astro.props;
 const v = D.view;
 const isNe = post.labelNames.includes('lang-ne');
@@ -40,22 +41,11 @@ const fmt = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_Y
       <div class="sub-strip"><span>New pieces by email, Nepali and English.</span><a href="#subscribe">Subscribe</a></div>
       <hr class="post-sep" />
     </header>
-    <article class="prose" {...lang}><Fragment set:html={post.body} /><img alt="" class="end-doodle" /></article>
+    <article class="prose" {...lang}><Fragment set:html={fitImgs(post.body)} /><img alt="" class="end-doodle" /></article>
     <script is:inline set:html={frag.afterArticleScript}></script>
     <Fragment set:html={frag.shareEnd} />
     <div class="sub-inline"><p><b>Get new pieces by email</b>Nepali and English, whenever there is something worth sending. No spam.</p><a href="#subscribe">Subscribe</a></div>
     <div class="cover-slot"></div>
-    <nav aria-label="More posts" class="postnav">
-      <div class="postnav-row">
-        {older ? <a class="older" href={older.href} data-title={older.title}>&#8249; Previous</a> : <span class="off"></span>}
-        <a class="home" href={D.blog.homepageUrl}>Home</a>
-        {newer ? <a class="newer" href={newer.href} data-title={newer.title}>Next &#8250;</a> : <span class="off"></span>}
-      </div>
-      <form action="/search" class="postnav-search" method="get" role="search">
-        <input aria-label="Search Kafkaintherun" name="q" placeholder="Search essays, poems, history, science..." type="search" />
-        <button type="submit">Search</button>
-      </form>
-    </nav>
     <section class="comments-box" id="comments" data-path={new URL(post.href).pathname} data-lang={isNe ? 'ne' : 'en'}>
       <h2>{isNe ? 'प्रतिक्रिया' : 'Comments'}</h2>
       <section class="comments threaded" data-num-comments={comments.length}>
@@ -81,5 +71,16 @@ const fmt = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_Y
     </section>
     <link rel="stylesheet" href="/kafka-comments.css?v=5" />
     <script is:inline defer src="/kafka-comments.js?v=2"></script>
+    <nav aria-label="More posts" class="postnav">
+      <div class="postnav-row">
+        {older ? <a class="older" href={older.href} data-title={older.title}>&#8249; Previous</a> : <span class="off"></span>}
+        <a class="home" href={D.blog.homepageUrl}>Home</a>
+        {newer ? <a class="newer" href={newer.href} data-title={newer.title}>Next &#8250;</a> : <span class="off"></span>}
+      </div>
+      <form action="/search" class="postnav-search" method="get" role="search">
+        <input aria-label="Search Kafkaintherun" name="q" placeholder="Search essays, poems, history, science..." type="search" />
+        <button type="submit">Search</button>
+      </form>
+    </nav>
   </Fragment>
 )}

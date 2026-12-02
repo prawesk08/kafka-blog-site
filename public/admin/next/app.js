@@ -483,7 +483,7 @@
       c('Countries', num(e.countries || 0), 'reached so far') +
       c('Comments', cm ? num(cm.approved || 0) : '0', cm ? num(cm.pending || 0) + ' waiting for you' : 'none yet') +
       c('Shares', '—', 'not counted yet', 'off') +
-      c('Subscribers', '—', 'the list is kept at follow.it', 'off') + '</div></section>';
+      c('New signups', num(e.signups || 0), 'since ' + (e.signupsSince ? new Date(e.signupsSince + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Dec 2') + ' · full list at follow.it') + '</div></section>';
   }
   function panel(title, note, body) { return '<section class="card sx-panel"><div class="sx-ch"><h2>' + title + '</h2><span class="sx-when">' + esc(note || WORD[ST.range]) + '</span></div>' + body + '</section>'; }
   function stats() {

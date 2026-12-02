@@ -322,6 +322,7 @@ async function oauthCallback(env, url, request) {
 // We store aggregate counts by day, hour, country, device, referrer, search term, and a rolling 2-hour realtime log.
 // No cookies, no IP addresses, nothing personally identifiable.
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pagespeed|curl|python|wget/i;
+const EVENTS = ['signup'];
 let SCHEMA_READY = false;
 
 async function ensureStatsSchema(db) {
@@ -331,6 +332,7 @@ async function ensureStatsSchema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS countries (day TEXT NOT NULL, code TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, code))'),
     db.prepare('CREATE TABLE IF NOT EXISTS search_terms (day TEXT NOT NULL, term TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, term))'),
     db.prepare('CREATE TABLE IF NOT EXISTS devices (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, kind))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (day, kind))'),
     db.prepare('CREATE TABLE IF NOT EXISTS rt_hits (ts INTEGER NOT NULL, path TEXT NOT NULL, country TEXT NOT NULL, host TEXT NOT NULL, device TEXT NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_rt_hits_ts ON rt_hits(ts)'),
   ]).catch(() => {});
@@ -368,6 +370,17 @@ async function hit(env, ctx, request) {
   if (request.method !== 'POST' || !env.DB || BOT.test(ua)) return new Response(null, { status: 204, headers: cors });
   let b = {};
   try { b = JSON.parse(await request.text()); } catch { return new Response(null, { status: 204, headers: cors }); }
+  // a reader did something worth counting (today: sent the email signup form). Only the count is kept, never the address.
+  if (b.e) {
+    if (EVENTS.includes(b.e)) {
+      const day = new Date().toISOString().slice(0, 10);
+      ctx.waitUntil((async () => {
+        await ensureStatsSchema(env.DB);
+        await env.DB.prepare('INSERT INTO events (day, kind, n) VALUES (?1, ?2, 1) ON CONFLICT(day, kind) DO UPDATE SET n = n + 1').bind(day, b.e).run();
+      })().catch(() => {}));
+    }
+    return new Response(null, { status: 204, headers: cors });
+  }
   const rawPath = String(b.p || '/');
   let path = rawPath.split(/[?#]/)[0].slice(0, 200);
   if (!path.startsWith('/') || path.startsWith('/admin') || path.startsWith('/api')) return new Response(null, { status: 204, headers: cors });
@@ -522,6 +535,7 @@ async function stats(env, request, url) {
     env.DB.prepare('SELECT COUNT(DISTINCT day) AS n FROM views'),
     env.DB.prepare("SELECT COUNT(DISTINCT code) AS n FROM countries WHERE code != 'XX' AND code != ''"),
     env.DB.prepare('SELECT SUM(n) AS n FROM search_terms'),
+    env.DB.prepare("SELECT SUM(n) AS n, MIN(day) AS d FROM events WHERE kind = 'signup'"),
   ]);
   const one = (i) => everR[i].results[0] || {};
   const everPaths = everR[0].results || [];
@@ -534,7 +548,7 @@ async function stats(env, request, url) {
   } catch { /* no comments table yet */ }
   const ever = {
     days: one(2).n || 0, best: one(1).day ? { day: one(1).day, n: one(1).n } : null,
-    ...distinct(everPaths), top: everTop, countries: one(3).n || 0, searches: one(4).n || 0, comments: commentsN,
+    ...distinct(everPaths), top: everTop, countries: one(3).n || 0, searches: one(4).n || 0, comments: commentsN, signups: one(5).n || 0, signupsSince: one(5).d || null,
   };
 
   if (range === 'realtime' || range === 'hour') {

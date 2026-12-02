@@ -112,8 +112,28 @@
     });
   }
 
+  /* home: a post shows once. The New banner's post is left out of the strips below it; the Most recent and Most read
+     strips skip posts already shown in Where to start and Featured, so each block adds something new */
+  function homeOnce() {
+    var vip = document.querySelector('.kvip-in'); if (!vip) return;
+    var seen = {}; seen[path(vip.href)] = 1;
+    [].forEach.call(document.querySelectorAll('.kstart3 a.k5, .kstart5 a.k5, #kafka-home .kx-fp a[href]'), function (a) {
+      if (a.closest('.kstart5') && !a.offsetParent) return; seen[path(a.href)] = 1;
+    });
+    [].forEach.call(document.querySelectorAll('#kafka-home .sec-h'), function (hd) {
+      var t = hd.textContent; if (!/Most recent|More posts|Most read/.test(t)) return;
+      var strip = hd.nextElementSibling; if (!strip || !strip.classList.contains('kxs3')) return;
+      var tiles = [].filter.call(strip.children, function (c) { return c.matches('article'); });
+      var keep = tiles.filter(function (c) { var a = c.querySelector('a[href*="/20"]'); return !(a && seen[path(a.href)]); });
+      if (keep.length < 6) return; /* never empty a strip */
+      tiles.forEach(function (c) { var a = c.querySelector('a[href*="/20"]'); c.classList.toggle('kq-dup', !!(a && seen[path(a.href)])); });
+      var h2 = hd.querySelector('h2'); if (h2 && /^\s*Most recent\s*$/.test(h2.textContent)) h2.textContent = 'More posts';
+    });
+  }
+
   function run() {
     shelves();
+    try { homeOnce(); } catch (e) {}
     var hosts = document.querySelectorAll(ROWS);
     if (!hosts.length) return;
     Promise.all([sums(), subs()]).then(function (r) {

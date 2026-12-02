@@ -47,3 +47,9 @@
 @media (max-width:640px){:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow>.kq-pn{padding-right:12px!important}}
 
 }
+/* home, no post shown twice: on wide screens the three Where to start columns (Nepali, English, Most read) already list the
+   newest posts, so the All strip above them is left out; strip tiles already shown higher up are hidden (kafka-tiles.js) */
+@layer kfix{
+@media (min-width:900px){:root.k3-on:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) .kstart5{display:none!important}}
+:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) #kafka-home .kq-dup{display:none!important}
+}

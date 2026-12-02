@@ -22,7 +22,7 @@ const isoMs = (iso) => {
 const thumb = (u) => {
   if (!u) return null;
   let m;
-  if ((m = u.match(/^(https:\/\/(?:lh\d\.googleusercontent\.com|img\.kafka\.blog\/googleusercontent\.com)\/d\/[^=?#]+)(?:=([^?#]*))?/))) return m[1] + '=s72-c';
+  if ((m = u.match(/^(https:\/\/(?:lh\d\.googleusercontent\.com|img\.kafka\.blog\/googleusercontent\.com)\/d\/[^=?#]+)(?:=([^?#]*))?/))) return m[1] + '=s72' + (m[2] ? '-' + m[2] : '') + '-c';
   if ((m = u.match(/^(https:\/\/(?:blogger\.googleusercontent\.com|img\.kafka\.blog\/blogger\.googleusercontent\.com)\/img\/.+?)\/(s\d+|w\d+-h\d+[^/]*|[^/]*-rw)\/([^/]+)$/))) return `${m[1]}/s72-${/^s\d+$/.test(m[2]) ? 'c' : m[2] + '-c'}/${m[3]}`;
   if ((m = u.match(/^(https:\/\/(?:blogger\.googleusercontent\.com|img\.kafka\.blog\/blogger\.googleusercontent\.com)\/img\/[^=]+?)(=[^/]*)?$/))) return m[1] + '=s72-c';
   /* pictures hosted on the site itself (/media/...) cannot be resized by URL: hand the picture over as it is, so the post still gets a cover */
@@ -73,7 +73,7 @@ const entry = (p, full) => {
     { rel: 'alternate', type: 'text/html', href: p.href, title: p.title },
   ];
   e.author = AUTHOR;
-  const t = thumb(p.tileImage) || thumb(p.featuredImage);
+  const t = thumb(p.tileImage || p.featuredImage);
   if (t) e.media$thumbnail = { xmlns$media: 'http://search.yahoo.com/mrss/', url: t, height: '72', width: '72' };
   e.thr$total = { $t: String(n) };
   return e;
@@ -129,13 +129,12 @@ w('feeds/_data/rss.xml', rss(posts.slice(0, 25)));
 // Real change dates: posts whose `updated` is only the Nov 20-22 2026 migration touch-up keep their publish date.
 const lastmod = (p) => { const u = new Date(p.updated), d = new Date(p.published || p.updated); const mig = u >= new Date('2026-11-20T00:00:00Z') && u < new Date('2026-11-23T00:00:00Z') && d < new Date('2026-11-20T00:00:00Z'); return (mig ? d : u).toISOString(); };
 // Images in each post (image sitemap extension): every <img> in the body, plus the cover image.
-const absUrl = (u) => (!u ? '' : u.startsWith('/') ? SITE + u : u);
-const imgLocs = (p) => { const set = new Set(); for (const m of String(p.body || '').matchAll(/<img\b[^>]*?\ssrc=["']([^"']+)["']/gi)) { const u = absUrl(m[1].replace(/&amp;/g, '&')); if (/^https?:\/\//.test(u)) set.add(u); } if (p.featuredImage) { const fu = absUrl(p.featuredImage); if (/^https?:\/\//.test(fu)) set.add(fu); } return [...set].slice(0, 1000); };
+const imgLocs = (p) => { const set = new Set(); for (const m of String(p.body || '').matchAll(/<img\b[^>]*?\ssrc=["']([^"']+)["']/gi)) { const u = m[1].replace(/&amp;/g, '&'); if (/^https?:\/\//.test(u)) set.add(u); } if (p.featuredImage) set.add(p.featuredImage); return [...set].slice(0, 1000); };
 const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 w('sitemap.xml', `<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9' xmlns:image='http://www.google.com/schemas/sitemap-image/1.1'>${posts.map((p) => `<url><loc>${p.href}</loc><lastmod>${lastmod(p)}</lastmod>${imgLocs(p).map((u) => `<image:image><image:loc>${xmlEsc(u)}</image:loc></image:image>`).join('')}</url>`).join('')}</urlset>`);
 // Pages sitemap: home, section pages and every item page (album, song, book, movie, show) with its cover image.
 // Data-only pages (x-feed) stay out.
-const pageImg = (p) => { const c = itemCover(p.body); const u = absUrl(c ? c.src : p.featuredImage); return u && /^https?:\/\//.test(u) ? u : ''; };
+const pageImg = (p) => { const c = itemCover(p.body); const u = c ? c.src : p.featuredImage; return u && /^https?:\/\//.test(u) ? u : ''; };
 const sitePages = pages.filter((p) => !NOINDEX.has(p.path));
 w('sitemap-pages.xml', `<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9' xmlns:image='http://www.google.com/schemas/sitemap-image/1.1'><url><loc>${SITE}/</loc><lastmod>${new Date(Math.max(...posts.map((p) => Date.parse(p.updated)))).toISOString()}</lastmod></url>${sitePages.map((p) => `<url><loc>${p.href}</loc><lastmod>${new Date(p.updated).toISOString()}</lastmod>${pageImg(p) ? `<image:image><image:loc>${xmlEsc(pageImg(p))}</image:loc></image:image>` : ''}</url>`).join('')}</urlset>`);
 w('robots.txt', `User-agent: Mediapartners-Google\nDisallow: \n\nUser-agent: *\nDisallow: /search\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-pages.xml\nSitemap: https://assets.kafka.blog/video-sitemap.xml\n`);

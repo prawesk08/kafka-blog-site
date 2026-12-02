@@ -315,6 +315,77 @@
     });
   }
 
+  /* v58: enrich Featured hero card on desktop with excerpt, author/date/tag pills, sharper cover, and Read CTA */
+  var FP_META = null;
+  function fpMeta() {
+    if (FP_META) return FP_META;
+    FP_META = fetch('/feeds/posts/summary?alt=json&max-results=500').then(function (r) { return r.json(); }).then(function (j) {
+      var m = {};
+      ((j.feed || {}).entry || []).forEach(function (e) {
+        var l = (e.link || []).filter(function (k) { return k.rel === 'alternate'; })[0];
+        if (!l) return;
+        var cats = (e.category || []).map(function (c) { return c.term; }).filter(function (c) { return !/^(lang-|pair-|series-|top$|Published Articles$)/i.test(c); });
+        m[pth(l.href)] = {
+          summary: ((e.summary || {}).$t || '').replace(/\s+/g, ' ').trim(),
+          cats: cats,
+          author: ((e.author && e.author[0] && e.author[0].name && e.author[0].name.$t) || 'बासभ').trim()
+        };
+      });
+      return m;
+    }).catch(function () { return {}; });
+    return FP_META;
+  }
+  function featHeroDetails() {
+    var heroes = document.querySelectorAll('.kx-fp .fp-hero');
+    if (!heroes.length) return;
+    fpMeta().then(function (m) {
+      [].forEach.call(heroes, function (h) {
+        if (h.dataset.kfp) return;
+        var hb = h.querySelector('.fp-hb');
+        if (!hb) return;
+        h.dataset.kfp = '1';
+        var img = h.querySelector('.fp-hi img');
+        if (img && img.src && /=w\d+(-rw)?$/.test(img.src)) img.src = img.src.replace(/=w\d+(-rw)?$/, '=w960-rw');
+        var info = m[pth(h.href)] || {};
+        var raw = info.summary || (h.querySelector('.kx-pn p') ? h.querySelector('.kx-pn p').textContent.trim() : '');
+        var sub = (h.querySelector('.fp-s') ? h.querySelector('.fp-s').textContent.trim() : '');
+        if (raw && sub && raw.toLowerCase().indexOf(sub.toLowerCase()) === 0) raw = raw.slice(sub.length).replace(/^[\s:.\u0964-]+/, '').trim();
+        var descTxt = raw.length > 290 ? raw.slice(0, 290).replace(/\s+\S*$/, '') + '\u2026' : raw;
+        if (descTxt && !hb.querySelector('.fp-desc')) {
+          var d = document.createElement('span');
+          d.className = 'fp-desc';
+          d.textContent = descTxt;
+          var ref = hb.querySelector('.fp-s') || hb.querySelector('.fp-t');
+          if (ref) ref.insertAdjacentElement('afterend', d); else hb.appendChild(d);
+        }
+        if (!hb.querySelector('.fp-tags')) {
+          var tags = document.createElement('span');
+          tags.className = 'fp-tags';
+          var dateTxt = (hb.querySelector('.fp-m') ? hb.querySelector('.fp-m').textContent.trim() : '');
+          var pills = [];
+          if (info.author) pills.push('By ' + info.author);
+          if (dateTxt) pills.push(dateTxt);
+          (info.cats || []).slice(0, 3).forEach(function (c) {
+            if (pills.indexOf(c) < 0) pills.push(c);
+          });
+          pills.forEach(function (txt) {
+            var sp = document.createElement('span');
+            sp.textContent = txt;
+            tags.appendChild(sp);
+          });
+          if (tags.children.length) hb.appendChild(tags);
+        }
+        if (!hb.querySelector('.fp-cta')) {
+          var ne = /[ऀ-ॿ]/.test((hb.querySelector('.fp-t') || hb).textContent || '');
+          var cta = document.createElement('span');
+          cta.className = 'fp-cta';
+          cta.textContent = ne ? '\u092a\u0922\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u203a' : 'Read the story \u203a';
+          hb.appendChild(cta);
+        }
+      });
+    });
+  }
+
   /* Shitala Maju banner: lines of the bhajan on hover / first tap (text is from the article itself) */
   function lyrics() {
     var m = [].filter.call(document.querySelectorAll('.kx-fp .fp-main'), function (e) { return /शीतला/.test(e.textContent) && !e.querySelector(':scope > .kx-lyr'); })[0];
@@ -662,10 +733,10 @@
   function init() {
     hold3(); startLeft();
     twoCol(); setInterval(twoCol, 1000); fullList(); setInterval(fullList, 500);
-    cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics();
-    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); shelfDetails(); if (++lt > 40) clearInterval(li2); }, 800);
-    featPanels(); setTimeout(featPanels, 1500); setTimeout(featPanels, 4000);
-    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); shelfPanels(); shelfDetails(); }, 120); }).observe(document.body, { childList: true, subtree: true });
+    cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); featHeroDetails();
+    var lt = 0, li2 = setInterval(function () { cats(); listCats(); pagers(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); featHeroDetails(); shelfPanels(); shelfDetails(); if (++lt > 40) clearInterval(li2); }, 800);
+    featPanels(); featHeroDetails(); setTimeout(featPanels, 1500); setTimeout(featHeroDetails, 1500); setTimeout(featPanels, 4000); setTimeout(featHeroDetails, 4000);
+    new MutationObserver(function () { clearTimeout(cats._t); cats._t = setTimeout(function () { cats(); listCats(); chips(); startCats(); seriesOrder(); fillPanels(); lyrics(); featHeroDetails(); shelfPanels(); shelfDetails(); }, 120); }).observe(document.body, { childList: true, subtree: true });
     var f = 0;
     (function again() { if (!order() && ++f < 40) setTimeout(again, 400); })();
     watch();

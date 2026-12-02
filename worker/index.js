@@ -103,6 +103,11 @@ const worker = {
       const hit = idx.find((p) => p.u.endsWith('/' + m[1] + '.html'));
       if (hit) return Response.redirect(hit.u, 301);
     }
+    // a post or page address typed or shared without its .html ending (/2025/05/manusi, /p/books/) -> the real page
+    if ((m = path.match(/^(\/(?:\d{4}\/\d{2}|p)\/[^/.]+)\/?$/))) {
+      const r = await env.ASSETS.fetch(new URL(encodeURI(m[1] + '.html'), url));
+      if (r.status === 200) return Response.redirect(SITE + encodeURI(m[1]) + '.html' + url.search, 301);
+    }
     return asset('/404.html', 404);
   },
 };

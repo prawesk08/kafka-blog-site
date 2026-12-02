@@ -28,8 +28,28 @@
 
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var when = function (sec) {
-    try { return new Intl.DateTimeFormat(ne ? 'ne-NP' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(sec * 1000)); } catch (e) { return ''; }
+    try { return new Intl.DateTimeFormat(ne ? 'ne-NP' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(sec * 1000)); } catch (e) { return ''; }
   };
+  // a round initial for each comment, in a soft tone picked from the name (no red)
+  var TONES = [['#e9dfcf', '#5c4a33'], ['#dfe6da', '#3f5338'], ['#dde3ea', '#3b4b5e'], ['#efe3cf', '#7a5a1e'], ['#e7dfe6', '#5a4458'], ['#e2e5dc', '#4a5142']];
+  var initial = function (name) {
+    var n = String(name || '').trim();
+    try { if (window.Intl && Intl.Segmenter) { var it = new Intl.Segmenter().segment(n)[Symbol.iterator]().next(); if (!it.done) return it.value.segment.toUpperCase(); } } catch (e) {}
+    return (Array.from(n)[0] || '·').toUpperCase();
+  };
+  var avatar = function (li) {
+    var block = li.querySelector('.comment-block'); if (!block || block.querySelector('.kc-av')) return;
+    var cite = block.querySelector('cite.user'), name = cite ? cite.textContent : '';
+    var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    var t = TONES[h % TONES.length], av = document.createElement('span');
+    av.className = 'kc-av'; av.setAttribute('aria-hidden', 'true'); av.textContent = initial(name || T.anon);
+    av.style.setProperty('--kc-avbg', t[0]); av.style.setProperty('--kc-avtx', t[1]);
+    block.insertBefore(av, block.firstChild);
+    // older comments carry "March 18, 2025 at 1:01 AM": keep the date only
+    var d = block.querySelector('.datetime a'); if (d) d.textContent = d.textContent.replace(/\s+at\s+\d.*$/, '');
+  };
+  var h2 = box.querySelector('h2'), badge = document.createElement('span');
+  badge.className = 'kc-count'; if (h2) h2.appendChild(badge);
   var item = function (c, waiting) {
     var li = document.createElement('li');
     li.className = 'comment' + (waiting ? ' kc-wait' : '');
@@ -40,7 +60,13 @@
     li.querySelector('.kc-text').textContent = c.body;
     return li;
   };
-  var count = function () { wrap.setAttribute('data-num-comments', String(list.children.length)); };
+  var count = function () {
+    var n = list.children.length;
+    wrap.setAttribute('data-num-comments', String(n));
+    badge.textContent = n ? (ne ? String(n).replace(/\d/g, function (x) { return '०१२३४५६७८९'[x]; }) : String(n)) : '';
+    Array.prototype.forEach.call(list.children, avatar);
+  };
+  count();
   var say = function (t, err) { msg.textContent = t || ''; msg.className = 'kc-msg' + (err ? ' err' : ''); };
 
   // approved comments
@@ -111,7 +137,7 @@
         .then(function (r) {
           btn.disabled = false;
           if (!r.ok) { say(T[r.j.error] || T.fail, true); if (window.turnstile) window.turnstile.reset(widget); return; }
-          list.appendChild(item({ name: name, body: body }, true)); count();
+          var mine = item({ name: name, body: body }, true); mine.classList.add('kc-new'); list.appendChild(mine); count();
           F.body.value = ''; F.body.style.height = ''; say(T.thanks);
           if (window.turnstile) window.turnstile.reset(widget);
         }, function () { btn.disabled = false; say(T.fail, true); });

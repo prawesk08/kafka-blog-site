@@ -308,6 +308,7 @@
         ST.live = j; if (j.total != null) ST.total = j.total;
         if (ST.range === 'realtime') { ST.data = j; return render(true); }
         roll(); var el = document.getElementById('st-live'); if (el) el.outerHTML = liveStrip();
+        var tl = document.querySelector('.sx-tiles'); if (tl) tl.outerHTML = spanTiles(ST.data);
       }).catch(function () {});
     }, 20000);
   }
@@ -403,54 +404,94 @@
         return '<button type="button" class="sx-col' + (ST.pick === i ? ' on' : '') + '" data-b="' + i + '" data-tip="' + esc(bucketLabel(b, range) + ' · ' + num(b.n)) + '" aria-pressed="' + (ST.pick === i) + '" aria-label="' + esc(bucketLabel(b, range) + ': ' + num(b.n) + ' pages read') + '"><i style="top:' + Y(b.n).toFixed(2) + '%"></i></button>';
       }).join('') + '</div></div></div><div class="sx-x' + (nB > 10 ? ' few' : '') + '" aria-hidden="true">' + (nB > 10 ? [0, Math.round((nB - 1) / 3), Math.round((nB - 1) * 2 / 3), nB - 1].map(function (i) { return '<span>' + esc(bucketLabel(buckets[i], range)) + '</span>'; }).join('') : buckets.map(function (b) { return '<span>' + esc(bucketLabel(b, range)) + '</span>'; }).join('')) + '</div>';
   }
-  // the short facts under the big number: the average, the peak, the top post, where readers are
+  // the short facts under the big number
+  var DEV = { mobile: 'Phone', desktop: 'Computer', tablet: 'Tablet', bot: 'Robots' };
+  var devName = function (k) { return DEV[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : 'Unknown'); };
+  var refName = function (h) { return h === '(direct)' || !h ? 'Direct' : h; };
   function facts(j) {
     var bs = j.buckets || [], all = bs.reduce(function (a, b) { return a + b.n; }, 0), unit = ST.range === 'day' ? 'hour' : ST.range === 'realtime' ? '5 minutes' : 'day';
     var best = bs.reduce(function (a, x) { return x.n > a.n ? x : a; }, bs[0] || { n: 0 });
     var tp = (j.top || []).filter(function (t) { return isPost(t.path); })[0], tl = tp ? pathLabel(tp.path) : null, c = (j.countries || [])[0], r = (j.refs || [])[0];
+    var share = function (rows, row) { var t = rows.reduce(function (a, x) { return a + x.n; }, 0); return t && row ? Math.round(row.n / t * 100) + '% of visits' : 'nothing counted'; };
+    var dv = (j.devices || []).filter(function (d) { return d.kind !== 'bot'; }), d0 = dv[0], nc = (j.countries || []).filter(function (x) { return x.code && x.code !== 'XX'; }).length;
+    var postReads = (j.top || []).filter(function (t) { return isPost(t.path); }).reduce(function (a, t) { return a + t.n; }, 0);
     var f = function (cap, val, sub, ne) { return '<div class="sx-fact"><span class="cap">' + cap + '</span><b' + (ne ? ' class="ne"' : '') + '>' + val + '</b><span class="s">' + sub + '</span></div>'; };
     return '<div class="sx-facts">' +
       f('Average', num(bs.length ? Math.round(all / bs.length) : 0), 'pages each ' + unit) +
       f('Busiest ' + (unit === 'day' ? 'day' : 'time'), best && best.n ? esc(bucketLabel(best, ST.range)) : 'None yet', best && best.n ? num(best.n) + ' pages' : 'nothing counted') +
+      f('Posts read', j.postsN == null ? 'None yet' : num(j.postsN) + ' of ' + num(D.posts.length), j.pagesN == null ? 'different posts' : num(j.pagesN) + ' different pages in all') +
       f('Top post', tl ? esc(tl.title) : 'None yet', tp ? num(tp.n) + ' reads' : 'no post opened', tl && tl.ne) +
-      f('Readers', c ? flag(c.code) + ' ' + esc(regionName(c.code)) : 'None yet', r ? 'mostly from ' + esc(r.host === '(direct)' || !r.host ? 'direct visits' : r.host) : 'no visits counted') + '</div>';
+      f('Top country', c ? flag(c.code) + ' ' + esc(regionName(c.code)) : 'None yet', c ? share(j.countries, c) + (nc > 1 ? ' · ' + nc + ' countries' : '') : 'no visits counted') +
+      f('Top source', r ? esc(refName(r.host)) : 'None yet', share(j.refs || [], r)) +
+      f('Most used', d0 ? esc(devName(d0.kind)) : 'None yet', share(dv, d0)) +
+      f('Searches', num((j.terms || []).reduce(function (a, t) { return a + t.n; }, 0)), (j.terms || [])[0] ? 'most for “' + esc(j.terms[0].term) + '”' : 'none on the site') + '</div>';
+  }
+  // one tile for each period: the count, how it moved, and a tap to make it the period of the whole page
+  function spanTiles(j) {
+    var sp = (j || ST.live || {}).spans; if (!sp) return '';
+    var live = (ST.live || {}).liveNow || 0;
+    var tile = function (key, cap, n, prev) {
+      var t = prev ? Math.round((n - prev) / prev * 100) : null;
+      return '<button type="button" class="sx-tile' + (ST.range === key ? ' on' : '') + '" data-set="srange" data-val="' + key + '" aria-pressed="' + (ST.range === key) + '"><span class="cap">' + cap + '</span><b>' + num(n) + '</b>' +
+        (key === 'realtime' ? '<span class="s"><i class="sx-dot' + (n ? ' on' : '') + '"></i>last 5 minutes</span>' : t == null ? '<span class="s">no earlier count</span>' : '<span class="s ' + (t >= 0 ? 'up' : 'down') + '">' + (t >= 0 ? '↑ ' : '↓ ') + Math.abs(t) + '%</span>') + '</button>';
+    };
+    return '<div class="sx-tiles" role="group" aria-label="Pages read in each period. Pick one to show it below.">' + tile('realtime', 'Right now', live) + tile('day', '24 hours', sp.day.n, sp.day.prev) + tile('week', '7 days', sp.week.n, sp.week.prev) + tile('month', '30 days', sp.month.n, sp.month.prev) + tile('90d', '90 days', sp['90d'].n, sp['90d'].prev) + '</div>';
   }
   function meters(rows, color, label, lead) {
     var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1])), tot = rows.reduce(function (a, r) { return a + r.n; }, 0) || 1;
     return rows.length ? '<div class="sx-rows">' + rows.map(function (r) { var l = label(r); return '<div class="sx-row"><i class="bar" style="width:' + Math.max(2, Math.round(r.n / max * 100)) + '%;background:' + color + '"></i>' + (lead ? '<span class="sx-fl" aria-hidden="true">' + lead(r) + '</span>' : '') + '<span class="t' + (/[ऀ-ॿ]/.test(l) ? ' ne' : '') + '">' + esc(l) + '</span><span class="p">' + Math.round(r.n / tot * 100) + '%</span><b>' + num(r.n) + '</b></div>'; }).join('') + '</div>' : '<div class="empty">Nothing counted in this period.</div>';
   }
   var PAGE_IC = { home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', page: '<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>' };
-  function topList(j) {
-    var all = j.top || [], rows = all.filter(function (t) { return ST.top === 'posts' ? isPost(t.path) : !isPost(t.path); }).slice(0, 7), max = rows.length ? rows[0].n : 1;
+  function topList(j, posts) {
+    var all = j.top || [], rows = all.filter(function (t) { return posts ? isPost(t.path) : !isPost(t.path); }).slice(0, 8), max = rows.length ? rows[0].n : 1;
     return rows.map(function (t, i) {
       var l = pathLabel(t.path), kind = t.path === '/' || t.path === '/index.html' ? 'home' : /^\/search\/label/.test(t.path) || /^\/\d{4}\//.test(t.path) && !isPost(t.path) ? 'list' : /^\/search/.test(t.path) ? 'search' : 'page';
       var pic = l.cover ? img(l.cover, 'thumb') : '<span class="thumb ic" aria-hidden="true">' + icon(PAGE_IC[kind]) + '</span>';
       return '<a class="sx-top" href="' + esc(t.path) + '" target="_blank" rel="noopener"><i class="bar" style="width:' + Math.max(2, Math.round(t.n / max * 100)) + '%"></i><span class="no">' + (i + 1) + '</span>' + pic + '<span class="t' + (l.ne ? ' ne' : '') + '">' + esc(l.title) + '</span><b>' + num(t.n) + '</b></a>';
     }).join('') || '<div class="empty">Nothing counted in this period.</div>';
   }
-  function audience(j) {
-    if (ST.aud === 'countries') return meters((j.countries || []).slice(0, 7), '#0d9488', function (r) { return regionName(r.code); }, function (r) { return flag(r.code); });
-    if (ST.aud === 'devices') return meters(j.devices || [], '#0ea5e9', function (r) { return { mobile: 'Phone', desktop: 'Computer', tablet: 'Tablet', bot: 'Robots' }[r.kind] || (r.kind ? r.kind.charAt(0).toUpperCase() + r.kind.slice(1) : 'Unknown'); });
-    if (ST.aud === 'terms') return meters((j.terms || []).slice(0, 7), '#d97706', function (r) { return r.term; });
-    return meters((j.refs || []).slice(0, 7), '#4f46e5', function (r) { return r.host === '(direct)' || !r.host ? 'Direct (typed, apps, bookmarks)' : r.host; });
+  // pages read at each hour of your own clock, as 24 small bars
+  function hoursCard(j) {
+    var hrs = [], i, any = false; for (i = 0; i < 24; i++) hrs.push(0);
+    if (ST.range === 'day') (j.buckets || []).forEach(function (b) { var d = new Date(b.key + ':00:00Z'); if (!isNaN(d)) hrs[d.getHours()] += b.n; });
+    else if (j.hours) { var off = Math.round(-new Date().getTimezoneOffset() / 60); j.hours.forEach(function (r) { hrs[((+r.h + off) % 24 + 24) % 24] += r.n; }); }
+    else return '';
+    var max = Math.max.apply(null, hrs.concat([1])), peak = hrs.indexOf(max), hl = function (h) { return new Date(2020, 0, 1, h).toLocaleTimeString([], { hour: 'numeric' }); };
+    any = hrs.some(function (n) { return n > 0; });
+    return panel('Busiest hours', any ? 'Most at ' + hl(peak) : '', any ? '<div class="sx-hrs" role="img" aria-label="Pages read at each hour of the day. Most at ' + esc(hl(peak)) + '.">' + hrs.map(function (n, h) { return '<i class="' + (h === peak ? 'pk' : '') + '" style="height:' + Math.max(3, Math.round(n / max * 100)) + '%" title="' + esc(hl(h) + ' · ' + num(n)) + '"></i>'; }).join('') + '</div><div class="sx-hx" aria-hidden="true"><span>' + [0, 6, 12, 18].map(hl).join('</span><span>') + '</span></div>' : '<div class="empty">Nothing counted in this period.</div>');
   }
+  function weekdaysCard(j) {
+    if (ST.range !== 'month' && ST.range !== '90d') return '';
+    var names = [], rows = [], i; for (i = 0; i < 7; i++) { names.push(new Date(Date.UTC(2023, 0, 1 + i, 12)).toLocaleDateString(undefined, { weekday: 'long', timeZone: 'UTC' })); rows.push({ d: i, n: 0 }); }
+    (j.buckets || []).forEach(function (b) { var d = new Date(b.key + 'T12:00:00Z'); if (!isNaN(d)) rows[d.getUTCDay()].n += b.n; });
+    rows = rows.slice(1).concat(rows.slice(0, 1));
+    var best = rows.reduce(function (a, x) { return x.n > a.n ? x : a; }, rows[0]);
+    return panel('Days of the week', best.n ? 'Most on ' + names[best.d] + 's' : '', meters(rows, '#7c3aed', function (r) { return names[r.d]; }));
+  }
+  function panel(title, note, body) { return '<section class="card sx-panel"><div class="sx-ch"><h2>' + title + '</h2><span class="sx-when">' + esc(note || WORD[ST.range]) + '</span></div>' + body + '</section>'; }
   function stats() {
     var RANGES = [['realtime', 'Now'], ['day', '24 h'], ['week', '7 days'], ['month', '30 days'], ['90d', '90 days']];
     var j = ST.data, since = (j || ST.live || {}).since;
     var head = '<div class="sx-head"><h1>Stats</h1>' + seg('srange', ST.range, RANGES) + '</div>';
     var allTime = '<div class="sx-all"><div class="cap">All time' + (since ? ' · since ' + esc(new Date(since + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : '') + '</div><div class="odo" id="odo" role="img" aria-label="' + (ST.total == null ? 'Loading' : num(ST.total) + ' pages read, all time') + '">' + odo(ST.shown) + '</div></div>';
     if (ST.err) return '<div class="sx">' + head + '<div class="card"><p class="err">' + esc(ST.err) + '</p></div></div>';
-    if (!j) return '<div class="sx">' + head + '<section class="card sx-hero"><div class="sx-toprow"><div><div class="cap">Pages read · ' + WORD[ST.range] + '</div><div class="sx-big sx-wait">&nbsp;</div></div>' + allTime + '</div><div class="sx-chart sx-wait"></div></section></div>';
+    if (!j) return '<div class="sx">' + head + spanTiles(null) + '<section class="card sx-hero"><div class="sx-toprow"><div><div class="cap">Pages read · ' + WORD[ST.range] + '</div><div class="sx-big sx-wait">&nbsp;</div></div>' + allTime + '</div><div class="sx-chart sx-wait"></div></section></div>';
     if (ST.pick != null && !j.buckets[ST.pick]) ST.pick = null;
     var v = heroVals(ST.pick);
-    return '<div class="sx">' + head +
+    return '<div class="sx">' + head + spanTiles(j) +
       '<section class="card sx-hero"><div class="sx-toprow"><div><div class="cap" id="sx-cap">' + esc(v.cap) + '</div><div class="sx-big" id="sx-big">' + num(v.all) + '</div></div>' + allTime + '</div><div class="sx-sub" id="sx-sub">' + v.sub + '</div>' +
-      facts(j) + chart(j.buckets, ST.range) + '<div id="sx-mix">' + splitHtml(v) + '</div>' +
+      chart(j.buckets, ST.range) + '<div id="sx-mix">' + splitHtml(v) + '</div>' + facts(j) +
       '<div class="sx-foot"><span>These count pages opened, not people.</span><button type="button" class="sx-link" id="st-table" aria-pressed="' + ST.table + '">' + (ST.table ? 'Show the chart' : 'Show as a table') + '</button></div></section>' +
       liveStrip() +
-      '<div class="grid2"><section class="card"><div class="sx-ch"><h2>Most read</h2>' + seg('stop', ST.top, [['posts', 'Posts'], ['pages', 'Pages and lists']]) + '</div><div class="sx-tops">' + topList(j) + '</div></section>' +
-      '<section class="card"><div class="sx-ch"><h2>Readers</h2></div><div class="sx-tabs">' + seg('saud', ST.aud, [['refs', 'Came from'], ['countries', 'Countries'], ['devices', 'Devices'], ['terms', 'Searched']]) + '</div>' + audience(j) + '</section></div>' +
-      '<p class="foot">Listening and film counts are not collected yet. Times are in your own time zone.</p></div>';
+      '<div class="grid2 sx-panels">' +
+      panel('Most read posts', '', '<div class="sx-tops">' + topList(j, true) + '</div>') +
+      panel('Pages and lists', '', '<div class="sx-tops">' + topList(j, false) + '</div>') +
+      panel('Where readers came from', '', meters((j.refs || []).slice(0, 8), '#4f46e5', function (r) { return r.host === '(direct)' || !r.host ? 'Direct (typed, apps, bookmarks)' : r.host; })) +
+      panel('Countries', '', meters((j.countries || []).slice(0, 8), '#0d9488', function (r) { return regionName(r.code); }, function (r) { return flag(r.code); })) +
+      panel('Devices', '', meters(j.devices || [], '#0ea5e9', function (r) { return devName(r.kind); })) +
+      panel('Searched on the site', ST.range === 'realtime' ? 'today' : '', meters((j.terms || []).slice(0, 8), '#d97706', function (r) { return r.term; })) +
+      hoursCard(j) + weekdaysCard(j) + '</div>' +
+      '<p class="foot">Every tile follows the period picked at the top. Listening and film counts are not collected yet. Times are in your own time zone.</p></div>';
   }
 
   // ---------- routing and events ----------

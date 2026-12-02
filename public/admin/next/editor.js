@@ -15,6 +15,7 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var icon = function (d) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var IC = {
+    up: icon('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'),
     back: icon('<path d="M15 18l-6-6 6-6"/>'), eye: icon('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), gear: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'),
     link: icon('<path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/>'),
     pic: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 7"/>'),
@@ -196,6 +197,7 @@
             tb('bold', '<b>B</b>', 'Bold') + tb('italic', '<i>I</i>', 'Italic') + tb('h2', 'H2', 'Section heading') + tb('h3', 'H3', 'Small heading') + tb('p', '¶', 'Normal text') +
             tb('quote', '❝', 'Quote') + tb('ul', IC.ul, 'Bullet list') + tb('ol', IC.ol, 'Numbered list') + tb('link', IC.link, 'Link') + tb('pic', IC.pic, 'Picture') +
             tb('undo', IC.undo, 'Undo') + tb('redo', IC.redo, 'Redo') + tb('html', IC.code, 'See the HTML') + '</div></div>' +
+            '<button type="button" class="kx-word" id="kx-word" hidden>' + IC.up + '<span><b>Written in Word?</b> Drop the .docx here or tap to choose it. The title, headings, In short, pictures and References are put in place for you.</span></button>' +
             '<div id="kx-canvas" class="kx-canvas post-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Post text" spellcheck="true"' + (ne ? ' lang="ne"' : '') + '></div>'
           : '<div class="kx-warn">This one opens as HTML because it has parts the text view could change by accident (scripts, drawings or unusual markup). Nothing is rewritten unless you edit it here.</div>' +
             '<textarea id="kx-src" class="kx-src" spellcheck="false" aria-label="HTML source"></textarea>') +
@@ -209,6 +211,13 @@
         t.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); (t === titleEl ? subEl : (canvas || srcEl)).focus(); } });
         grow(t);
       });
+      var wd = $('#kx-word'); if (wd) {
+        wd.onclick = pickWord; wordHint();
+        var main = $('.kx-main');
+        main.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); wd.classList.add('over'); } });
+        main.addEventListener('dragleave', function () { wd.classList.remove('over'); });
+        main.addEventListener('drop', function (e) { wd.classList.remove('over'); var w = wordFile(e.dataTransfer); if (w && !e.defaultPrevented) { e.preventDefault(); importWord(w); } });
+      }
       wireTop(); setView(st.view); drawDrawer(); drawState(); drawNote(); drawKick();
       if (st.autoLang) readLang();
     }
@@ -260,7 +269,9 @@
     function drawNote() {
       var n = $('#kx-note'); if (!n) return;
       n.innerHTML = st.restore ? '<div class="kx-bar">Unsaved changes from ' + new Date(st.restore.t).toLocaleString() + ' are on this device.<span class="grow"></span><button type="button" class="btn sm dark" id="kx-restore">Restore them</button><button type="button" class="btn sm" id="kx-drop">Discard</button></div>'
-        : st.err ? '<div class="kx-bar err-bar">' + esc(st.err) + '</div>' : '';
+        : st.err ? '<div class="kx-bar err-bar">' + esc(st.err) + '</div>'
+        : st.info ? '<div class="kx-bar ok-bar"><span>' + esc(st.info) + '</span><span class="grow"></span><button type="button" class="btn sm" id="kx-info-x">Got it</button></div>' : '';
+      if ($('#kx-info-x')) $('#kx-info-x').onclick = function () { st.info = ''; drawNote(); };
       if (st.restore) {
         $('#kx-restore').onclick = function () {
           var l = st.restore; st.restore = null;
@@ -292,7 +303,7 @@
       if (on) { st.drawer = false; drawDrawer(); window.scrollTo(0, 0); }
     }
     function touch(body) {
-      st.dirty = true; if (body) st.bodyDirty = true; st.note = ''; st.err = '';
+      st.dirty = true; if (body) st.bodyDirty = true; st.note = ''; st.err = ''; if (body) wordHint();
       drawState();
       clearTimeout(timer); timer = setTimeout(function () {
         try { localStorage.setItem(lsKey, JSON.stringify({ sha: st.sha, t: Date.now(), title: st.f.title, body: currentBody() })); } catch (e) {}
@@ -347,7 +358,7 @@
         else document.execCommand('insertText', false, text);
       });
       canvas.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) e.preventDefault(); });
-      canvas.addEventListener('drop', function (e) { var files = picFiles(e.dataTransfer); if (!files.length) return; e.preventDefault(); keepRange(); addUploaded(files); });
+      canvas.addEventListener('drop', function (e) { var w = wordFile(e.dataTransfer); if (w) { e.preventDefault(); return importWord(w); } var files = picFiles(e.dataTransfer); if (!files.length) return; e.preventDefault(); keepRange(); addUploaded(files); });
       canvas.addEventListener('click', function (e) {
         var a = e.target.closest('a'); if (a) e.preventDefault();
         if (e.target.tagName === 'IMG') editPicture(e.target);
@@ -389,6 +400,7 @@
 
     // ----- blocks -----
     var BLOCKS = [
+      ['word', 'Word file', 'Bring in a .docx, sorted into the post layout'],
       ['pic', 'Picture', 'With a description and a caption'],
       ['short', 'In short box', '3 to 5 key points near the top'],
       ['quote', 'Pull quote', 'A line that stands out'],
@@ -406,6 +418,7 @@
     var refsHead = function () { return Array.prototype.filter.call(canvas.querySelectorAll('h2,h3'), function (h) { return /^(References|सन्दर्भ|स्रोत)/.test(h.textContent.trim()); })[0]; };
     function addBlock(k) {
       var ne = st.lang === 'ne';
+      if (k === 'word') return pickWord();
       if (k === 'pic') return addPicture();
       if (k === 'quote') return insertBlock('<blockquote>' + (ne ? 'उद्धरण' : 'Quote') + '</blockquote>');
       if (k === 'more') { if (/<!--more-->/.test(canvas.innerHTML)) { st.err = 'This post already has a cut line.'; return drawNote(); } var at = topBlock(); canvas.insertBefore(document.createComment('more'), at ? at.nextSibling : null); return touch(true); }
@@ -431,6 +444,137 @@
         });
       }
     }
+    // ----- Word import: a .docx file is read on this device and sorted into the post layout -----
+    var SHORT_RE = /^(in short|in brief|summary|key points|key takeaways|tl;?dr|छोटकरीमा|सारांश|संक्षेपमा)\s*:?$/i;
+    var REFS_RE = /^(references|sources|bibliography|works cited|further reading|सन्दर्भ सामग्री|सन्दर्भ सूची|सन्दर्भ|स्रोतहरू|स्रोत)\s*:?$/i;
+    var CAP_RE = /^(figure|fig\.|image|photo|picture|caption|source|credit|चित्र|तस्बिर|फोटो|स्रोत)\b/i;
+    function loadMammoth() {
+      return window.mammoth ? Promise.resolve(window.mammoth) : new Promise(function (res, rej) {
+        var s = document.createElement('script'); s.src = '/admin/next/vendor/mammoth.browser.min.js';
+        s.onload = function () { res(window.mammoth); }; s.onerror = function () { rej(new Error('the Word reader could not be loaded. Check the connection and try again')); };
+        document.head.appendChild(s);
+      });
+    }
+    // Takes the plain HTML a Word file turns into and returns the parts of a post: title, subtitle, and the text
+    // with section headings, the In short box, pictures with captions and References where the site expects them.
+    function organizeWord(html) {
+      var root = frag(html).content, all = function (sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); };
+      var text = function (e) { return (e.textContent || '').replace(/\s+/g, ' ').trim(); };
+      var ne = (root.textContent.match(/[ऀ-ॿ]/g) || []).length > (root.textContent.match(/[A-Za-z]/g) || []).length;
+      var info = { sections: 0, short: false, refs: 0, pics: 0 };
+      // bookmarks and empty anchors Word leaves behind
+      all('a').forEach(function (a) { var h = a.getAttribute('href') || ''; if (!h || /^#/.test(h) && !a.textContent.trim()) { while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a); a.remove(); } });
+      all('p').forEach(function (p) { if (!text(p) && !p.querySelector('img')) p.remove(); });
+      var kids = function () { return Array.prototype.slice.call(root.children); };
+      var boldOnly = function (p) { return p.tagName === 'P' && p.children.length === 1 && /^(STRONG|B)$/.test(p.firstElementChild.tagName) && text(p) === text(p.firstElementChild) && text(p).length <= 90; };
+      var italicOnly = function (p) { var e = p.firstElementChild; return p.tagName === 'P' && p.children.length === 1 && /^(EM|I)$/.test(e.tagName) && text(p) === text(e); };
+      // title: the Title style, else a heading at the very top, else a short first line
+      var title = '', sub = '', first = kids()[0], tEl = root.querySelector('h1.kx-title') || (first && /^H[1-6]$/.test(first.tagName) ? first : null);
+      if (!tEl && first && first.tagName === 'P' && text(first).length <= 120 && !/[.।:;,]$/.test(text(first)) && kids().length > 2) tEl = first;
+      if (tEl) { title = text(tEl); tEl.remove(); }
+      // subtitle: the Subtitle style, else a short all-italic first line
+      first = kids()[0];
+      var sEl = root.querySelector('p.kx-subtitle') || (first && italicOnly(first) && text(first).length <= 240 ? first : null);
+      if (sEl) { sub = text(sEl); sEl.remove(); }
+      // headings: the biggest level in the file becomes a section heading, anything smaller a small heading
+      var heads = all('h1,h2,h3,h4,h5,h6');
+      if (!heads.length) kids().filter(boldOnly).forEach(function (p) { var h = document.createElement('h2'); h.textContent = text(p); p.replaceWith(h); });
+      else { var min = Math.min.apply(null, heads.map(function (h) { return +h.tagName[1]; })); heads.forEach(function (h) { var n = document.createElement(+h.tagName[1] === min ? 'h2' : 'h3'); n.textContent = text(h); h.replaceWith(n); }); }
+      // nothing of Word's own styling is kept: only the tags the site's posts use
+      all('*').forEach(function (e) {
+        if (e.tagName === 'IMG') return;
+        Array.prototype.slice.call(e.attributes).forEach(function (a) { if (!(e.tagName === 'A' && a.name === 'href') && !(/^(TD|TH)$/.test(e.tagName) && /^(colspan|rowspan)$/.test(a.name))) e.removeAttribute(a.name); });
+      });
+      // In short: a heading or bold line with that name, then its bullets (or the few lines under it)
+      var sh = kids().filter(function (e) { return (/^H[23]$/.test(e.tagName) || boldOnly(e)) && SHORT_RE.test(text(e)); })[0];
+      if (sh) {
+        var items = [], n = sh.nextElementSibling;
+        if (n && /^(UL|OL)$/.test(n.tagName)) { items = Array.prototype.map.call(n.children, function (li) { return li.innerHTML.trim(); }); n.remove(); }
+        else while (n && n.tagName === 'P' && !boldOnly(n) && items.length < 6) { var nx = n.nextElementSibling; items.push(n.innerHTML.trim()); n.remove(); n = nx; }
+        if (items.length) {
+          sh.insertAdjacentHTML('afterend', '<div style="background:#F3EFE6;padding:16px 22px;margin:1.6em 0;border-radius:4px;">\n<p style="margin-top:0;"><strong>' + (ne ? 'छोटकरीमा' : 'In short') + '</strong></p>\n<ul style="margin-bottom:0;">\n' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('\n') + '\n</ul>\n</div>');
+          sh.remove(); info.short = true;
+        }
+      }
+      // References: that heading and everything after it, as one numbered list at the very end
+      var rh = kids().filter(function (e) { return (/^H[23]$/.test(e.tagName) || boldOnly(e)) && REFS_RE.test(text(e)); }).pop();
+      if (rh) {
+        var refs = [], r = rh.nextElementSibling;
+        while (r) { var rn = r.nextElementSibling; if (/^(UL|OL)$/.test(r.tagName)) Array.prototype.forEach.call(r.children, function (li) { refs.push(li.innerHTML.trim()); }); else if (text(r)) refs.push(r.innerHTML.trim().replace(/^\s*(\[\d+\]|\d+[.)])\s*/, '')); r.remove(); r = rn; }
+        rh.remove();
+        if (refs.length) { info.refs = refs.length; root.appendChild(frag('<h2>' + (ne ? 'सन्दर्भ सामग्री' : 'References') + '</h2>\n<ol style="font-size:0.92em;line-height:1.55;">\n' + refs.map(function (x) { return '<li>' + x + '</li>'; }).join('\n') + '\n</ol>').content); }
+      }
+      // pictures: each on its own line, with the line under it as the caption when it reads like one
+      var pics = [];
+      all('img').forEach(function (img) {
+        var host = img.closest('p') || img, top = host; while (top.parentNode !== root) top = top.parentNode;
+        var hole = document.createElement('figure'); hole.setAttribute('data-kx-pic', pics.length);
+        if (host.tagName === 'P' && !text(host)) { host.replaceWith(hole); top = hole; } else { img.remove(); top.insertAdjacentElement('afterend', hole); }
+        var cap = '', c = hole.nextElementSibling;
+        if (c && c.tagName === 'P' && !c.querySelector('img') && text(c).length <= 260 && (italicOnly(c) || CAP_RE.test(text(c)))) { cap = text(c); c.remove(); }
+        pics.push({ src: img.getAttribute('src') || '', alt: img.getAttribute('alt') || '', cap: cap });
+      });
+      info.pics = pics.length;
+      all('a[href]').forEach(function (a) { if (!/^(https?:|mailto:|#|\/)/i.test(a.getAttribute('href'))) a.removeAttribute('href'); });
+      info.sections = root.querySelectorAll('h2').length - (info.refs ? 1 : 0);
+      return { title: title, sub: sub, root: root, pics: pics, info: info, ne: ne };
+    }
+    function dataFile(src, n) {
+      var m = /^data:(image\/[\w.+-]+);base64,(.*)$/.exec(src); if (!m) return null;
+      var bin = atob(m[2]), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return new File([u8], (slugify(st.f.title) || 'word') + '-' + (n + 1) + '.' + (m[1].split('/')[1] || 'png').replace('jpeg', 'jpg').replace(/\W.*$/, ''), { type: m[1] });
+    }
+    function importWord(file) {
+      if (!canvas) { st.err = 'This post is open as HTML, so a Word file cannot be placed into it.'; return drawNote(); }
+      if (!/\.docx$/i.test(file.name)) { st.err = 'That file is not a .docx. In Word or Google Docs, save or download it as "Word document (.docx)" and try again.'; return drawNote(); }
+      var hasText = !!(canvas.textContent.trim() || titleEl.value.trim());
+      (hasText ? confirmBox('Replace this post with the Word file?', 'The title, subtitle and text here are replaced by what is in "' + file.name + '". Nothing is saved until you press Save.', 'Replace') : Promise.resolve(true)).then(function (y) {
+        if (!y) return;
+        st.err = ''; st.info = 'Reading ' + file.name + '…'; drawNote();
+        var doc;
+        return loadMammoth().then(function (mammoth) {
+          return file.arrayBuffer().then(function (buf) {
+            return mammoth.convertToHtml({ arrayBuffer: buf }, {
+              styleMap: ["p[style-name='Title'] => h1.kx-title:fresh", "p[style-name='Subtitle'] => p.kx-subtitle:fresh", "p[style-name='Quote'] => blockquote:fresh", "p[style-name='Intense Quote'] => blockquote:fresh"],
+              convertImage: mammoth.images.imgElement(function (image) { return image.read('base64').then(function (b64) { return { src: 'data:' + image.contentType + ';base64,' + b64, alt: image.altText || '' }; }); })
+            });
+          });
+        }).then(function (res) {
+          doc = organizeWord(res.value);
+          if (!doc.title && !doc.root.textContent.trim()) throw new Error('no text was found in that file');
+          if (doc.title) st.f.title = doc.title;
+          var files = doc.pics.map(function (p, i) { return dataFile(p.src, i); }).filter(Boolean);
+          if (!files.length || !o.upload) return [];
+          st.info = 'Uploading ' + files.length + (files.length > 1 ? ' pictures' : ' picture') + ' from the file…'; drawNote();
+          return o.upload(files).catch(function (e) { doc.picErr = e.message; return []; });
+        }).then(function (up) {
+          var k = 0;
+          Array.prototype.forEach.call(doc.root.querySelectorAll('figure[data-kx-pic]'), function (hole) {
+            var p = doc.pics[+hole.getAttribute('data-kx-pic')], u = /^data:image\//.test(p.src) ? up[k++] : { src: p.src };
+            if (u && u.src) hole.outerHTML = pictureHtml({ src: u.src, alt: p.alt, cap: p.cap }); else hole.remove();
+          });
+          var box = document.createElement('div'); box.appendChild(doc.root);
+          var body = box.innerHTML.replace(/>\s*</g, function (m) { return m; }).replace(/<\/(p|h2|h3|ul|ol|blockquote|table|div)>(?=<)/g, '</$1>\n');
+          titleEl.value = doc.title || titleEl.value; st.f.title = titleEl.value; subEl.value = doc.sub || ''; st.subTpl = null;
+          canvas.innerHTML = body; Array.prototype.forEach.call(canvas.querySelectorAll('img'), preview);
+          grow(titleEl); grow(subEl); touch(true); if (st.autoLang) readLang(); drawChecks(); wordHint();
+          var i = doc.info, got = [];
+          if (doc.title) got.push('the title'); if (doc.sub) got.push('the subtitle');
+          if (i.sections > 0) got.push(i.sections + (i.sections > 1 ? ' sections' : ' section'));
+          if (i.short) got.push('the In short box'); if (i.refs) got.push(i.refs + (i.refs > 1 ? ' references' : ' reference'));
+          if (up.length) got.push(up.length + (up.length > 1 ? ' pictures' : ' picture'));
+          st.info = 'Placed from ' + file.name + ': ' + (got.join(', ') || 'the text') + '.' + (i.short ? '' : ' No In short list was found, so add one from the + menu.') + (i.refs ? '' : ' No References heading was found.') +
+            (doc.picErr ? ' The pictures were not uploaded (' + doc.picErr + '), so add them again from the + menu.' : i.pics > up.length && !doc.picErr ? ' Some pictures could not be read and were left out.' : '') + ' Read it through, then save.';
+          drawNote(); window.scrollTo(0, 0);
+        }).catch(function (e) { st.info = ''; st.err = 'The Word file was not placed: ' + e.message + '.'; drawNote(); });
+      });
+    }
+    function pickWord() {
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      inp.onchange = function () { if (inp.files[0]) importWord(inp.files[0]); }; inp.click();
+    }
+    function wordFile(dt) { return Array.prototype.filter.call((dt && dt.files) || [], function (f) { return /\.docx?$/i.test(f.name); })[0]; }
+    function wordHint() { var h = $('#kx-word'); if (h) h.hidden = !(canvas && !canvas.textContent.trim() && !canvas.querySelector('img')); }
     // a picture the way the posts already write it: centred table, the picture, a caption row
     function pictureHtml(v) {
       var img = '<img src="' + esc(v.src) + '" alt="' + esc(v.alt) + '" style="max-width:100%;height:auto;" loading="lazy" />';

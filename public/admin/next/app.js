@@ -98,15 +98,15 @@
     var need = function (n, title, sub, href) {
       return '<a class="row" href="' + href + '"><span class="g"><span class="t1">' + title + '</span><span class="t2">' + sub + '</span></span><span class="chip' + (n ? '' : ' sage') + '">' + (n ? n + ' to look at' : 'All done') + '</span></a>';
     };
-    return '<section class="hero"><div><div class="hi">नमस्ते, बासभ</div><p>' +
-      (drafts.length ? drafts.length + ' draft' + (drafts.length > 1 ? 's' : '') + ' waiting. ' : '') + '<span id="built">' + builtLine() + '</span></p>' + livePill() + '</div>' +
-      '<div class="bar"><a class="btn dark" href="' + NEW_URL + '">Write a new post</a></div></section>' +
+    return '<section class="hero"><div class="hero-l"><div class="hi">नमस्ते, बासभ</div><p>' +
+      (drafts.length ? drafts.length + ' draft' + (drafts.length > 1 ? 's' : '') + ' waiting. ' : '') + '<span id="built">' + builtLine() + '</span></p>' + livePill() +
+      '<div class="bar"><a class="btn dark" href="' + NEW_URL + '">' + I.edit + ' Write a new post</a><a class="btn" href="#/stats">' + I.stats + ' Open stats</a></div></div>' + todayBox() + '</section>' +
 
-      '<div class="grid4">' +
-      '<div class="card"><div class="cap">Pages read today</div><div class="num" id="readers">' + (S.readers == null ? '…' : S.readers) + '</div><div class="t2">from your visitor counts</div></div>' +
-      '<div class="card"><div class="cap">Posts</div><div class="num">' + live.length + '</div><div class="t2">' + pairs + ' Nepali ↔ English pairs</div></div>' +
-      '<div class="card"><div class="cap">Pages</div><div class="num">' + D.pages.length + '</div><div class="t2">About, shelves, albums</div></div>' +
-      '<div class="card"><div class="cap">Pictures</div><div class="num">' + D.pics.length + '</div><div class="t2">used across the site</div></div></div>' +
+      '<div class="strip">' +
+      '<a href="#/posts"><span class="cap">Posts</span><b>' + live.length + '</b><span class="t2">' + pairs + ' Nepali ↔ English pairs</span></a>' +
+      '<a href="#/posts"><span class="cap">Drafts</span><b>' + drafts.length + '</b><span class="t2">' + (drafts.length ? 'waiting to be finished' : 'nothing waiting') + '</span></a>' +
+      '<a href="#/posts"><span class="cap">Pages</span><b>' + D.pages.length + '</b><span class="t2">About, shelves, albums</span></a>' +
+      '<a href="#/media"><span class="cap">Pictures</span><b>' + D.pics.length + '</b><span class="t2">used across the site</span></a></div>' +
 
       '<div class="grid2"><section class="card"><h2>Keep writing</h2><div class="stack">' +
       (drafts.length ? drafts.map(function (p) { return mini(p, 'Draft · ' + (p.lang === 'ne' ? 'नेपाली' : 'English') + ' · ' + day(p.updated || p.date)); }).join('') : '<div class="empty">No drafts. Everything is published.</div>') +
@@ -121,15 +121,29 @@
       (Object.keys(series).sort().map(function (k) { var s = series[k]; return '<div class="kv"><span>' + esc(seriesName(k)) + '</span><span><b>' + s.en + '</b> English · <b class="ne">' + neNum(s.ne) + '</b> <span class="ne">नेपाली</span></span></div>'; }).join('') || '<div class="empty">No series yet.</div>') +
       '</section><section class="card"><h2>Recently published</h2><div class="stack">' +
       live.slice(0, 4).map(function (p) { return mini(p, (p.series ? seriesName(p.series) + ' · ' : '') + day(p.date)); }).join('') +
-      '</div></section></div>';
+      '</div></section></div>' + topToday();
   }
 
   // ---------- Home, live: who is reading now and today's count, refreshed while the page is open ----------
-  var HL = { on: false, timer: 0, now: null, tick: 0 };
+  var HL = { on: false, timer: 0, now: null, tick: 0, day: null };
   function livePill() {
     var n = HL.now;
     return '<div class="live' + (n ? ' on' : '') + '" id="home-live" role="status"><i aria-hidden="true"></i>' +
       (n == null ? 'Checking who is reading…' : n ? num(n) + (n === 1 ? ' page' : ' pages') + ' opened in the last 5 minutes' : 'Nobody reading right now') + '</div>';
+  }
+  // today at a glance, in the Home header: the count, the shape of the last 24 hours, and the hour that led
+  function todayBox() {
+    var s = HL.day, bs = (s && s.buckets) || [], all = bs.reduce(function (a, b) { return a + (b.n || 0); }, 0);
+    var best = bs.reduce(function (a, x) { return x.n > a.n ? x : a; }, bs[0] || { n: 0 }), trend = s && s.prev ? Math.round((all - s.prev) / s.prev * 100) : null;
+    return '<a class="today" id="home-today" href="#/stats"><span class="cap">Pages read · last 24 hours</span><b class="num" id="readers">' + (s ? num(all) : '…') + '</b>' +
+      '<span class="t2">' + (!s ? 'Reading the counts…' : (trend == null ? '' : '<span class="sx-chip ' + (trend >= 0 ? 'up' : 'down') + '">' + (trend >= 0 ? '↑ ' : '↓ ') + Math.abs(trend) + '%</span> ') + (best && best.n ? 'busiest around ' + esc(bucketLabel(best, 'day')) : 'nothing counted yet')) + '</span>' +
+      (bs.length > 1 ? '<svg class="spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5" stop-opacity=".28"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></linearGradient></defs><path d="' + linePath(bs.map(function (b) { return b.n; }), Math.max.apply(null, bs.map(function (b) { return b.n; }).concat([1]))) + ' L100,100 L0,100 Z" fill="url(#hsg)"/><path d="' + linePath(bs.map(function (b) { return b.n; }), Math.max.apply(null, bs.map(function (b) { return b.n; }).concat([1]))) + '" fill="none" stroke="#4f46e5" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' : '<span class="spark"></span>') + '</a>';
+  }
+  function topToday() {
+    var s = HL.day, rows = ((s && s.top) || []).filter(function (t) { return isPost(t.path); }).slice(0, 4), max = rows.length ? rows[0].n : 1;
+    return '<section class="card" id="home-top"><div class="sx-ch"><h2>Most read in the last 24 hours</h2><a class="sx-link" href="#/stats">All stats</a></div><div class="sx-tops">' +
+      (rows.map(function (t, i) { var l = pathLabel(t.path); return '<a class="sx-top" href="' + esc(t.path) + '" target="_blank" rel="noopener"><i class="bar" style="width:' + Math.max(2, Math.round(t.n / max * 100)) + '%"></i><span class="no">' + (i + 1) + '</span>' + img(l.cover, 'thumb') + '<span class="t' + (l.ne ? ' ne' : '') + '">' + esc(l.title) + '</span><b>' + num(t.n) + '</b></a>'; }).join('') ||
+        '<div class="empty">' + (s ? 'No post has been opened in the last 24 hours.' : 'Reading the counts…') + '</div>') + '</div></section>';
   }
   function homeTick() {
     if (document.hidden) return;
@@ -138,10 +152,11 @@
       var el = document.getElementById('home-live'); if (el) el.outerHTML = livePill();
     }).catch(function () {});
     statsFetch('day').then(function (s) {
-      var v = (s.buckets || []).reduce(function (a, b) { return a + (b.n || 0); }, 0).toLocaleString();
-      var el = document.getElementById('readers');
-      if (el && S.readers !== v) { el.textContent = v; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-      S.readers = v;
+      var v = (s.buckets || []).reduce(function (a, b) { return a + (b.n || 0); }, 0).toLocaleString(), changed = S.readers !== v;
+      HL.day = s; S.readers = v;
+      var box = document.getElementById('home-today'); if (box) box.outerHTML = todayBox();
+      var tp = document.getElementById('home-top'); if (tp) tp.outerHTML = topToday();
+      var el = document.getElementById('readers'); if (el && changed) el.classList.add('flash');
     }).catch(function () {});
     // a new build (a post went live, from here or anywhere): refresh the lists without a reload
     if (++HL.tick % 3 === 0) fetch('/_admin/build.json', { headers: authH(), cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (b) {
@@ -257,7 +272,7 @@
 
   // ---------- Stats ----------
   // Numbers come from the site's own visitor counts (/api/stats). They count pages read, not people.
-  var ST = { range: 'week', data: null, err: '', total: null, shown: 0, live: null, table: false, timer: null, on: false, top: 'posts', aud: 'refs', pick: null };
+  var ST = { range: 'day', data: null, err: '', total: null, shown: 0, live: null, table: false, timer: null, on: false, top: 'posts', aud: 'refs', pick: null };
   var num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
   var C_NE = '#4f46e5', C_EN = '#0ea5e9', C_OT = '#f59e0b'; // checked for colour-blind separation on the card background
   var regionName = (function () { var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {} return function (c) { if (!c || c === 'XX') return 'Unknown'; try { return (dn && dn.of(c)) || c; } catch (e) { return c; } }; })();
@@ -345,9 +360,8 @@
     var all = b ? b.n : sum('n'), ne = b ? b.ne : sum('ne'), en = b ? b.en : sum('en'), ot = Math.max(0, all - ne - en), sub = '';
     if (b) sub = '<span class="sx-hint">Showing this ' + (ST.range === 'day' ? 'hour' : ST.range === 'realtime' ? 'moment' : 'day') + ' only. Tap it again for the whole period.</span>';
     else {
-      var trend = j.prev ? Math.round((all - j.prev) / j.prev * 100) : null, best = bs.reduce(function (a, x) { return x.n > a.n ? x : a; }, bs[0] || { n: 0 });
-      sub = (trend == null ? '' : '<span class="sx-chip ' + (trend >= 0 ? 'up' : 'down') + '">' + (trend >= 0 ? '↑ ' : '↓ ') + Math.abs(trend) + '%</span><span>than ' + BEFORE[ST.range] + '</span>') +
-        (best && best.n && bs.length > 1 ? '<span class="sx-best">Busiest: <b>' + esc(bucketLabel(best, ST.range)) + '</b> with ' + num(best.n) + '</span>' : '');
+      var trend = j.prev ? Math.round((all - j.prev) / j.prev * 100) : null;
+      sub = (trend == null ? '' : '<span class="sx-chip ' + (trend >= 0 ? 'up' : 'down') + '">' + (trend >= 0 ? '↑ ' : '↓ ') + Math.abs(trend) + '%</span><span>than ' + BEFORE[ST.range] + '</span>');
     }
     return { cap: b ? bucketLabel(b, ST.range) : 'Pages read · ' + WORD[ST.range], all: all, sub: sub, parts: [['<span class="ne">नेपाली</span> posts', ne, C_NE], ['English posts', en, C_EN], ['Home, lists and shelves', ot, C_OT]] };
   }
@@ -362,21 +376,44 @@
     set('sx-cap', esc(v.cap)); set('sx-big', num(v.all)); set('sx-sub', v.sub); set('sx-mix', splitHtml(v));
     Array.prototype.forEach.call(document.querySelectorAll('.sx-col'), function (c, k) { c.classList.toggle('on', k === i); c.setAttribute('aria-pressed', k === i); });
   }
+  // a round number just above the tallest point, so the scale on the left reads cleanly
+  function niceTop(max) {
+    if (max <= 4) return 4;
+    var p = Math.pow(10, Math.floor(Math.log10(max))), n = max / p;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 8 ? 8 : 10) * p;
+  }
+  // a smooth line through the values, drawn in a 100 by 100 box
+  function linePath(vals, top) {
+    var n = vals.length, pts = vals.map(function (v, i) { return [(i + 0.5) / n * 100, 96 - v / top * 88]; }), d = 'M0,' + pts[0][1].toFixed(2) + ' L' + pts[0][0].toFixed(2) + ',' + pts[0][1].toFixed(2);
+    for (var i = 1; i < n; i++) { var a = pts[i - 1], p = pts[i], mx = ((a[0] + p[0]) / 2).toFixed(2); d += ' C' + mx + ',' + a[1].toFixed(2) + ' ' + mx + ',' + p[1].toFixed(2) + ' ' + p[0].toFixed(2) + ',' + p[1].toFixed(2); }
+    return d + ' L100,' + pts[n - 1][1].toFixed(2);
+  }
   function chart(buckets, range) {
     var nB = buckets.length, max = Math.max.apply(null, buckets.map(function (b) { return b.n; }).concat([1]));
     if (ST.table) {
       return '<div class="st-tablewrap"><table class="st-table"><thead><tr><th scope="col">When</th><th scope="col"><span class="ne">नेपाली</span> posts</th><th scope="col">English posts</th><th scope="col">Other pages</th><th scope="col">All</th></tr></thead><tbody>' +
         buckets.slice().reverse().map(function (b) { return '<tr><th scope="row">' + esc(bucketLabel(b, range)) + '</th><td>' + num(b.ne) + '</td><td>' + num(b.en) + '</td><td>' + num(b.n - b.ne - b.en) + '</td><td>' + num(b.n) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }
-    var X = function (i) { return (i + 0.5) / nB * 100; }, Y = function (v) { return 96 - v / max * 88; };
-    var pts = buckets.map(function (b, i) { return [X(i), Y(b.n)]; }), d = 'M0,' + pts[0][1].toFixed(2) + ' L' + pts[0][0].toFixed(2) + ',' + pts[0][1].toFixed(2);
-    for (var i = 1; i < pts.length; i++) { var a = pts[i - 1], p = pts[i], mx = ((a[0] + p[0]) / 2).toFixed(2); d += ' C' + mx + ',' + a[1].toFixed(2) + ' ' + mx + ',' + p[1].toFixed(2) + ' ' + p[0].toFixed(2) + ',' + p[1].toFixed(2); }
-    d += ' L100,' + pts[nB - 1][1].toFixed(2);
-    return '<div class="sx-chart"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5" stop-opacity=".28"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></linearGradient></defs>' +
+    var top = niceTop(max), d = linePath(buckets.map(function (b) { return b.n; }), top);
+    var Y = function (v) { return 96 - v / top * 88; };
+    return '<div class="sx-chart"><div class="sx-grid" aria-hidden="true">' + [top, top / 2, 0].map(function (v) { return '<span style="top:' + Y(v) + '%"><b>' + num(v) + '</b></span>'; }).join('') + '</div>' +
+      '<div class="sx-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5" stop-opacity=".30"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></linearGradient></defs>' +
       '<path d="' + d + ' L100,100 L0,100 Z" fill="url(#sxg)"/><path d="' + d + '" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
       '<div class="sx-cols" role="group" aria-label="Pick a point to see only that time">' + buckets.map(function (b, i) {
         return '<button type="button" class="sx-col' + (ST.pick === i ? ' on' : '') + '" data-b="' + i + '" data-tip="' + esc(bucketLabel(b, range) + ' · ' + num(b.n)) + '" aria-pressed="' + (ST.pick === i) + '" aria-label="' + esc(bucketLabel(b, range) + ': ' + num(b.n) + ' pages read') + '"><i style="top:' + Y(b.n).toFixed(2) + '%"></i></button>';
-      }).join('') + '</div></div><div class="sx-x' + (nB > 10 ? ' few' : '') + '" aria-hidden="true">' + (nB > 10 ? [0, Math.round((nB - 1) / 3), Math.round((nB - 1) * 2 / 3), nB - 1].map(function (i) { return '<span>' + esc(bucketLabel(buckets[i], range)) + '</span>'; }).join('') : buckets.map(function (b) { return '<span>' + esc(bucketLabel(b, range)) + '</span>'; }).join('')) + '</div>';
+      }).join('') + '</div></div></div><div class="sx-x' + (nB > 10 ? ' few' : '') + '" aria-hidden="true">' + (nB > 10 ? [0, Math.round((nB - 1) / 3), Math.round((nB - 1) * 2 / 3), nB - 1].map(function (i) { return '<span>' + esc(bucketLabel(buckets[i], range)) + '</span>'; }).join('') : buckets.map(function (b) { return '<span>' + esc(bucketLabel(b, range)) + '</span>'; }).join('')) + '</div>';
+  }
+  // the short facts under the big number: the average, the peak, the top post, where readers are
+  function facts(j) {
+    var bs = j.buckets || [], all = bs.reduce(function (a, b) { return a + b.n; }, 0), unit = ST.range === 'day' ? 'hour' : ST.range === 'realtime' ? '5 minutes' : 'day';
+    var best = bs.reduce(function (a, x) { return x.n > a.n ? x : a; }, bs[0] || { n: 0 });
+    var tp = (j.top || []).filter(function (t) { return isPost(t.path); })[0], tl = tp ? pathLabel(tp.path) : null, c = (j.countries || [])[0], r = (j.refs || [])[0];
+    var f = function (cap, val, sub, ne) { return '<div class="sx-fact"><span class="cap">' + cap + '</span><b' + (ne ? ' class="ne"' : '') + '>' + val + '</b><span class="s">' + sub + '</span></div>'; };
+    return '<div class="sx-facts">' +
+      f('Average', num(bs.length ? Math.round(all / bs.length) : 0), 'pages each ' + unit) +
+      f('Busiest ' + (unit === 'day' ? 'day' : 'time'), best && best.n ? esc(bucketLabel(best, ST.range)) : 'None yet', best && best.n ? num(best.n) + ' pages' : 'nothing counted') +
+      f('Top post', tl ? esc(tl.title) : 'None yet', tp ? num(tp.n) + ' reads' : 'no post opened', tl && tl.ne) +
+      f('Readers', c ? flag(c.code) + ' ' + esc(regionName(c.code)) : 'None yet', r ? 'mostly from ' + esc(r.host === '(direct)' || !r.host ? 'direct visits' : r.host) : 'no visits counted') + '</div>';
   }
   function meters(rows, color, label, lead) {
     var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1])), tot = rows.reduce(function (a, r) { return a + r.n; }, 0) || 1;
@@ -408,7 +445,7 @@
     var v = heroVals(ST.pick);
     return '<div class="sx">' + head +
       '<section class="card sx-hero"><div class="sx-toprow"><div><div class="cap" id="sx-cap">' + esc(v.cap) + '</div><div class="sx-big" id="sx-big">' + num(v.all) + '</div></div>' + allTime + '</div><div class="sx-sub" id="sx-sub">' + v.sub + '</div>' +
-      chart(j.buckets, ST.range) + '<div id="sx-mix">' + splitHtml(v) + '</div>' +
+      facts(j) + chart(j.buckets, ST.range) + '<div id="sx-mix">' + splitHtml(v) + '</div>' +
       '<div class="sx-foot"><span>These count pages opened, not people.</span><button type="button" class="sx-link" id="st-table" aria-pressed="' + ST.table + '">' + (ST.table ? 'Show the chart' : 'Show as a table') + '</button></div></section>' +
       liveStrip() +
       '<div class="grid2"><section class="card"><div class="sx-ch"><h2>Most read</h2>' + seg('stop', ST.top, [['posts', 'Posts'], ['pages', 'Pages and lists']]) + '</div><div class="sx-tops">' + topList(j) + '</div></section>' +
@@ -661,8 +698,9 @@
       if (window.KComments) window.KComments.count(kcCtx());
       // today's readers, from the same counts the Stats tab uses
       fetch('/api/stats?range=day', { headers: headers }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-        if (!s || !s.buckets) { S.readers = '–'; } else S.readers = s.buckets.reduce(function (a, b) { return a + (b.n || 0); }, 0).toLocaleString();
-        var el = document.getElementById('readers'); if (el) el.textContent = S.readers;
+        if (!s || !s.buckets) { S.readers = '–'; } else { S.readers = s.buckets.reduce(function (a, b) { return a + (b.n || 0); }, 0).toLocaleString(); HL.day = s; }
+        var box = document.getElementById('home-today'); if (box && HL.day) box.outerHTML = todayBox(); else { var el = document.getElementById('readers'); if (el) el.textContent = S.readers; }
+        var tp = document.getElementById('home-top'); if (tp && HL.day) tp.outerHTML = topToday();
       }).catch(function () { S.readers = '–'; var el = document.getElementById('readers'); if (el) el.textContent = '–'; });
     }).catch(function (e) {
       app.innerHTML = '<div class="signin"><h1>Could not load</h1><p class="err">' + esc(e.message) + '</p><p class="lead">The list is made when the site rebuilds. If this is the first time, rebuild the site once.</p><a class="btn" href="/admin/?old=1">Open the old editor</a></div>';

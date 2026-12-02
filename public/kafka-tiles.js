@@ -126,8 +126,7 @@
       var tiles = [].filter.call(strip.children, function (c) { return c.matches('article'); });
       var keep = tiles.filter(function (c) { var a = c.querySelector('a[href*="/20"]'); return !(a && seen[path(a.href)]); });
       if (keep.length < 6) return; /* never empty a strip */
-      tiles.forEach(function (c) { var a = c.querySelector('a[href*="/20"]'); c.classList.toggle('kq-dup', !!(a && seen[path(a.href)])); });
-      var h2 = hd.querySelector('h2'); if (h2 && lists > 5 && /^\s*Most recent\s*$/.test(h2.textContent)) h2.textContent = 'More posts';
+      tiles.forEach(function (c) { var a = c.querySelector('a[href*="/20"]'); if (a && seen[path(a.href)]) c.remove(); });
     });
   }
 

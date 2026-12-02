@@ -483,7 +483,7 @@
       c('Countries', num(e.countries || 0), 'reached so far') +
       c('Comments', cm ? num(cm.approved || 0) : '0', cm ? num(cm.pending || 0) + ' waiting for you' : 'none yet') +
       c('Shares', '—', 'not counted yet', 'off') +
-      c('Subscribers', '—', 'not counted yet', 'off') + '</div></section>';
+      c('Subscribers', '—', 'the list is kept at follow.it', 'off') + '</div></section>';
   }
   function panel(title, note, body) { return '<section class="card sx-panel"><div class="sx-ch"><h2>' + title + '</h2><span class="sx-when">' + esc(note || WORD[ST.range]) + '</span></div>' + body + '</section>'; }
   function stats() {

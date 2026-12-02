@@ -73,7 +73,7 @@ const entry = (p, full) => {
     { rel: 'alternate', type: 'text/html', href: p.href, title: p.title },
   ];
   e.author = AUTHOR;
-  const t = thumb(p.tileImage || p.featuredImage);
+  const t = thumb(p.tileImage) || thumb(p.featuredImage);
   if (t) e.media$thumbnail = { xmlns$media: 'http://search.yahoo.com/mrss/', url: t, height: '72', width: '72' };
   e.thr$total = { $t: String(n) };
   return e;

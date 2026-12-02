@@ -42,8 +42,11 @@
   function titleOf(h) {
     if (h.matches('a.kser-row')) { var nm = h.querySelector('.nm'); return clean(nm && nm.textContent); }
     var a = h.querySelector('a.tt, :scope>h2 a'); if (!a) return '';
-    var m = a.querySelector('.kt-m'); var t = clean((m || a).textContent).replace(/[:：]\s*$/, '');
-    return t;
+    /* the whole title: main part and subtitle part, as the post names itself */
+    var m = a.querySelector('.kt-m'), sb = a.querySelector('.kt-s');
+    if (!m) return clean(a.textContent);
+    var t = clean(m.textContent).replace(/[:：]\s*$/, ''), u = clean(sb && sb.textContent);
+    return u ? t + ': ' + u : t;
   }
 
   function panel(h, text) {

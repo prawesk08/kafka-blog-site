@@ -27,7 +27,7 @@
 :root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) .three .col ol.klist>li.kq-nosub>div:not(.kx-pn){align-self:center!important}
 
 /* ---------- series pages: one row layout for every language ---------- */
-:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) .static-page ol.kser-items>li.kq-srow,:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow{background:linear-gradient(rgba(255,253,249,.6),rgba(255,253,249,.6)),var(--kbg,none) center/cover no-repeat!important;min-height:86px!important;box-sizing:border-box!important}
+:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) .static-page ol.kser-items>li.kq-srow,:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow{background:linear-gradient(rgba(255,253,249,.78),rgba(255,253,249,.78)),var(--kbg,none) center/cover no-repeat!important;min-height:86px!important;box-sizing:border-box!important}
 :root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow::before{opacity:.5!important}
 /* the description line under the subtitle is in the hover panel now; rows stay three lines tall at most */
 :root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow>p.kq-dek:not(.kt-sub){display:none!important}
@@ -36,11 +36,11 @@
 :root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow>h2{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important}
 /* the part number sits beside the photo in gold, not on top of it */
 :root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow{padding-left:34px!important}
-:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow>.kser-n{position:absolute!important;left:8px!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translateY(-50%)!important;width:20px!important;text-align:center!important;background:none!important;box-shadow:none!important;border:0!important;color:#b8913f!important;font:700 15px/1 Fraunces,Georgia,serif!important;height:auto!important;min-width:0!important;padding:0!important;z-index:2!important}
+:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow>.kser-n{position:absolute!important;left:8px!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translateY(-50%)!important;grid-area:auto!important;margin:0!important;width:20px!important;text-align:center!important;background:none!important;box-shadow:none!important;border:0!important;color:#b8913f!important;font:700 15px/1 Fraunces,Georgia,serif!important;height:auto!important;min-width:0!important;padding:0!important;z-index:2!important}
 /* the "In English" / "नेपालीमा" line: the translate button already does this job */
 :root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow.kq-hastr .kser-ne{display:none!important}
 /* every row keeps a slot for the translate button, so the listen and film buttons line up */
-:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) .kser-acts>.kq-slot{visibility:hidden!important;pointer-events:none!important;display:inline-flex!important}
+:root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) .kser-acts>.kq-slot{visibility:hidden!important;pointer-events:none!important;display:inline-flex!important;width:48px!important;min-width:48px!important}
 /* the listen / translate / film buttons stay on top of the panel and keep working; the Read button sits just left of them */
 :root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow>.kser-acts{position:relative!important;z-index:7!important}
 :root:not(#kq1):not(#kq2):not(#kq3):not(#kq4):not(#kq5) ol.kser-items>li.kq-srow>.kq-pn{padding-right:146px!important;padding-left:34px!important}

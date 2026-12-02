@@ -52,3 +52,5 @@ html body section.comments-box#comments>h2::after,html body section.comments-box
   .comments-box .kc-row{grid-column:1}
   .comments-box .kc-row button{width:100%}
 }
+/* the search button under the post matches: dark ink with gold text, not red */
+html body nav.postnav .postnav-search button{background:#2b211c!important;color:#f3d89a!important;border-color:#2b211c!important}

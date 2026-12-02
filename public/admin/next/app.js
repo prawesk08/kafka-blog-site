@@ -468,6 +468,23 @@
     var best = rows.reduce(function (a, x) { return x.n > a.n ? x : a; }, rows[0]);
     return panel('Days of the week', best.n ? 'Most on ' + names[best.d] + 's' : '', meters(rows, '#7c3aed', function (r) { return names[r.d]; }));
   }
+  // everything since counting began; fills the last corner, or runs full width when the corner is taken
+  function everCard(j, wide) {
+    var e = j.ever; if (!e) return '';
+    var since = j.since ? new Date(j.since + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    var tl = e.top ? pathLabel(e.top.path) : null, nEn = D.posts.filter(function (p) { return p.lang !== 'ne'; }).length;
+    var c = function (cap, val, sub, cls) { return '<div class="sx-ev' + (cls ? ' ' + cls : '') + '"><span class="cap">' + cap + '</span><b>' + val + '</b><span class="s">' + sub + '</span></div>'; };
+    var cm = e.comments;
+    return '<section class="card sx-panel sx-ever' + (wide ? ' wide' : '') + '"><div class="sx-ch"><h2>All time</h2><span class="sx-when">' + esc(since ? 'since ' + since : 'since counting began') + '</span></div><div class="sx-evs">' +
+      c('Pages read', num(j.total || 0), num(e.days ? Math.round((j.total || 0) / e.days) : 0) + ' a day over ' + num(e.days) + ' days') +
+      c('Best day', e.best ? esc(new Date(e.best.day + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : 'None yet', e.best ? num(e.best.n) + ' pages' : 'nothing counted') +
+      c('Posts read', num(e.postsN || 0) + ' of ' + num(D.posts.length), num(nEn) + ' English, ' + num(D.posts.length - nEn) + ' नेपाली') +
+      c('Most read post', tl ? esc(tl.title) : 'None yet', e.top ? num(e.top.n) + ' reads' : 'no post opened', tl && tl.ne ? 'ne' : '') +
+      c('Countries', num(e.countries || 0), 'reached so far') +
+      c('Comments', cm ? num(cm.approved || 0) : '0', cm ? num(cm.pending || 0) + ' waiting for you' : 'none yet') +
+      c('Shares', '—', 'not counted yet', 'off') +
+      c('Subscribers', '—', 'not counted yet', 'off') + '</div></section>';
+  }
   function panel(title, note, body) { return '<section class="card sx-panel"><div class="sx-ch"><h2>' + title + '</h2><span class="sx-when">' + esc(note || WORD[ST.range]) + '</span></div>' + body + '</section>'; }
   function stats() {
     var RANGES = [['realtime', 'Now'], ['day', '24 h'], ['week', '7 days'], ['month', '30 days'], ['90d', '90 days']];
@@ -490,7 +507,7 @@
       panel('Countries', '', meters((j.countries || []).slice(0, 8), '#0d9488', function (r) { return regionName(r.code); }, function (r) { return flag(r.code); })) +
       panel('Devices', '', meters(j.devices || [], '#0ea5e9', function (r) { return devName(r.kind); })) +
       panel('Searched on the site', ST.range === 'realtime' ? 'today' : '', meters((j.terms || []).slice(0, 8), '#d97706', function (r) { return r.term; })) +
-      hoursCard(j) + weekdaysCard(j) + '</div>' +
+      hoursCard(j) + weekdaysCard(j) + everCard(j, ST.range !== 'day' && ST.range !== 'week') + '</div>' +
       '<p class="foot">Every tile follows the period picked at the top. Listening and film counts are not collected yet. Times are in your own time zone.</p></div>';
   }
 

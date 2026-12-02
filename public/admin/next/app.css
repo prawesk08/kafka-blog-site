@@ -602,3 +602,17 @@ body { background: transparent; min-height: 100vh; }
 }
 @media (max-width: 900px) { .sx-head { max-width: 100%; } .sx-head .seg { width: 100%; } .sx-head .seg button { flex: 1 1 0; min-width: 0; padding: 0 4px; } }
 @media (max-width: 900px) { body { overflow-x: clip; } }
+
+/* Stats: the all-time tile */
+.sx-ever.wide { grid-column: 1 / -1; }
+.sx-evs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sx-ever.wide .sx-evs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sx-ev { display: grid; gap: 1px; padding: 12px 14px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); min-width: 0; }
+.sx-evs .sx-ev:nth-child(odd) { border-left: 0; padding-left: 0; }
+.sx-ever.wide .sx-ev:nth-child(odd) { border-left: 1px solid var(--line); padding-left: 14px; } .sx-ever.wide .sx-ev:nth-child(4n+1) { border-left: 0; padding-left: 0; }
+.sx-ev .cap { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.sx-ev b { font: 700 19px/1.3 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-ev.ne b { font: 600 16px/1.6 var(--ne); }
+.sx-ev .s { font: 400 12px var(--sans); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-ev.off b, .sx-ev.off .s { color: #94a3b8; }
+@media (max-width: 900px) { .sx-ever.wide .sx-evs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sx-ever.wide .sx-ev:nth-child(odd) { border-left: 0; padding-left: 0; } .sx-ev b { font-size: 17px; } }

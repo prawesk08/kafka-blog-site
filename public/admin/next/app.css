@@ -601,3 +601,4 @@ body { background: transparent; min-height: 100vh; }
   .sx-hrs { height: 120px; gap: 2px; }
 }
 @media (max-width: 900px) { .sx-head { max-width: 100%; } .sx-head .seg { width: 100%; } .sx-head .seg button { flex: 1 1 0; min-width: 0; padding: 0 4px; } }
+@media (max-width: 900px) { body { overflow-x: clip; } }

@@ -508,6 +508,7 @@
     document.title = (r === 'posts' ? 'Posts' : r === 'media' ? 'Media' : r === 'stats' ? 'Stats' : r === 'comments' ? 'Comments' : 'Home') + ' · Kafkaintherun admin';
     if (r === 'comments' && window.KComments) window.KComments.mount(document.getElementById('kc-root'), kcCtx());
     window.scrollTo(0, y);
+    if (window.KMithila) window.KMithila({ posts: 'tree', media: 'peacock', stats: 'sun', comments: 'elephant' }[r] || 'kohbar');
     statsWatch(r === 'stats');
     homeWatch(r === '' || r === 'home');
     if (focus) { var el = document.getElementById(focus); if (el) { el.focus(); var v = el.value; el.value = ''; el.value = v; } }

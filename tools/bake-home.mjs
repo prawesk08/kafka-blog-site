@@ -5,8 +5,8 @@
 // (one copy for phones, one for wide screens) to src/data/baked-home.json. The next site build puts that ready-made
 // block straight into the page; the scripts then pick it up instead of building it again.
 //
-//   node tools/bake-home.mjs                      -> reads https://www.kafka.blog/?kbake=0
-//   BAKE_LOCAL=1 ASSETS_DIR=../kafka-blog-assests node tools/bake-home.mjs   -> reads ./dist through the Worker code
+//   node tools/bake-home.mjs                      -> reads https://www.kafka.blog/?kbake=0 (GitHub's machines get a bot check there)
+//   BAKE_LOCAL=1 ASSETS_DIR=../kafka-blog-assests node tools/bake-home.mjs   -> reads ./dist through the Worker code (what the job does)
 //
 // The saved file carries a "key" (a fingerprint of the posts, read from the page's kbake-key meta). The build only uses the
 // block when the key still matches the posts being built, so a stale copy is never shown: the page just falls back to building it in the browser.
@@ -89,6 +89,17 @@ function grab() {
 // on what the pictures show, so each one is answered with a small blank picture here; readers' browsers load the real ones.
 const BLANK = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAEklEQVR4nGP48uHVf2TMQFAAAIrXLZ3GN+KnAAAAAElFTkSuQmCC', 'base64');
 const blankPictures = (ctx) => ctx.route(/^https:\/\/img\.kafka\.blog\//, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: BLANK }));
+// Local run: the site comes from ./dist, the theme scripts from ASSETS_DIR, and nothing else off-site is fetched.
+async function localRoutes(ctx, origin) {
+  await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });
+  await ctx.route(/^https:\/\/assets\.kafka\.blog\//, async (r) => {
+    const f = ASSETS_DIR && (await fileRes(ASSETS_DIR, new URL(r.request().url()).pathname));
+    if (!f) return r.abort();
+    r.fulfill({ status: 200, contentType: f.headers.get('content-type'), body: Buffer.from(await f.arrayBuffer()) });
+  });
+  // web fonts are let through so text is measured in the real typefaces; everything else off-site is left out
+  await ctx.route(/^https:\/\/(?!assets\.kafka\.blog|www\.kafka\.blog|kafka\.blog|fonts\.googleapis\.com|fonts\.gstatic\.com)/, (r) => r.abort());
+}
 const browser = await chromium.launch();
 let srv = null;
 try {
@@ -104,15 +115,7 @@ try {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 2, timezoneId: 'America/New_York' });
       // a returning reader with no language chosen: no "New here?" box, the All list
       await ctx.addInitScript(() => { try { localStorage.setItem('kafka-seen', '1'); localStorage.setItem('k_me', '1'); } catch (e) {} });
-      if (LOCAL) {
-        await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });
-        await ctx.route(/^https:\/\/assets\.kafka\.blog\//, async (r) => {
-          const f = ASSETS_DIR && (await fileRes(ASSETS_DIR, new URL(r.request().url()).pathname));
-          if (!f) return r.abort();
-          r.fulfill({ status: 200, contentType: f.headers.get('content-type'), body: Buffer.from(await f.arrayBuffer()) });
-        });
-        await ctx.route(/^https:\/\/(?!assets\.kafka\.blog|www\.kafka\.blog|kafka\.blog)/, (r) => r.abort());
-      }
+      if (LOCAL) await localRoutes(ctx, origin);
       await blankPictures(ctx);
       const page = await ctx.newPage();
       const bad = [];
@@ -149,7 +152,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2, timezoneId: 'America/New_York' });
     await ctx.addInitScript(() => { try { localStorage.setItem('k_me', '1'); } catch (e) {} });
     await blankPictures(ctx);
-    if (LOCAL) await ctx.route(/^https:\/\/(www\.)?kafka\.blog\//, async (r) => { const u = new URL(r.request().url()); const x = await fetch(origin + u.pathname + u.search); r.fulfill({ status: x.status, contentType: x.headers.get('content-type') || 'text/html', body: Buffer.from(await x.arrayBuffer()) }); });
+    if (LOCAL) await localRoutes(ctx, origin);
     const page = await ctx.newPage();
     await page.goto(origin + '/?kbake=0', { waitUntil: 'load', timeout: 60000 });
     out.welcome = '';

@@ -132,12 +132,20 @@
     });
   }
 
-  /* phone: the row nearest the middle of the screen shows its panel */
-  var io = null;
+  /* phone: only the row nearest the middle of the screen shows its panel */
+  var io = null, near = [], tick = 0;
+  function pick() {
+    tick = 0; var mid = innerHeight / 2, best = null, bd = 1e9;
+    near.forEach(function (h) { var r = h.getBoundingClientRect(); var d = Math.abs(r.top + r.height / 2 - mid); if (d < bd && r.top < mid + 40 && r.bottom > mid - 40) { bd = d; best = h; } });
+    [].forEach.call(document.querySelectorAll('.kq-auto'), function (h) { if (h !== best) h.classList.remove('kq-auto'); });
+    if (best) best.classList.add('kq-auto');
+  }
   if (touch && 'IntersectionObserver' in window) {
     io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { e.target.classList.toggle('kq-auto', e.isIntersecting); });
-    }, { rootMargin: '-46% 0px -46% 0px', threshold: 0 });
+      es.forEach(function (e) { var i = near.indexOf(e.target); if (e.isIntersecting) { if (i < 0) near.push(e.target); } else if (i >= 0) near.splice(i, 1); });
+      pick();
+    }, { rootMargin: '-30% 0px -30% 0px', threshold: 0 });
+    addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(pick); }, { passive: true });
   }
 
   /* one click or tap anywhere on a row opens it. Runs before the older handlers, which wanted a first tap to open the panel. */

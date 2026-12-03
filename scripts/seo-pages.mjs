@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const ITEM_RE = /^\/p\/(album|song|book|movie|show)-/;
+export const ITEM_RE = /^\/p\/(album|song|book|movie|show|artist)-/;
 export const NOINDEX = new Set(['/p/x-feed.html']);
 const AUTHOR = { '@type': 'Person', name: 'बासभ', alternateName: 'Basava', url: 'https://www.kafka.blog/p/about.html' };
 
@@ -58,8 +58,8 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
       const ids = Object.fromEntries([...(head.match(/var IDS=\{([^}]*)\}/) || ['', ''])[1].matchAll(/"?([\w-]+)"?:"([\w-]+)"/g)].map((m) => [m[1], m[2]]));
       const pg = p.path.slice(3, -5);
       const PG = { history: 'history', 'roman-britannia': 'history', sumer: 'history', science: 'science', 'biology-and-cancer': 'science', organisms: 'science', literature: 'poetry', 'nepali-kavita': 'poetry', 'poems-in-english': 'poetry', letters: 'letters', stories: 'stories', photos: 'photos', 'watch-and-listen': 'series', about: 'home', books: 'books', movies: 'movies', series: 'series', songs: 'songs' };
-      const it = pg.match(/^(song|album|book|movie|show)-/);
-      const key = PG[pg] || (it ? { song: 'songs', album: 'songs', book: 'books', movie: 'movies', show: 'series' }[it[1]] : null);
+      const it = pg.match(/^(song|album|book|movie|show|artist)-/);
+      const key = PG[pg] || (it ? { song: 'songs', album: 'songs', artist: 'songs', book: 'books', movie: 'movies', show: 'series' }[it[1]] : null);
       if (key && ids[key]) {
         const u = (w) => `https://img.kafka.blog/googleusercontent.com/d/${ids[key]}=w${w}-rw`;
         add += `<link as="image" fetchpriority="high" href="${u(1000)}" media="(max-width: 700px)" rel="preload"><link as="image" href="${u(1400)}" media="(min-width: 701px)" rel="preload">`;
@@ -87,7 +87,8 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
         if (!item || g.some((x) => x['@type'] === 'WebPage')) return all;
         const url = item.url || p.href;
         if (!item['@id']) item['@id'] = url + '#item';
-        if (cover && !item.image) item.image = cover.src;
+        // an artist page shows one of their covers, which is a picture of the record, not of the artist
+        if (cover && !item.image && !/^\/p\/artist-/.test(p.path)) item.image = cover.src;
         if (!item.mainEntityOfPage) item.mainEntityOfPage = url;
         const crumbs = g.find((x) => x['@type'] === 'BreadcrumbList');
         if (crumbs && !crumbs['@id']) crumbs['@id'] = url + '#breadcrumb';

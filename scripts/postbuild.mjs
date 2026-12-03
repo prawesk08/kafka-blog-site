@@ -5,7 +5,7 @@ import path from 'node:path';
 import { posts, pages, SITE, BLOG, allLabels, plainText } from '../src/lib/site.js';
 import { buildMediaData } from './media-data.mjs';
 import { buildAdminIndex } from './admin-index.mjs';
-import { seoPages, itemCover, NOINDEX } from './seo-pages.mjs';
+import { seoPages, itemCover, NOINDEX, ITEM_RE } from './seo-pages.mjs';
 
 const OUT = 'dist';
 const w = (p, s) => { const f = path.join(OUT, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
@@ -128,13 +128,14 @@ w('feeds/_data/rss.xml', rss(posts.slice(0, 25)));
 // ---------- sitemaps (same shape as Blogger's) ----------
 // Real change dates: posts whose `updated` is only the Nov 20-22 2026 migration touch-up keep their publish date.
 const lastmod = (p) => { const u = new Date(p.updated), d = new Date(p.published || p.updated); const mig = u >= new Date('2026-11-20T00:00:00Z') && u < new Date('2026-11-23T00:00:00Z') && d < new Date('2026-11-20T00:00:00Z'); return (mig ? d : u).toISOString(); };
+const absUrl = (u) => { if (!u) return ''; try { const h = new URL(String(u).replace(/&amp;/g, '&'), SITE).href; return /^https?:\/\//.test(h) ? h : ''; } catch { return ''; } };
 // Images in each post (image sitemap extension): every <img> in the body, plus the cover image.
-const imgLocs = (p) => { const set = new Set(); for (const m of String(p.body || '').matchAll(/<img\b[^>]*?\ssrc=["']([^"']+)["']/gi)) { const u = m[1].replace(/&amp;/g, '&'); if (/^https?:\/\//.test(u)) set.add(u); } if (p.featuredImage) set.add(p.featuredImage); return [...set].slice(0, 1000); };
+const imgLocs = (p) => { const set = new Set(); for (const m of String(p.body || '').matchAll(/<img\b[^>]*?\ssrc=["']([^"']+)["']/gi)) { const u = absUrl(m[1]); if (u) set.add(u); } const fi = absUrl(p.featuredImage); if (fi) set.add(fi); return [...set].slice(0, 1000); };
 const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 w('sitemap.xml', `<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9' xmlns:image='http://www.google.com/schemas/sitemap-image/1.1'>${posts.map((p) => `<url><loc>${p.href}</loc><lastmod>${lastmod(p)}</lastmod>${imgLocs(p).map((u) => `<image:image><image:loc>${xmlEsc(u)}</image:loc></image:image>`).join('')}</url>`).join('')}</urlset>`);
 // Pages sitemap: home, section pages and every item page (album, song, book, movie, show) with its cover image.
 // Data-only pages (x-feed) stay out.
-const pageImg = (p) => { const c = itemCover(p.body); const u = c ? c.src : p.featuredImage; return u && /^https?:\/\//.test(u) ? u : ''; };
+const pageImg = (p) => { const c = itemCover(p.body); return absUrl(c ? c.src : p.featuredImage); };
 const sitePages = pages.filter((p) => !NOINDEX.has(p.path));
 w('sitemap-pages.xml', `<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9' xmlns:image='http://www.google.com/schemas/sitemap-image/1.1'><url><loc>${SITE}/</loc><lastmod>${new Date(Math.max(...posts.map((p) => Date.parse(p.updated)))).toISOString()}</lastmod></url>${sitePages.map((p) => `<url><loc>${p.href}</loc><lastmod>${new Date(p.updated).toISOString()}</lastmod>${pageImg(p) ? `<image:image><image:loc>${xmlEsc(pageImg(p))}</image:loc></image:image>` : ''}</url>`).join('')}</urlset>`);
 w('robots.txt', `User-agent: Mediapartners-Google\nDisallow: \n\nUser-agent: *\nDisallow: /search\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-pages.xml\nSitemap: https://assets.kafka.blog/video-sitemap.xml\n`);
@@ -165,14 +166,28 @@ for (const p of [...posts, ...pages]) {
   if (!fs.existsSync(f)) continue;
   let h = fs.readFileSync(f, 'utf8');
   const o = h;
-  if (p.lang === 'ne' || DEV.test(p.title)) {
+  const isItemPage = ITEM_RE.test(p.path || '');
+  const bodyPlain = isItemPage ? plainText(p.body || '') : '';
+  const isNePage = isItemPage
+    ? (bodyPlain.match(/[\u0900-\u097F]/g) || []).length > (bodyPlain.match(/[A-Za-z]/g) || []).length
+    : (p.lang === 'ne' || DEV.test(p.title));
+  if (isNePage) {
     h = h.replace('<html lang="en">', '<html lang="ne">')
       .replace('<meta content="en_US" property="og:locale"><meta content="ne_NP" property="og:locale:alternate">', '<meta content="ne_NP" property="og:locale"><meta content="en_US" property="og:locale:alternate">');
     if (h !== o) nLang++;
   }
+  const HUB_PAGES = new Set(['/p/biology-and-cancer.html', '/p/books.html', '/p/literature.html', '/p/movies.html', '/p/nepali-kavita.html', '/p/organisms.html', '/p/roman-britannia.html', '/p/series.html', '/p/songs.html', '/p/stories.html', '/p/sumer.html', '/p/watch-and-listen.html']);
   if (p.type === 'PAGE' || pages.includes(p)) {
+    const isHub = HUB_PAGES.has(p.path);
+    const ogImg = (h.match(/<meta content="([^"]+)" property="og:image"/) || [])[1] || '';
     if (!h.includes('<script type="application/ld+json">')) {
-      const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: p.title, url: p.href, inLanguage: p.lang === 'ne' || DEV.test(p.title) ? 'ne' : 'en', isPartOf: { '@type': 'WebSite', name: BLOG.title, url: SITE + '/' } };
+      const ld = { '@context': 'https://schema.org', '@type': isHub ? 'CollectionPage' : 'WebPage', name: p.title, url: p.href, inLanguage: isNePage ? 'ne' : 'en', isPartOf: { '@type': 'WebSite', name: BLOG.title, url: SITE + '/' } };
+      if (isHub && ogImg) ld.image = ogImg;
+      h = h.replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>`);
+      nLd++;
+    } else if (isHub && !h.includes('"CollectionPage"')) {
+      const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: p.title, url: p.href, inLanguage: isNePage ? 'ne' : 'en', isPartOf: { '@type': 'WebSite', name: BLOG.title, url: SITE + '/' } };
+      if (ogImg) ld.image = ogImg;
       h = h.replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>`);
       nLd++;
     }

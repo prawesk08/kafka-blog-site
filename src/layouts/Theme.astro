@@ -276,6 +276,7 @@ html.k-redirecting::after{content:'Taking you to the piece\2026';visibility:visi
 <meta content="@naharchowck" name="twitter:creator">
 {(D.view.isArchive) ? (<Fragment><meta content="noindex,follow" name="robots"></Fragment>) : null}
 {(D.view.isSearch && !D.view.isLabelSearch) ? (<Fragment><meta content="noindex,follow" name="robots"></Fragment>) : null}
+{(D.view.isLabelSearch && /^(lang-|pair-|top$|pinned$)/i.test(String(D.view.search.label || ''))) ? (<Fragment><meta content="noindex,follow" name="robots"></Fragment>) : null}
 <script is:inline>//
 window.kafkaLd=function(el){try{if(!el||el.type!=="text/x-kafka-ld")return;var t=el.textContent.replace(/\\x([0-9a-fA-F]{2})/g,"\\u00$1");var o=JSON.parse(t),ta=document.createElement("textarea");var fix=function(v){if(typeof v==="string"){if(v.indexOf("&")>-1){ta.innerHTML=v;v=ta.value}return v.replace(/\s+/g," ").trim()}if(Object.prototype.toString.call(v)==="[object Array]"){var a=[];for(var i=0;i<v.length;i++){var x=fix(v[i]);if(x!=="")a.push(x)}return a}if(v&&typeof v==="object"){for(var k in v){if(v.hasOwnProperty(k)){var y=fix(v[k]);if(y===""||y==null)delete v[k];else v[k]=y}}}return v};o=fix(o);if(o["@type"]==="BlogPosting"){if(!o.inLanguage)o.inLanguage=/[\u0900-\u097F]/.test(o.headline||"")?"ne":"en";if(o.keywords)o.keywords=o.keywords.replace(/\s*,\s*/g,", ");if(!o.image){var im=document.querySelector('meta[property="og:image"]');if(im&&im.content)o.image=im.content}}var s=document.createElement("script");s.type="application/ld+json";s.text=JSON.stringify(o);el.parentNode.insertBefore(s,el.nextSibling)}catch(e){}};
 
@@ -523,7 +524,7 @@ if(w)w.remove();if(p)p.remove()})();
 <footer class="footer">
   <nav aria-label="Page end" class="kendnav"><a aria-label="Home" class="kend-home" href="/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"></path></svg><span>Home</span></a><button aria-label="Back to top" class="kend-top" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path></svg><span>Back to top</span></button></nav>
   <div aria-hidden="true" class="foot-doodles"><img alt="" data-doodle="moon"><img alt="" data-doodle="woman"><img alt="" data-doodle="tea"></div>
-  <div class="foot-line"><span>Kafkaintherun, by <span lang="ne">बासभ</span></span><span><a href="https://x.com/naharchowck">X</a><a href="https://www.instagram.com/naharchowck/">Instagram</a><a class="rss-link" href="https://feedly.com/i/subscription/feed%2Fhttps%3A%2F%2Fwww.kafka.blog%2Ffeeds%2Fposts%2Fdefault" rel="noopener" target="_blank" title="Follow in a feed reader">RSS</a></span></div>
+  <div class="foot-line"><span>Kafkaintherun, by <span lang="ne">बासभ</span></span><span><a href="/p/about.html">About</a><a href="/p/literature.html">Literature</a><a href="https://x.com/naharchowck">X</a><a href="https://www.instagram.com/naharchowck/">Instagram</a><a class="rss-link" href="https://feedly.com/i/subscription/feed%2Fhttps%3A%2F%2Fwww.kafka.blog%2Ffeeds%2Fposts%2Fdefault" rel="noopener" target="_blank" title="Follow in a feed reader">RSS</a></span></div>
 </footer>
 
 <script is:inline>//

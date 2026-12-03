@@ -151,7 +151,7 @@
           b.onclick = function () { draw(el, b.dataset.r); };
         });
         if (range === 'realtime') {
-          rtTimer = setInterval(function () { if (panel) draw(el, 'realtime'); }, 30000);
+          rtTimer = setInterval(function () { if (panel) draw(el, 'realtime'); }, 60000);
         }
       })
       .catch(function () {

@@ -159,7 +159,7 @@
       var el = document.getElementById('readers'); if (el && changed) el.classList.add('flash');
     }).catch(function () {});
     // a new build (a post went live, from here or anywhere): refresh the lists without a reload
-    if (++HL.tick % 3 === 0) fetch('/_admin/build.json', { headers: authH(), cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (b) {
+    if (++HL.tick % 2 === 0) fetch('/_admin/build.json', { headers: authH(), cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (b) {
       if (b && D && b.built && b.built !== D.built && PUB.state !== 'building') reloadIndex();
     }).catch(function () {});
   }
@@ -167,7 +167,7 @@
     if (on === HL.on) return;
     HL.on = on; clearInterval(HL.timer);
     if (!on) return;
-    homeTick(); HL.timer = setInterval(homeTick, 20000);
+    homeTick(); HL.timer = setInterval(homeTick, 60000);
   }
 
   // ---------- Posts and pages ----------
@@ -285,7 +285,7 @@
     return { title: path };
   };
   function statsFetch(range) {
-    return fetch('/api/stats?range=' + range, { headers: authH(), cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? 'Your sign-in has expired. Reload and sign in again.' : 'The counts could not be read (' + r.status + ').'); return r.json(); });
+    return fetch('/api/stats?range=' + range, { headers: authH(), cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? 'Your sign-in has expired. Reload and sign in again.' : r.status === 503 ? 'The counting database has used up today\'s free reads. The numbers come back at midnight UTC.' : 'The counts could not be read (' + r.status + ').'); return r.json(); });
   }
   function statsLoad() {
     var want = ST.range; ST.err = '';
@@ -295,7 +295,7 @@
       if (ST.on) render(true);
     }).catch(function (e) { ST.err = e.message; if (ST.on) render(true); });
   }
-  // while the page is open: the counter and "reading right now" refresh every 20 seconds from the light, last-half-hour call
+  // while the page is open: the counter and "reading right now" refresh every minute from the light, last-half-hour call
   function statsWatch(on) {
     if (on === ST.on) { if (on) roll(); return; }
     ST.on = on; clearInterval(ST.timer);
@@ -310,7 +310,7 @@
         roll(); var el = document.getElementById('st-live'); if (el) el.outerHTML = liveStrip();
         var tl = document.querySelector('.sx-tiles'); if (tl) tl.outerHTML = spanTiles(ST.data);
       }).catch(function () {});
-    }, 20000);
+    }, 60000);
   }
   // the rolling counter: one column of 0 to 9 per digit, slid to the right number
   function odo(n) {

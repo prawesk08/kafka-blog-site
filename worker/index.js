@@ -476,38 +476,177 @@ function splitByLang(rows, langs, keyName) {
   return out;
 }
 
+// The Stats tab polls this every minute or so, and the all-time numbers add up every row of the views table.
+// Read fresh each time, that used up D1's free 5 million rows a day (Dec 3: every count then failed with a 500).
+// So each answer is kept for a short while (STATS_TTL seconds per range) in Cloudflare's cache, and the
+// all-time block (total, since, the period tiles, "ever") is worked out at most once every 10 minutes.
+const STATS_TTL = { realtime: 45, hour: 60, day: 300, week: 600, month: 600, '90d': 900 };
+const STATS_MEM = new Map();
+let STATS_BASE = null;
 async function stats(env, request, url) {
   const h = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
   if (!(await allowed(request))) return new Response('{"error":"not allowed"}', { status: 401, headers: h });
   if (!env.DB) return new Response('{"error":"no database"}', { status: 500, headers: h });
-  await ensureStatsSchema(env.DB);
 
-  const nowMs = Date.now();
-  const nowSec = Math.floor(nowMs / 1000);
   const rawRange = (url.searchParams.get('range') || '').toLowerCase();
   const legacyDays = +url.searchParams.get('days');
   const range = ['realtime', 'hour', 'day', 'week', 'month', '90d'].includes(rawRange)
     ? rawRange
     : (legacyDays === 7 ? 'week' : legacyDays === 90 ? '90d' : legacyDays === 1 ? 'day' : 'month');
+  const ttl = STATS_TTL[range] || 300;
+  const fresh = url.searchParams.has('fresh');
 
-  const [liveCountR, liveFeedR, firstR, totalR] = await env.DB.batch([
+  // 1) this copy of the Worker answered the same question a moment ago
+  const mem = STATS_MEM.get(range);
+  if (!fresh && mem && mem.until > Date.now()) return new Response(mem.body, { headers: { ...h, 'X-Stats-Cache': 'mem' } });
+  // 2) another copy did, in this Cloudflare location
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request('https://kafka.blog/__stats_cache/' + range);
+  if (!fresh && cache) {
+    try {
+      const c = await cache.match(key);
+      if (c) {
+        const body = await c.text();
+        STATS_MEM.set(range, { body, until: Date.now() + ttl * 1000 });
+        return new Response(body, { headers: { ...h, 'X-Stats-Cache': 'edge' } });
+      }
+    } catch {}
+  }
+  // 3) read the database
+  let body;
+  try {
+    body = JSON.stringify(await statsRead(env, url, range, fresh));
+  } catch (e) {
+    // over the daily limit, or the database is briefly unreachable: show the last numbers we had rather than nothing
+    if (mem) return new Response(mem.body, { headers: { ...h, 'X-Stats-Cache': 'stale' } });
+    const limit = /row read limit|exceeded/i.test(String(e && e.message));
+    return new Response(JSON.stringify({ error: limit ? 'daily-limit' : 'db' }), { status: limit ? 503 : 500, headers: h });
+  }
+  STATS_MEM.set(range, { body, until: Date.now() + ttl * 1000 });
+  if (cache) {
+    try { await cache.put(key, new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=' + ttl } })); } catch {}
+  }
+  return new Response(body, { headers: { ...h, 'X-Stats-Cache': 'miss' } });
+}
+
+async function statsRead(env, url, range, fresh) {
+  await ensureStatsSchema(env.DB);
+  const nowMs = Date.now();
+  const nowSec = Math.floor(nowMs / 1000);
+
+  const [liveCountR, liveFeedR] = await env.DB.batch([
     env.DB.prepare('SELECT COUNT(*) AS n FROM rt_hits WHERE ts >= ?1').bind(nowSec - 300),
     env.DB.prepare('SELECT ts, path, country, host, device FROM rt_hits WHERE ts >= ?1 ORDER BY ts DESC LIMIT 12').bind(nowSec - 1800),
-    env.DB.prepare('SELECT MIN(day) AS d FROM views'),
-    env.DB.prepare('SELECT SUM(n) AS n FROM views'),
   ]);
-  // every page read since counting began (the new admin's rolling counter)
-  const total = (totalR.results[0] && totalR.results[0].n) || 0;
   const langs = await langMap(env, url);
   const liveNow = (liveCountR.results[0] && liveCountR.results[0].n) || 0;
   const liveFeed = liveFeedR.results || [];
-  const since = (firstR.results[0] && firstR.results[0].d) || null;
   // how many different pages, and how many different posts, were opened in the rows of one period
   const distinct = (rows) => {
     const seen = new Set(), posts = new Set();
     for (const r of rows || []) { const p = String(r.path || '').split(/[?#]/)[0]; seen.add(p); if (langs[p]) posts.add(p); }
     return { pagesN: seen.size, postsN: posts.size };
   };
+  if (fresh || !STATS_BASE || STATS_BASE.until < nowMs) {
+    STATS_BASE = { data: await statsBase(env, nowMs, langs, distinct), until: nowMs + 600000 };
+  }
+  const { since, total, spans, ever } = STATS_BASE.data;
+
+  if (range === 'realtime' || range === 'hour') {
+    const windowSec = range === 'realtime' ? 1800 : 3600;
+    const stepSec = range === 'realtime' ? 300 : 600;
+    const cutoff = nowSec - windowSec;
+    const [rowsR, topR, refsR, countriesR, devicesR, termsR] = await env.DB.batch([
+      env.DB.prepare('SELECT CAST(((ts - ?1) / ?2) AS INTEGER) AS b, path, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY b, path').bind(cutoff, stepSec),
+      env.DB.prepare('SELECT path, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY path ORDER BY n DESC LIMIT 40').bind(cutoff),
+      env.DB.prepare('SELECT host, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY host ORDER BY n DESC LIMIT 12').bind(cutoff),
+      env.DB.prepare('SELECT country AS code, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY country ORDER BY n DESC LIMIT 15').bind(cutoff),
+      env.DB.prepare('SELECT device AS kind, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY device ORDER BY n DESC').bind(cutoff),
+      env.DB.prepare('SELECT term, SUM(n) AS n FROM search_terms WHERE day = ?1 GROUP BY term ORDER BY n DESC LIMIT 15').bind(new Date(nowMs).toISOString().slice(0, 10)),
+    ]);
+    const bucketCount = Math.floor(windowSec / stepSec);
+    const map = splitByLang(rowsR.results, langs, 'b');
+    const buckets = [];
+    for (let i = 0; i < bucketCount; i++) {
+      const minsAgo = Math.round(((bucketCount - 1 - i) * stepSec) / 60), o = map[i] || { n: 0, ne: 0, en: 0 };
+      buckets.push({ label: minsAgo === 0 ? 'Now' : `-${minsAgo}m`, n: o.n, ne: o.ne, en: o.en });
+    }
+    return ({
+      range, since, total, liveNow, liveFeed, buckets, spans, ever, ...distinct(rowsR.results),
+      top: topR.results || [], refs: refsR.results || [],
+      countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
+    });
+  }
+
+  if (range === 'day') {
+    const startHourMs = nowMs - 23 * 3600 * 1000;
+    const fromHour = new Date(startHourMs).toISOString().slice(0, 13);
+    const today = new Date(nowMs).toISOString().slice(0, 10);
+    const yesterday = new Date(nowMs - 86400000).toISOString().slice(0, 10);
+    const prevHour = new Date(startHourMs - 24 * 3600 * 1000).toISOString().slice(0, 13);
+    const [hourlyR, topR, refsR, countriesR, devicesR, termsR, prevR] = await env.DB.batch([
+      env.DB.prepare('SELECT hour, path, SUM(n) AS n FROM views_hourly WHERE hour >= ?1 GROUP BY hour, path').bind(fromHour),
+      env.DB.prepare('SELECT path, SUM(n) AS n FROM views_hourly WHERE hour >= ?1 GROUP BY path ORDER BY n DESC LIMIT 40').bind(fromHour),
+      env.DB.prepare('SELECT host, SUM(n) AS n FROM refs WHERE day >= ?1 GROUP BY host ORDER BY n DESC LIMIT 12').bind(yesterday),
+      env.DB.prepare('SELECT code, SUM(n) AS n FROM countries WHERE day >= ?1 GROUP BY code ORDER BY n DESC LIMIT 15').bind(yesterday),
+      env.DB.prepare('SELECT kind, SUM(n) AS n FROM devices WHERE day >= ?1 GROUP BY kind ORDER BY n DESC').bind(yesterday),
+      env.DB.prepare('SELECT term, SUM(n) AS n FROM search_terms WHERE day >= ?1 GROUP BY term ORDER BY n DESC LIMIT 15').bind(yesterday),
+      env.DB.prepare('SELECT SUM(n) AS n FROM views_hourly WHERE hour >= ?1 AND hour < ?2').bind(prevHour, fromHour),
+    ]);
+    const map = splitByLang(hourlyR.results, langs, 'hour');
+    const buckets = [];
+    for (let i = 0; i < 24; i++) {
+      const d = new Date(startHourMs + i * 3600 * 1000);
+      const key = d.toISOString().slice(0, 13), o = map[key] || { n: 0, ne: 0, en: 0 };
+      buckets.push({ label: key.slice(11, 13) + ':00', key, n: o.n, ne: o.ne, en: o.en });
+    }
+    return ({
+      range, from: today, since, total, prev: (prevR.results[0] && prevR.results[0].n) || 0, liveNow, liveFeed, buckets, spans, ever, ...distinct(hourlyR.results),
+      top: topR.results || [], refs: refsR.results || [],
+      countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
+    });
+  }
+
+  const days = range === 'week' ? 7 : range === '90d' ? 90 : 30;
+  const from = new Date(nowMs - (days - 1) * 86400000).toISOString().slice(0, 10);
+  const prevFrom = new Date(nowMs - (2 * days - 1) * 86400000).toISOString().slice(0, 10);
+  const [dayPathR, topR, refsR, countriesR, devicesR, termsR, prevR, hoursR] = await env.DB.batch([
+    env.DB.prepare('SELECT day, path, SUM(n) AS n FROM views WHERE day >= ?1 GROUP BY day, path').bind(from),
+    env.DB.prepare('SELECT path, SUM(n) AS n FROM views WHERE day >= ?1 GROUP BY path ORDER BY n DESC LIMIT 40').bind(from),
+    env.DB.prepare('SELECT host, SUM(n) AS n FROM refs WHERE day >= ?1 GROUP BY host ORDER BY n DESC LIMIT 12').bind(from),
+    env.DB.prepare('SELECT code, SUM(n) AS n FROM countries WHERE day >= ?1 GROUP BY code ORDER BY n DESC LIMIT 15').bind(from),
+    env.DB.prepare('SELECT kind, SUM(n) AS n FROM devices WHERE day >= ?1 GROUP BY kind ORDER BY n DESC').bind(from),
+    env.DB.prepare('SELECT term, SUM(n) AS n FROM search_terms WHERE day >= ?1 GROUP BY term ORDER BY n DESC LIMIT 15').bind(from),
+    env.DB.prepare('SELECT SUM(n) AS n FROM views WHERE day >= ?1 AND day < ?2').bind(prevFrom, from),
+    // pages read at each hour of the day (UTC), for the busiest hours tile
+    env.DB.prepare('SELECT substr(hour, 12, 2) AS h, SUM(n) AS n FROM views_hourly WHERE hour >= ?1 GROUP BY h').bind(from + 'T00'),
+  ]);
+  const map = splitByLang(dayPathR.results, langs, 'day');
+  const t0 = Date.parse(from);
+  const buckets = [];
+  for (let i = 0; i < days; i++) {
+    const k = new Date(t0 + i * 86400000).toISOString().slice(0, 10), o = map[k] || { n: 0, ne: 0, en: 0 };
+    buckets.push({ label: k.slice(5), key: k, n: o.n, ne: o.ne, en: o.en });
+  }
+  // counting began on `since`: a comparison with the days before only means something if they were counted too
+  const prev = since && since <= prevFrom ? ((prevR.results[0] && prevR.results[0].n) || 0) : null;
+  return ({
+    range, from, since, total, prev, liveNow, liveFeed, buckets, spans, ever, ...distinct(dayPathR.results), hours: hoursR.results || [],
+    daily: Object.keys(map).sort().map((day) => ({ day, n: map[day].n })),
+    top: topR.results || [], refs: refsR.results || [],
+    countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
+  });
+}
+
+// the all-time numbers and the period tiles: the heaviest reads, kept for 10 minutes (see STATS_BASE)
+async function statsBase(env, nowMs, langs, distinct) {
+  const [firstR, totalR] = await env.DB.batch([
+    env.DB.prepare('SELECT MIN(day) AS d FROM views'),
+    env.DB.prepare('SELECT SUM(n) AS n FROM views'),
+  ]);
+  // every page read since counting began (the new admin's rolling counter)
+  const total = (totalR.results[0] && totalR.results[0].n) || 0;
+  const since = (firstR.results[0] && firstR.results[0].d) || null;
   // the totals for every period at once, each with the period before it, for the tiles across the top
   const dayOf = (back) => new Date(nowMs - back * 86400000).toISOString().slice(0, 10);
   const hourOf = (back) => new Date(nowMs - back * 3600000).toISOString().slice(0, 13);
@@ -550,89 +689,5 @@ async function stats(env, request, url) {
     days: one(2).n || 0, best: one(1).day ? { day: one(1).day, n: one(1).n } : null,
     ...distinct(everPaths), top: everTop, countries: one(3).n || 0, searches: one(4).n || 0, comments: commentsN, signups: one(5).n || 0, signupsSince: one(5).d || null,
   };
-
-  if (range === 'realtime' || range === 'hour') {
-    const windowSec = range === 'realtime' ? 1800 : 3600;
-    const stepSec = range === 'realtime' ? 300 : 600;
-    const cutoff = nowSec - windowSec;
-    const [rowsR, topR, refsR, countriesR, devicesR, termsR] = await env.DB.batch([
-      env.DB.prepare('SELECT CAST(((ts - ?1) / ?2) AS INTEGER) AS b, path, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY b, path').bind(cutoff, stepSec),
-      env.DB.prepare('SELECT path, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY path ORDER BY n DESC LIMIT 40').bind(cutoff),
-      env.DB.prepare('SELECT host, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY host ORDER BY n DESC LIMIT 12').bind(cutoff),
-      env.DB.prepare('SELECT country AS code, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY country ORDER BY n DESC LIMIT 15').bind(cutoff),
-      env.DB.prepare('SELECT device AS kind, COUNT(*) AS n FROM rt_hits WHERE ts >= ?1 GROUP BY device ORDER BY n DESC').bind(cutoff),
-      env.DB.prepare('SELECT term, SUM(n) AS n FROM search_terms WHERE day = ?1 GROUP BY term ORDER BY n DESC LIMIT 15').bind(new Date(nowMs).toISOString().slice(0, 10)),
-    ]);
-    const bucketCount = Math.floor(windowSec / stepSec);
-    const map = splitByLang(rowsR.results, langs, 'b');
-    const buckets = [];
-    for (let i = 0; i < bucketCount; i++) {
-      const minsAgo = Math.round(((bucketCount - 1 - i) * stepSec) / 60), o = map[i] || { n: 0, ne: 0, en: 0 };
-      buckets.push({ label: minsAgo === 0 ? 'Now' : `-${minsAgo}m`, n: o.n, ne: o.ne, en: o.en });
-    }
-    return new Response(JSON.stringify({
-      range, since, total, liveNow, liveFeed, buckets, spans, ever, ...distinct(rowsR.results),
-      top: topR.results || [], refs: refsR.results || [],
-      countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
-    }), { headers: h });
-  }
-
-  if (range === 'day') {
-    const startHourMs = nowMs - 23 * 3600 * 1000;
-    const fromHour = new Date(startHourMs).toISOString().slice(0, 13);
-    const today = new Date(nowMs).toISOString().slice(0, 10);
-    const yesterday = new Date(nowMs - 86400000).toISOString().slice(0, 10);
-    const prevHour = new Date(startHourMs - 24 * 3600 * 1000).toISOString().slice(0, 13);
-    const [hourlyR, topR, refsR, countriesR, devicesR, termsR, prevR] = await env.DB.batch([
-      env.DB.prepare('SELECT hour, path, SUM(n) AS n FROM views_hourly WHERE hour >= ?1 GROUP BY hour, path').bind(fromHour),
-      env.DB.prepare('SELECT path, SUM(n) AS n FROM views_hourly WHERE hour >= ?1 GROUP BY path ORDER BY n DESC LIMIT 40').bind(fromHour),
-      env.DB.prepare('SELECT host, SUM(n) AS n FROM refs WHERE day >= ?1 GROUP BY host ORDER BY n DESC LIMIT 12').bind(yesterday),
-      env.DB.prepare('SELECT code, SUM(n) AS n FROM countries WHERE day >= ?1 GROUP BY code ORDER BY n DESC LIMIT 15').bind(yesterday),
-      env.DB.prepare('SELECT kind, SUM(n) AS n FROM devices WHERE day >= ?1 GROUP BY kind ORDER BY n DESC').bind(yesterday),
-      env.DB.prepare('SELECT term, SUM(n) AS n FROM search_terms WHERE day >= ?1 GROUP BY term ORDER BY n DESC LIMIT 15').bind(yesterday),
-      env.DB.prepare('SELECT SUM(n) AS n FROM views_hourly WHERE hour >= ?1 AND hour < ?2').bind(prevHour, fromHour),
-    ]);
-    const map = splitByLang(hourlyR.results, langs, 'hour');
-    const buckets = [];
-    for (let i = 0; i < 24; i++) {
-      const d = new Date(startHourMs + i * 3600 * 1000);
-      const key = d.toISOString().slice(0, 13), o = map[key] || { n: 0, ne: 0, en: 0 };
-      buckets.push({ label: key.slice(11, 13) + ':00', key, n: o.n, ne: o.ne, en: o.en });
-    }
-    return new Response(JSON.stringify({
-      range, from: today, since, total, prev: (prevR.results[0] && prevR.results[0].n) || 0, liveNow, liveFeed, buckets, spans, ever, ...distinct(hourlyR.results),
-      top: topR.results || [], refs: refsR.results || [],
-      countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
-    }), { headers: h });
-  }
-
-  const days = range === 'week' ? 7 : range === '90d' ? 90 : 30;
-  const from = new Date(nowMs - (days - 1) * 86400000).toISOString().slice(0, 10);
-  const prevFrom = new Date(nowMs - (2 * days - 1) * 86400000).toISOString().slice(0, 10);
-  const [dayPathR, topR, refsR, countriesR, devicesR, termsR, prevR, hoursR] = await env.DB.batch([
-    env.DB.prepare('SELECT day, path, SUM(n) AS n FROM views WHERE day >= ?1 GROUP BY day, path').bind(from),
-    env.DB.prepare('SELECT path, SUM(n) AS n FROM views WHERE day >= ?1 GROUP BY path ORDER BY n DESC LIMIT 40').bind(from),
-    env.DB.prepare('SELECT host, SUM(n) AS n FROM refs WHERE day >= ?1 GROUP BY host ORDER BY n DESC LIMIT 12').bind(from),
-    env.DB.prepare('SELECT code, SUM(n) AS n FROM countries WHERE day >= ?1 GROUP BY code ORDER BY n DESC LIMIT 15').bind(from),
-    env.DB.prepare('SELECT kind, SUM(n) AS n FROM devices WHERE day >= ?1 GROUP BY kind ORDER BY n DESC').bind(from),
-    env.DB.prepare('SELECT term, SUM(n) AS n FROM search_terms WHERE day >= ?1 GROUP BY term ORDER BY n DESC LIMIT 15').bind(from),
-    env.DB.prepare('SELECT SUM(n) AS n FROM views WHERE day >= ?1 AND day < ?2').bind(prevFrom, from),
-    // pages read at each hour of the day (UTC), for the busiest hours tile
-    env.DB.prepare('SELECT substr(hour, 12, 2) AS h, SUM(n) AS n FROM views_hourly WHERE hour >= ?1 GROUP BY h').bind(from + 'T00'),
-  ]);
-  const map = splitByLang(dayPathR.results, langs, 'day');
-  const t0 = Date.parse(from);
-  const buckets = [];
-  for (let i = 0; i < days; i++) {
-    const k = new Date(t0 + i * 86400000).toISOString().slice(0, 10), o = map[k] || { n: 0, ne: 0, en: 0 };
-    buckets.push({ label: k.slice(5), key: k, n: o.n, ne: o.ne, en: o.en });
-  }
-  // counting began on `since`: a comparison with the days before only means something if they were counted too
-  const prev = since && since <= prevFrom ? ((prevR.results[0] && prevR.results[0].n) || 0) : null;
-  return new Response(JSON.stringify({
-    range, from, since, total, prev, liveNow, liveFeed, buckets, spans, ever, ...distinct(dayPathR.results), hours: hoursR.results || [],
-    daily: Object.keys(map).sort().map((day) => ({ day, n: map[day].n })),
-    top: topR.results || [], refs: refsR.results || [],
-    countries: countriesR.results || [], devices: devicesR.results || [], terms: termsR.results || [],
-  }), { headers: h });
+  return { since, total, spans, ever };
 }

@@ -157,15 +157,15 @@ def page(a, xs, prev, nxt, now):
     count = ', '.join(([f'{n_a} album' + ('s' if n_a > 1 else '')] if n_a else []) + ([f'{n_s} song' + ('s' if n_s > 1 else '')] if n_s else []))
 
     def li(x):
-        note = f' — {A(x["like"])}' if x['like'] else ''
+        first = re.split(r'(?<=[.!?])\s', x['like'])[0] if x['like'] else ''
+        note = f' — {A(first)}' if first else ''
         yr = f' <span class="kpg-meta">({x["year"]})</span>' if x['year'] else ''
         return f'<li><a href="{x["path"]}"><b>{A(x["name"])}</b></a>{yr}{note}</li>'
 
-    facts = [('Origin', info['origin']), ('Active', info['active'])]
-    if info.get('members'): facts.append(('Members', info['members']))
-    facts.append(('Genre', info['genre']))
-    if span: facts.append(('On my shelf', f'{count}, {span}'))
-    dl = ''.join(f'<div{" class=\"w\"" if k in ("Members", "On my shelf") else ""}><dt>{k}</dt><dd>{A(v)}</dd></div>' for k, v in facts)
+    facts = [('Origin', info['origin'], ''), ('Active', info['active'], ''), ('Genre', info['genre'], 's')]
+    if info.get('members'): facts.append(('Members', info['members'], 'w'))
+    if span: facts.append(('On my shelf', f'{count}, {span}', 'w'))
+    dl = ''.join(f'<div{f" class=\"{c}\"" if c else ""}><dt>{k}</dt><dd>{A(v)}</dd></div>' for k, v, c in facts)
 
     feats = {}
     for x in xs:
@@ -219,9 +219,11 @@ def page(a, xs, prev, nxt, now):
     if os.path.exists(f):
         old = open(f, encoding='utf-8').read()
         m = re.search(r"^date: '([^']+)'", old, re.M); date = m.group(1) if m else now
-    fm = ['---', f'title: {json.dumps(a + " — songs and albums", ensure_ascii=False)}', f"date: '{date}'", f"updated: '{now}'", 'labels: []',
+    what = xs[0]['name'] if len(xs) == 1 else ('Songs & Albums' if n_a and n_s else 'Albums' if n_a else 'Songs')
+    seo = f"{a}: {what if len(xs) == 1 else 'Best ' + what} | Kafkaintherun"
+    fm = ['---', f'title: {json.dumps(a, ensure_ascii=False)}', f"date: '{date}'", f"updated: '{now}'", 'labels: []',
           f'description: {json.dumps(desc, ensure_ascii=False)}',
-          f'seo_title: {json.dumps(f"{a}: songs, albums and why they matter | Kafkaintherun", ensure_ascii=False)}',
+          f'seo_title: {json.dumps(seo, ensure_ascii=False)}',
           f'social: {json.dumps(desc, ensure_ascii=False)}',
           f'keywords: {json.dumps(kws, ensure_ascii=False)}', '---']
     new = '\n'.join(fm) + '\n' + '\n'.join(body) + '\n'
@@ -257,6 +259,12 @@ def shelf_links(names):
     row = '<p class="kafka-list-artists" data-artists>Artists: ' + ' · '.join(f'<a href="/p/{slug(a)}.html">{A(a)}</a>' for a in names) + '</p>'
     s = re.sub(r'\n?  <p class="kafka-list-artists" data-artists>.*?</p>', '', s)
     s = s.replace('<p class="kafka-list-intro">Songs I keep coming back to.</p>', '<p class="kafka-list-intro">Songs I keep coming back to.</p>\n  ' + row, 1)
+    css = ("html body .kafka-list[data-list] p.kafka-list-artists{margin:4px 0 22px!important;font:500 12.5px/2 Inter,system-ui,sans-serif!important;color:#8a8478!important;letter-spacing:.01em}"
+           "html body .kafka-list[data-list] p.kafka-list-artists a{color:#4a453d!important;text-decoration:none!important;border-bottom:1px solid rgba(184,144,74,.45);white-space:nowrap}"
+           "html body .kafka-list[data-list] p.kafka-list-artists a:hover{color:#1a1a18!important;border-bottom-color:#b8904a}"
+           "html body .kafka-list[data-list] h2.kafka-list-shelf>a{color:inherit!important;text-decoration:none!important}")
+    s = re.sub(r'\n/\* artist links \*/[^\n]*', '', s)
+    s = s.replace('</style>', '/* artist links */' + css + '\n</style>', 1) if '/* artist links */' not in s else s
     if s != o: open(f, 'w', encoding='utf-8').write(s); return True
     return False
 

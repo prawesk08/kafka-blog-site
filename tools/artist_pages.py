@@ -259,7 +259,7 @@ def shelf_links(names):
     row = '<p class="kafka-list-artists" data-artists>Artists: ' + ' · '.join(f'<a href="/p/{slug(a)}.html">{A(a)}</a>' for a in names) + '</p>'
     s = re.sub(r'\n?  <p class="kafka-list-artists" data-artists>.*?</p>', '', s)
     s = s.replace('<p class="kafka-list-intro">Songs I keep coming back to.</p>', '<p class="kafka-list-intro">Songs I keep coming back to.</p>\n  ' + row, 1)
-    css = ("html body .kafka-list[data-list] p.kafka-list-artists{margin:4px 0 22px!important;font:500 12.5px/2 Inter,system-ui,sans-serif!important;color:#8a8478!important;letter-spacing:.01em}"
+    css = ("html body .kafka-list[data-list] p.kafka-list-artists{margin:4px 0 22px!important;text-align:left!important;hyphens:none!important;word-spacing:normal!important;font:500 12.5px/2 Inter,system-ui,sans-serif!important;color:#8a8478!important;letter-spacing:.01em}"
            "html body .kafka-list[data-list] p.kafka-list-artists a{color:#4a453d!important;text-decoration:none!important;border-bottom:1px solid rgba(184,144,74,.45);white-space:nowrap}"
            "html body .kafka-list[data-list] p.kafka-list-artists a:hover{color:#1a1a18!important;border-bottom-color:#b8904a}"
            "html body .kafka-list[data-list] h2.kafka-list-shelf>a{color:inherit!important;text-decoration:none!important}")

@@ -266,7 +266,7 @@ def link_back(items, pages):
     return n
 
 
-CSS = ("html body .kafka-list[data-list] details.kafka-list-people{margin:2px 0 22px!important;font:500 12.5px/2 Inter,system-ui,sans-serif!important;color:#8a8478!important}"
+CSS = ("html body .kafka-list[data-list] details.kafka-list-people{margin:2px 0 22px!important;text-align:left!important;hyphens:none!important;word-spacing:normal!important;font:500 12.5px/2 Inter,system-ui,sans-serif!important;color:#8a8478!important}"
        "html body .kafka-list[data-list] details.kafka-list-people>summary{cursor:pointer;font-weight:600;color:#4a453d;list-style:revert}"
        "html body .kafka-list[data-list] details.kafka-list-people a{color:#4a453d!important;text-decoration:none!important;border-bottom:1px solid rgba(184,144,74,.45);white-space:nowrap}"
        "html body .kafka-list[data-list] details.kafka-list-people a:hover{color:#1a1a18!important;border-bottom-color:#b8904a}")

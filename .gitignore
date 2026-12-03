@@ -5,3 +5,4 @@ dist/
 .DS_Store
 src/data/posts.json
 src/data/pages.json
+__pycache__/

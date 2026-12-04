@@ -305,6 +305,7 @@ ITEMS = {
     ]),
   ],
   bits=[
+    "It was Krishna Dharabasi's first novel.",
     "Krishna Dharabasi was born Krishna Prasad Bhattarai in Panchthar in 1960.",
     "He won the Madan Puraskar for his novel राधा (2062 BS).",
     "He is known for लीला लेखन, a playful, self-aware style taken from Indra Bahadur Rai.",

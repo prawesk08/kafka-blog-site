@@ -153,6 +153,7 @@ FEATURES = {
   said=[
     ("Devkota was born three times into literature: first with Muna Madan, second with Shakuntal and at last with Pagal. He will remain immortal.", 'Balkrishna Sama, playwright and his friend (English translation from a Tribhuvan University thesis)', 'https://elibrary.tucl.edu.np/bitstreams/75b5ffdc-3322-4e9a-b430-8463b04c7d79/download'),
     ("Devkota was greater than all his works; it will be unjust to bind his unparalleled personality within the limits of his works.", 'Balkrishna Sama, as quoted in The Gorkha Times', 'https://thegorkhatimes.com/2020/11/15/memorable-aspects-of-poet-laxmi-prasad-devkota/'),
+    ("The mysterious fluency of Laxmi Prasad Devkota, who I think is incomparable to anyone I have ever met.", 'Madhav Prasad Ghimire, who worked beside him, 1963', 'https://www.recordnepal.com/a-writer-should-not-be-confined-by-style-or-theory-madhav-prasad-ghimire'),
     ("To say that Devkota is Nepal’s equivalent of Pant, Prasad, and Nirala is no exaggeration.", 'Rahul Sankrityayan, Hindi writer and scholar, 1953', 'https://english.nepalnews.com/s/explainers/everything-you-need-to-know-about-laxmi-prasad-devkota/'),
     ("Devkota’s poems, Ambar’s songs, Bhupi’s satires, Gothale’s stories, a couple of Bijaya’s plays and Rimal’s prose.", 'Shankar Lamichhane, asked in 1966 what was best in Nepali literature', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
   ],
@@ -408,6 +409,13 @@ FEATURES = {
   read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Pink_Floyd'), ('Official site', 'https://www.pinkfloyd.com/')],
 ),
 }
+
+
+# more features live in tools/features/b*.py, each defining FEATURES = {...}
+import glob as _g, importlib.util as _u, os as _os
+for _f in sorted(_g.glob(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'features', 'b*.py'))):
+    _sp = _u.spec_from_file_location(_os.path.basename(_f)[:-3], _f); _m = _u.module_from_spec(_sp); _sp.loader.exec_module(_m)
+    FEATURES.update(_m.FEATURES)
 
 
 def feature_parts(name, pron='his'):

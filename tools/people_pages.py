@@ -20,7 +20,7 @@ KIND = {  # item kind -> (credit label on the page, role word, prefix, shelf pag
     'movie': ('Directed by', 'Director', 'director', '/p/movies.html', 'Movies', 'Films on my shelf'),
     'show': ('Created by', 'Creator', 'creator', '/p/series.html', 'Series', 'Series on my shelf'),
 }
-ALIAS = {'Dha. Cha. Gotame': 'Dhruba Chandra Gautam', 'Mike Gunton': 'Michael Gunton', 'Joseph E. Schwartzberg (ed.)': 'Joseph E. Schwartzberg'}
+ALIAS = {'Dha. Cha. Gotame': 'Dhanush Chandra Gautam', 'Mike Gunton': 'Michael Gunton', 'Joseph E. Schwartzberg (ed.)': 'Joseph E. Schwartzberg'}
 NOT_PEOPLE = {'Netflix'}
 SHE = {'Anaïs Nin', 'Arundhati Roy', 'Chimamanda Ngozi Adichie', 'Edith Wharton', 'Emily Brontë', 'Han Kang', 'Jane Austen', 'Louisa May Alcott',
        'Mary Shelley', 'Parijat', 'Sylvia Plath', 'Virginia Woolf', 'Amy Sherman-Palladino', 'Ann Druyan', 'Brit Marling', 'Isabelle Clarke',

@@ -5,6 +5,7 @@ Each entry is optional; a person without one keeps the short page.
   quotes    [(text, source[, url])]          either public-domain book lines (before 1929), or short things the person
                                              said in interviews/speeches, linked to where it was reported; never lyrics
                                              or lines from copyrighted books/films
+  said      [(text, who/source, url)]       what other people said about them
   timeline  [(year, text)]
   tidbits   [text]
   read      [(label, url)]                  further reading
@@ -104,9 +105,17 @@ FEATURES = {
 ),
 
 'Parijat': dict(
+  said=[
+    ("Parijat is the first poetess of my era.", 'Shankar Lamichhane, as remembered by Kamala Sarup', 'https://www.scoop.co.nz/stories/WO0809/S00358/remembering-a-nepali-woman-writer-parijat.htm'),
+    ("The future also belongs to Parijat.", 'Shankar Lamichhane, in his preface to शिरीषको फूल (1965), as quoted in The Record', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
+    ("That novel is a substantial accomplishment in Nepali literature. As for the preface – a grand accomplishment deserves a grand preface.", 'Shankar Lamichhane, interview with Uttam Kunwar, 1966', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
+    ("No. Parijat and I work in entirely different ways.", 'Shankar Lamichhane, asked if he and Parijat wrote alike, 1966', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
+  ],
   quotes=[
     ("To create literature is not my interest but my compulsion. When time disturbs my peace, only then does my pen move.", 'speaking to Kamala Sarup, “Love, Literature and Parijat”, Scoop', 'https://www.scoop.co.nz/stories/HL0504/S00048.htm'),
     ("The duty of a literature is not to create a hero. The work of a literature is to pick up and present heroes.", 'same conversation', 'https://www.scoop.co.nz/stories/HL0504/S00048.htm'),
+    ("I am more of a literary person; philosophy is just a subject of interest but literature is my life.", 'interview with Uttam Kunwar, 1963, The Record', 'https://recordnepal.com/i-dont-have-faith-in-this-thing-called-god-conversation-with-parijat-from-1963'),
+    ("Life is worthless, but it can’t be ignored.", 'same interview, 1963', 'https://recordnepal.com/i-dont-have-faith-in-this-thing-called-god-conversation-with-parijat-from-1963'),
     ("I also tend to consider that work as a product of my juvenile years.", 'on शिरीषको फूल, years later, in “Peerless Parijat”, Sahityapost', 'https://english.sahityapost.com/peerless-parijat/'),
     ("I should say Sirishko Phool somehow brought me great laurels, whether I deserved them or not.", 'same conversation, Sahityapost', 'https://english.sahityapost.com/peerless-parijat/'),
     ("The result is, women have been both goddesses and slaves, matriarchs and chattels, at the same time!", 'on how Nepali society treats women, same conversation, Sahityapost', 'https://english.sahityapost.com/peerless-parijat/'),
@@ -141,6 +150,12 @@ FEATURES = {
 ),
 
 'Laxmi Prasad Devkota': dict(
+  said=[
+    ("Devkota was born three times into literature: first with Muna Madan, second with Shakuntal and at last with Pagal. He will remain immortal.", 'Balkrishna Sama, playwright and his friend (English translation from a Tribhuvan University thesis)', 'https://elibrary.tucl.edu.np/bitstreams/75b5ffdc-3322-4e9a-b430-8463b04c7d79/download'),
+    ("Devkota was greater than all his works; it will be unjust to bind his unparalleled personality within the limits of his works.", 'Balkrishna Sama, as quoted in The Gorkha Times', 'https://thegorkhatimes.com/2020/11/15/memorable-aspects-of-poet-laxmi-prasad-devkota/'),
+    ("To say that Devkota is Nepal’s equivalent of Pant, Prasad, and Nirala is no exaggeration.", 'Rahul Sankrityayan, Hindi writer and scholar, 1953', 'https://english.nepalnews.com/s/explainers/everything-you-need-to-know-about-laxmi-prasad-devkota/'),
+    ("Devkota’s poems, Ambar’s songs, Bhupi’s satires, Gothale’s stories, a couple of Bijaya’s plays and Rimal’s prose.", 'Shankar Lamichhane, asked in 1966 what was best in Nepali literature', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
+  ],
   quotes=[
     ("I have poor handwriting. I need someone to fairly copy whatever I write before I send it for publication.", 'to the young Baishnav, who became his scribe, as told in “The Mahakavi’s scribe”, The Kathmandu Post', 'https://kathmandupost.com/miscellaneous/2019/01/12/the-mahakavis-scribe'),
     ("You have been of great help to me, Shyam. But I could never do anything for you. Now it’s my turn to return the favour.", 'to Shyam Das Baishnav, as Baishnav remembers it, The Kathmandu Post', 'https://kathmandupost.com/miscellaneous/2019/01/12/the-mahakavis-scribe'),
@@ -179,6 +194,52 @@ FEATURES = {
     "He wrote in Nepali, Sanskrit-style and folk metres, free verse and English, sometimes in the same year.",
   ],
   read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Laxmi_Prasad_Devkota'), ('Goodreads', 'https://www.goodreads.com/search?q=Laxmi+Prasad+Devkota')],
+),
+
+'Shankar Lamichhane': dict(
+  sections=[
+    ('Banaras and back', [
+      "Shankar Lamichhane was born in Jaisidewal, Kathmandu, on 17 March 1928. His family was poor, and his mother took him and his brother to Banaras, where his brother died soon after they arrived. She worked as a teacher there and raised him alone, and died about ten years later. He came back to Kathmandu and studied at Tri-Chandra College.",
+    ]),
+    ('The man in the shop', [
+      "He made his living in business, not in literature, and some of his literary friends never forgave him for it. In a 1966 interview he listed what people said about him, ending with: he has started commercialising literature, sitting in that shop. His answer was that struggle was his life and literature his hobby.",
+      "He wrote as if he were trying out everything Nepali prose had not done yet. When there were too few essays, he wrote essays. When his friend Ishwar Baral said there was no Nepali story in the future tense, he wrote one, म भोलि जन्मनेछु (I Will Be Born Tomorrow). He is credited with bringing stream-of-consciousness into Nepali writing, and with the first portrait essays.",
+    ]),
+    ('The onion', [
+      "एब्स्ट्र्याक्ट चिन्तन: प्याज (1967) collects his essays. In the title essay an onion becomes a way of thinking: you peel layer after layer looking for a centre. The book won the Madan Puraskar for 2024 BS.",
+    ]),
+    ('Parijat and the preface', [
+      "When Parijat finished शिरीषको फूल, Lamichhane wrote its long preface, which he called a kavyanyas, and helped bring the book into print with his own money. Critics still argue that the preface pulls the novel towards his own philosophy. He called that preface one of the pieces of his own he valued most.",
+      "Near the end he stopped writing, after an anonymous accusation of plagiarism that he accepted and that critics still debate. He died in Kathmandu on 24 January 1976, aged 47. An essay prize in his name has been given since 2062 BS.",
+    ]),
+  ],
+  quotes=[
+    ("Struggle is my life, and literature? Literature is my hobby.", 'interview with Uttam Kunwar, 1966, The Record (tr. Niranjan Kunwar)', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
+    ("If you ask me what the definition of a soul is, I will give you a one-word answer: literature!", 'same interview, 1966', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
+    ("I am merely human whose greatest virtue comes from being flawed.", 'same interview, 1966', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
+    ("One way of looking at it is this – I am merely patching the holes of Nepali literature.", 'same interview, 1966', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
+    ("I haven’t taken even my own life seriously to this day.", 'same interview, 1966', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'),
+  ],
+  said=[
+    ("Lamichhane is arguably the country’s most innovative writer.", 'The Himalayan Times, when his books were reprinted', 'https://thehimalayantimes.com/entertainment/rediscovering-our-gems'),
+  ],
+  timeline=[
+    ('1928', 'Born in Jaisidewal, Kathmandu, 17 March.'),
+    ('1930s–40s', 'Grows up in Banaras with his mother.'),
+    ('1965', 'His preface to Parijat’s शिरीषको फूल.'),
+    ('1966', 'Long interview with Uttam Kunwar: “struggle is my life”.'),
+    ('1967', 'एब्स्ट्र्याक्ट चिन्तन: प्याज; Madan Puraskar.'),
+    ('1970', 'गोधूलि संसार, essays.'),
+    ('1976', 'Dies in Kathmandu, 24 January.'),
+  ],
+  tidbits=[
+    "He wrote a story in the future tense only because a friend said Nepali literature didn’t have one.",
+    "Asked in 1966 what was best in Nepali literature, he named Devkota’s poems, Ambar Gurung’s songs, Bhupi Sherchan’s satires, Gothale’s stories, Bijaya Malla’s plays and Gopal Prasad Rimal’s prose.",
+    "His other books include the stories of गौंथलीको गुँड and the essays of गोधूलि संसार and बिम्ब प्रतिबिम्ब.",
+    "His first wife, Ratna Rai, was from Darjeeling, like Parijat.",
+    "The first Shankar Lamichhane Essay Prize went to Krishna Chandra Singh Pradhan in 2062 BS.",
+  ],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Shankar_Lamichhane'), ('The 1966 interview (The Record)', 'https://www.recordnepal.com/shankar-lamichhane-on-sex-struggle-and-literature'), ('Goodreads', 'https://www.goodreads.com/book/show/13445123')],
 ),
 
 'Stanley Kubrick': dict(
@@ -357,6 +418,10 @@ def feature_parts(name, pron='his'):
     story = ''.join(f'<h2>{A(h)}</h2>' + ''.join(f'<p>{A(p)}</p>' for p in ps) for h, ps in f.get('sections', []))
     q = f.get('quotes') or []
     quotes = (f'<h2>In {pron} own words</h2>' + ''.join(f'<blockquote class="kpg-quote">“{A(x[0])}”</blockquote><p class="kpg-meta">— ' + (f'<a href="{A(x[2])}" target="_blank" rel="noopener">{A(x[1])}</a>' if len(x) > 2 else A(x[1])) + '</p>' for x in q)) if q else ''
+    sd = f.get('said') or []
+    if sd:
+        obj = {'his': 'him', 'her': 'her', 'their': 'them'}.get(pron, 'them')
+        quotes += f'<h2>What others said about {obj}</h2>' + ''.join(f'<blockquote class="kpg-quote">“{A(x[0])}”</blockquote><p class="kpg-meta">— ' + (f'<a href="{A(x[2])}" target="_blank" rel="noopener">{A(x[1])}</a>' if len(x) > 2 else A(x[1])) + '</p>' for x in sd)
     after = ''
     if f.get('timeline'):
         after += '<h2>Year by year</h2><ul class="kpg-songs kpg-time">' + ''.join(f'<li><b>{A(y)}</b> — {A(t)}</li>' for y, t in f['timeline']) + '</ul>'

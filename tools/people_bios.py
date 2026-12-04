@@ -72,7 +72,7 @@ BIOS = {
 'Samuel Beckett': ('1906–1989', 'Dublin, Ireland', "Irish writer who lived in Paris and wrote in English and French. Waiting for Godot made him famous; he won the Nobel Prize in Literature in 1969. Murphy was his first published novel."),
 'Sanjeev Uprety': ('', 'Nepal', "Nepali novelist, critic and teacher of English literature. घनचक्कर is his novel of Kathmandu life."),
 'Sarubhakta': ('', 'Nepal', "Nepali novelist, poet and playwright. पागल बस्ती won the Madan Puraskar."),
-'Shankar Lamichhane': ('1928–1975', 'Nepal', "Nepali essayist and story writer known for an inward, modernist prose. एब्स्ट्र्याक्ट चिन्तन: प्याज is his best-known essay collection."),
+'Shankar Lamichhane': ('1928–1976', 'Kathmandu, Nepal', "Nepali essayist and story writer who brought stream-of-consciousness and a playful, inward modernism into Nepali prose. एब्स्ट्र्याक्ट चिन्तन: प्याज won the Madan Puraskar in 1967."),
 'Shrawan Mukarung': ('', 'Nepal', "Nepali poet. बिसे नगर्चीको बयान, about a tailor of the so-called low castes, is one of the most quoted Nepali poems of its time."),
 'Sylvia Plath': ('1932–1963', 'Boston, Massachusetts, USA', "American poet and novelist. The Bell Jar, her only novel, was published a month before her death; her collection Ariel came out after it."),
 'V. Gordon Childe': ('1892–1957', 'Sydney, Australia', "Australian archaeologist who worked in Britain and named the 'Neolithic Revolution'. The Aryans (1926) is one of his early books on the Indo-European question."),

@@ -11,7 +11,7 @@ FEATURES = {
   ],
   quotes=[
     ("Drama is life with the dull bits cut out.", 'his often-repeated definition', WQ('Alfred_Hitchcock')),
-    ("If I made Cinderella, the audience would immediately be looking for a body in the coach.", 'on being typecast', WQ('Alfred_Hitchcock')),
+    ("If I made Cinderella, the audience would immediately be looking for a body in the coach.", 'on being typecast, Newsweek, 11 June 1956', WQ('Alfred_Hitchcock')),
   ],
   timeline=[
     ('1899', 'Born in Leytonstone, London, 13 August.'),
@@ -199,7 +199,7 @@ FEATURES = {
     ]),
   ],
   quotes=[
-    ("The greatest thing our art does, and our industry does, is to erase the lines in the sand.", 'accepting the Oscar for Best Director, 2018', WQ('Guillermo_del_Toro')),
+    ("The greatest thing our art does, and our industry does, is to erase the lines in the sand.", 'accepting the Oscar for Best Director, 4 March 2018', 'https://www.oscars.org/press/90th-oscars-onstage-speech-transcript-directing'),
   ],
   timeline=[
     ('1964', 'Born in Guadalajara, 9 October.'),
@@ -544,7 +544,7 @@ FEATURES = {
     ]),
   ],
   quotes=[
-    ("I dream for a living.", 'interview with Time magazine, 1985', WQ('Steven_Spielberg')),
+    ("I dream for a living.", 'Time magazine cover story, 15 July 1985', 'https://content.time.com/time/subscriber/article/0,33009,959634-3,00.html'),
   ],
   timeline=[
     ('1946', 'Born in Cincinnati, 18 December.'),

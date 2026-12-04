@@ -436,7 +436,6 @@ FEATURES = {
     ]),
   ],
   quotes=[
-    ("If the world does not please you, you can change it.", 'The History of Mr Polly (1910)', WQ('H._G._Wells')),
     ("Human history becomes more and more a race between education and catastrophe.", 'The Outline of History (1920)', WQ('H._G._Wells')),
   ],
   timeline=[

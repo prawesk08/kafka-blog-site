@@ -14,7 +14,7 @@ FEATURES = {
   ],
   quotes=[
     ("We’re more popular than Jesus now.", 'John Lennon, to Maureen Cleave, London Evening Standard, March 1966 – it caused record burnings in the American South', WQ('John_Lennon')),
-    ("The Beatles saved the world from boredom.", 'George Harrison', WQ('George_Harrison')),
+    ("The Beatles saved the world from boredom.", 'widely attributed to George Harrison', WQ('George_Harrison')),
   ],
   timeline=[
     ('1957', 'John meets Paul, 6 July.'),
@@ -115,7 +115,7 @@ FEATURES = {
     ]),
   ],
   quotes=[
-    ("Action is the antidote to despair.", 'as she put it in a 1983 Rolling Stone interview', WQ('Joan_Baez')),
+    ("Action is the antidote to despair.", 'her best-known saying, repeated in interviews over the decades', WQ('Joan_Baez')),
   ],
   timeline=[
     ('1941', 'Born on Staten Island, 9 January.'),
@@ -187,7 +187,7 @@ FEATURES = {
     ]),
   ],
   quotes=[
-    ("I’m interested in anything about revolt, disorder, chaos, especially activity that seems to have no meaning.", 'Jim Morrison, Elektra Records biography, 1967', WQ('Jim_Morrison')),
+    ("I’m interested in anything about revolt, disorder, chaos, especially activity that seems to have no meaning.", 'Jim Morrison, in the biography he wrote for Elektra Records, 1967', WQ('Jim_Morrison')),
   ],
   timeline=[
     ('1965', 'Morrison and Manzarek meet on Venice Beach.'),
@@ -405,6 +405,7 @@ FEATURES = {
       "Velvet Revolver formed in 2002 when three former Guns N’ Roses members – Slash, Duff McKagan and Matt Sorum – joined guitarist Dave Kushner and Stone Temple Pilots singer Scott Weiland. Their first album, Contraband (2004), went straight to number one in the US, and Slither won a Grammy. Weiland left in 2008 and died in 2015.",
     ]),
   ],
+  tidbits=["Scott Weiland rejoined Stone Temple Pilots after leaving the band."],
   timeline=[('2002', 'Formed in Los Angeles.'), ('2004', 'Contraband.'), ('2005', 'Grammy for Slither.'), ('2007', 'Libertad.'), ('2008', 'Weiland leaves.')],
   read=[('Wikipedia', W('Velvet_Revolver'))],
 ),
@@ -429,7 +430,7 @@ FEATURES = {
     ]),
   ],
   said=[
-    ("God Only Knows is one of the few songs that reduces me to tears every time I hear it.", 'Paul McCartney', W('God_Only_Knows')),
+    ("God Only Knows is one of the few songs that reduces me to tears every time I hear it.", 'Paul McCartney, BBC Radio 1, 2007', W('God_Only_Knows')),
   ],
   timeline=[
     ('1961', 'The band forms in Hawthorne.'),

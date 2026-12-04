@@ -40,11 +40,11 @@ FEATURES = {
 'Bhupi Sherchan': dict(
   sections=[
     ('From Tukuche', [
-      "Bhupendra Man Sherchan was born in 1935 in Tukuche, Mustang, into a wealthy Thakali family. He studied in India, joined left politics as a young man and first wrote under the name Sarvahara, ‘the one who has nothing’.",
+      "Bhupendra Man Sherchan was born in 1937 in Tukuche, Mustang, into a wealthy Thakali family. He studied in Banaras, joined left politics as a young man and first wrote under the name Sarvahara, ‘the one who has nothing’.",
     ]),
     ('The blind man on the swivel chair', [
       "He dropped rhyme and metre and wrote in plain, sharp speech, with jokes that cut. घुम्ने मेचमाथि अन्धो मान्छे (1969), with its picture of a blind man spinning on a chair of power, is still one of the most quoted books of Nepali poetry. Poems like घण्टाघर and हामी turned Kathmandu’s clock tower and the Nepali character itself into targets of satire.",
-      "He became a member of the Royal Nepal Academy and died in 1989, aged 54.",
+      "He was a member of the Royal Nepal Academy from 1979 and died in Kathmandu on 14 May 1989, aged 51.",
     ]),
   ],
   quotes=[
@@ -58,17 +58,19 @@ FEATURES = {
     ("Bhupi is truly one of the poets who represents our generation, a contemporary poet of the people.", 'Uttam Kunwar, who interviewed him in 1962', f'{REC}/ive-been-writing-a-memoir-bhupi-sherchan'),
   ],
   timeline=[
-    ('1935', 'Born in Tukuche, Mustang.'),
+    ('1937', 'Born in Tukuche, Mustang, 27 December.'),
     ('1950s', 'Writes as Sarvahara; left politics.'),
     ('1962', 'Long interview with Uttam Kunwar.'),
-    ('1969', 'घुम्ने मेचमाथि अन्धो मान्छे.'),
-    ('1989', 'Dies, aged 54.'),
+    ('1969', 'घुम्ने मेचमाथि अन्धो मान्छे; wins the first-ever Sajha Puraskar.'),
+    ('1979', 'Member of the Royal Nepal Academy.'),
+    ('1989', 'Dies in Kathmandu, 14 May.'),
   ],
   tidbits=[
     "He also wrote riddles in the same style as his poems.",
     "He said he was interested in drawing and music as much as poetry.",
     "Shankar Lamichhane counted ‘Bhupi’s satires’ among the best things in Nepali literature.",
     "His family were Thakali traders from the Kali Gandaki valley.",
+    "The 2022 film Chiso Ashtray takes its name from one of his poems.",
   ],
   read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Bhupi_Sherchan'), ('The 1962 interview (The Record)', f'{REC}/ive-been-writing-a-memoir-bhupi-sherchan')],
 ),
@@ -137,9 +139,9 @@ FEATURES = {
   ],
   timeline=[
     ('1918', 'Born in Lagan Tol, Kathmandu.'),
-    ('1930s', 'First prose poems.'),
+    ('1935', 'First poem published in शारदा.'),
     ('1946', 'मसान.'),
-    ('1963', 'आमाको सपना.'),
+    ('1962', 'Madan Puraskar for आमाको सपना.'),
     ('1973', 'Dies in Kathmandu.'),
   ],
   tidbits=[
@@ -278,7 +280,7 @@ FEATURES = {
   sections=[
     ('A hundred years of poetry', [
       "Madhav Prasad Ghimire was born in Pustun, Lamjung, in 1919, studied Sanskrit in Banaras and worked beside Devkota at the Nepali Bhasha Prakashini Samiti. He wrote in classical metres all his life and defended rhythm long after free verse took over.",
-      "गौरी (1947) is a long lament for his first wife, Gauri, who died young. It is still one of the most loved elegies in Nepali. He served as vice-chancellor of the Royal Nepal Academy, wrote songs and children’s poems, was named Rashtrakavi, the national poet, and died in Kathmandu in August 2020 at the age of 101.",
+      "गौरी is a long lament for his first wife, Gauri, whom he had married when she was ten and who died young in the late 1940s. It is still one of the most loved elegies in Nepali. He served as vice-chancellor of the Royal Nepal Academy, wrote songs and children’s poems, was named Rashtrakavi, the national poet, and died in Kathmandu in August 2020 at the age of 101.",
     ]),
   ],
   quotes=[
@@ -289,7 +291,10 @@ FEATURES = {
   ],
   timeline=[
     ('1919', 'Born in Pustun, Lamjung.'),
-    ('1947', 'गौरी.'),
+    ('1946', 'Editor at Gorkhapatra.'),
+    ('1947–48', 'Writes गौरी after Gauri’s death.'),
+    ('1979–90', 'Vice-chancellor, then chancellor, of the Royal Nepal Academy.'),
+    ('2003', 'Named Rashtrakavi.'),
     ('1963', 'Interview with Uttam Kunwar.'),
     ('2020', 'Dies in Kathmandu, aged 101.'),
   ],

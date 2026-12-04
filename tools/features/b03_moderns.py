@@ -125,7 +125,7 @@ FEATURES = {
   ],
   quotes=[
     ("Extraordinary claims require extraordinary evidence.", 'Cosmos (1980), the line he made famous', WQ('Carl_Sagan')),
-    ("We’ve arranged a global civilization in which most crucial elements profoundly depend on science and technology.", 'interview with Charlie Rose, 1996, his last', WQ('Carl_Sagan')),
+    ("This combustible mixture of ignorance and power, sooner or later, is going to blow up in our faces.", 'on a society built on science that few people understand, his last interview, with Charlie Rose, 27 May 1996', 'https://www.openculture.com/2025/04/carl-sagan-issues-a-chilling-warning-about-the-decline-of-scientific-thinking-in-america.html'),
   ],
   timeline=[
     ('1934', 'Born in Brooklyn, 9 November.'),

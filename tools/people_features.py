@@ -2,8 +2,9 @@
 Each entry is optional; a person without one keeps the short page.
 
   sections  [(heading, [paragraph, ...])]   the story, a few short paragraphs
-  quotes    [(text, source)]                 only from public-domain texts (published before 1929) in a public-domain
-                                             or my own translation; never song lyrics
+  quotes    [(text, source[, url])]          either public-domain book lines (before 1929), or short things the person
+                                             said in interviews/speeches, linked to where it was reported; never lyrics
+                                             or lines from copyrighted books/films
   timeline  [(year, text)]
   tidbits   [text]
   read      [(label, url)]                  further reading
@@ -98,6 +99,11 @@ FEATURES = {
 ),
 
 'Parijat': dict(
+  quotes=[
+    ("To create literature is not my interest but my compulsion. When time disturbs my peace, only then does my pen move.", 'speaking to Kamala Sarup, “Love, Literature and Parijat”, Scoop', 'https://www.scoop.co.nz/stories/HL0504/S00048.htm'),
+    ("The duty of a literature is not to create a hero. The work of a literature is to pick up and present heroes.", 'same conversation', 'https://www.scoop.co.nz/stories/HL0504/S00048.htm'),
+    ("I also tend to consider that work as a product of my juvenile years.", 'on शिरीषको फूल, years later, in “Peerless Parijat”, Sahityapost', 'https://english.sahityapost.com/peerless-parijat/'),
+  ],
   sections=[
     ('Darjeeling', [
       "Bishnu Kumari Waiba was born in 1937 in a tea garden near Darjeeling, into a Tamang family. The lamas gave her the name Chheku Dolma. Her mother died when she was small, and she grew up with her father, a doctor who read Marx, Engels and Gandhi and did not believe in God, and with her grandparents.",
@@ -128,6 +134,10 @@ FEATURES = {
 ),
 
 'Laxmi Prasad Devkota': dict(
+  quotes=[
+    ("I have poor handwriting. I need someone to fairly copy whatever I write before I send it for publication.", 'to the young Baishnav, who became his scribe, as told in “The Mahakavi’s scribe”, The Kathmandu Post', 'https://kathmandupost.com/miscellaneous/2019/01/12/the-mahakavis-scribe'),
+    ("Even if all my other works perish, save Muna Madan.", 'his last wish in 1959, as his family and friends remembered it (in their words, not a recording)', 'https://en.wikipedia.org/wiki/Muna_Madan'),
+  ],
   sections=[
     ('Born on Laxmi Puja', [
       "Devkota was born in Dhobidhara, Kathmandu, in November 1909, on the night of Laxmi Puja, and was named after the goddess. His father, Til Madhav Devkota, was a Sanskrit scholar. He studied at Durbar High School and Tri-Chandra College, then took a law degree, and supported his family for years by giving private tuition.",
@@ -162,6 +172,10 @@ FEATURES = {
 ),
 
 'Stanley Kubrick': dict(
+  quotes=[
+    ("The very meaninglessness of life forces man to create his own meaning.", 'interview with Eric Norden, Playboy, September 1968', 'https://www.themarginalian.org/2012/07/26/stanley-kubrick-playboy-interview/'),
+    ("However vast the darkness, we must supply our own light.", 'same interview, Playboy, 1968', 'https://www.themarginalian.org/2012/07/26/stanley-kubrick-playboy-interview/'),
+  ],
   sections=[
     ('A photographer from the Bronx', [
       "Kubrick was born in the Bronx in 1928, the son of a doctor. He was a poor student but a sharp chess player, and he hustled games in Washington Square Park for money. At 16 he sold a photograph to Look magazine and was soon on its staff. He taught himself film by watching everything at the Museum of Modern Art.",
@@ -198,6 +212,10 @@ FEATURES = {
 ),
 
 'David Simon': dict(
+  quotes=[
+    ("It’s cynical about institutions, and about their capacity for serving the needs of the individual.", 'on The Wire, interview with Reason, 2004', 'https://reason.com/2004/10/01/david-simon-says-2/'),
+    ("The city to me is the only possible vehicle we have to measure human achievement.", 'keynote at Observer Ideas, London, 2014', 'https://www.slate.com/blogs/browbeat/2014/10/24/david_simon_interview_show_me_a_hero_like_the_wire_is_about_the_city_and.html'),
+  ],
   sections=[
     ('The police reporter', [
       "David Simon was born in Washington, D.C., in 1960 and grew up in the Maryland suburbs. From 1982 he covered crime for The Baltimore Sun. In 1988 he spent a whole year inside the Baltimore police homicide unit, and the book that came out of it, Homicide: A Year on the Killing Streets (1991), became the NBC series Homicide: Life on the Street.",
@@ -230,6 +248,10 @@ FEATURES = {
 ),
 
 'Bob Dylan': dict(
+  quotes=[
+    ("Being awarded the Nobel Prize for Literature is something I never could have imagined or seen coming.", 'Nobel banquet speech, read for him in Stockholm, 10 December 2016', 'https://www.nobelprize.org/prizes/literature/2016/dylan/speech/'),
+    ("Not once have I ever had the time to ask myself, ‘Are my songs literature?’", 'same speech', 'https://www.nobelprize.org/prizes/literature/2016/dylan/speech/'),
+  ],
   sections=[
     ('Hibbing to Greenwich Village', [
       "Robert Zimmerman grew up in Hibbing, an iron-mining town in northern Minnesota, listening to blues and country on late-night radio. In January 1961 he arrived in New York, went to visit his hero Woody Guthrie in hospital, and started playing the folk clubs of Greenwich Village. Within a year Columbia Records had signed him.",
@@ -265,6 +287,10 @@ FEATURES = {
 ),
 
 'Pink Floyd': dict(
+  quotes=[
+    ("He was the boy wonder.", 'David Gilmour on Syd Barrett, Rolling Stone', 'https://au.rollingstone.com/music/music-news/flashback-pink-floyds-journey-to-the-dark-side-1254'),
+    ("He was a charming, ebullient, talented friend. And I miss him. But I’ve been missing him since 1968.", 'Roger Waters on Syd Barrett, The Big Interview with Dan Rather', 'https://electricherald.com/?p=1980'),
+  ],
   sections=[
     ('Syd', [
       "Pink Floyd started in London in the mid-1960s with Syd Barrett, Roger Waters, Nick Mason and Richard Wright. Barrett named the band after two bluesmen, Pink Anderson and Floyd Council, and wrote most of their first album, The Piper at the Gates of Dawn (1967), recorded at Abbey Road while the Beatles were making Sgt. Pepper next door.",
@@ -308,7 +334,7 @@ def feature_parts(name, pron='his'):
     if not f: return '', '', ''
     story = ''.join(f'<h2>{A(h)}</h2>' + ''.join(f'<p>{A(p)}</p>' for p in ps) for h, ps in f.get('sections', []))
     q = f.get('quotes') or []
-    quotes = (f'<h2>In {pron} own words</h2>' + ''.join(f'<blockquote class="kpg-quote">“{A(t)}”</blockquote><p class="kpg-meta">— {A(s)}</p>' for t, s in q)) if q else ''
+    quotes = (f'<h2>In {pron} own words</h2>' + ''.join(f'<blockquote class="kpg-quote">“{A(x[0])}”</blockquote><p class="kpg-meta">— ' + (f'<a href="{A(x[2])}" target="_blank" rel="noopener">{A(x[1])}</a>' if len(x) > 2 else A(x[1])) + '</p>' for x in q)) if q else ''
     after = ''
     if f.get('timeline'):
         after += '<h2>Year by year</h2><ul class="kpg-songs kpg-time">' + ''.join(f'<li><b>{A(y)}</b> — {A(t)}</li>' for y, t in f['timeline']) + '</ul>'

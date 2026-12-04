@@ -6,6 +6,7 @@ import { posts, pages, SITE, BLOG, allLabels, plainText } from '../src/lib/site.
 import { buildMediaData } from './media-data.mjs';
 import { buildAdminIndex } from './admin-index.mjs';
 import { seoPages, itemCover, NOINDEX } from './seo-pages.mjs';
+import { indexNow } from './indexnow.mjs';
 
 const OUT = 'dist';
 const w = (p, s) => { const f = path.join(OUT, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
@@ -204,3 +205,6 @@ console.log('postbuild: feeds, sitemaps, robots.txt, ads.txt written');
 
 // ---------- the list the new admin (/admin/next/) reads; signed-in editors only (see worker/index.js) ----------
 try { await buildAdminIndex({ out: OUT }); } catch (e) { console.warn('admin-index: skipped (' + e.message + ')'); }
+
+// ---------- tell Bing and other IndexNow engines which pages just changed ----------
+await indexNow(OUT);

@@ -143,7 +143,7 @@ FEATURES = {
 'Laxmi Prasad Devkota': dict(
   quotes=[
     ("I have poor handwriting. I need someone to fairly copy whatever I write before I send it for publication.", 'to the young Baishnav, who became his scribe, as told in “The Mahakavi’s scribe”, The Kathmandu Post', 'https://kathmandupost.com/miscellaneous/2019/01/12/the-mahakavis-scribe'),
-    ("You have been of great help to me, Shyam. But I could never do anything for you. Now it’s my turn to return the favour.", 'to Shyam Das Baishnav, when he became a minister, The Kathmandu Post', 'https://kathmandupost.com/miscellaneous/2019/01/12/the-mahakavis-scribe'),
+    ("You have been of great help to me, Shyam. But I could never do anything for you. Now it’s my turn to return the favour.", 'to Shyam Das Baishnav, as Baishnav remembers it, The Kathmandu Post', 'https://kathmandupost.com/miscellaneous/2019/01/12/the-mahakavis-scribe'),
     ("Writers must work more fruitfully to lead people toward higher values and broader horizons.", 'speech at the Afro-Asian Writers’ Conference in Tashkent, as quoted by Nepal News', 'https://english.nepalnews.com/s/explainers/everything-you-need-to-know-about-laxmi-prasad-devkota/'),
     ("A Nepali is one who smiles and rises again from danger, who shoulders the burden of the world with courage and cheer.", 'from one of his speeches, as quoted by Nepal News', 'https://english.nepalnews.com/s/explainers/everything-you-need-to-know-about-laxmi-prasad-devkota/'),
     ("Even if all my other works perish, save Muna Madan.", 'his last wish in 1959, as his family and friends remembered it (in their words, not a recording)', 'https://en.wikipedia.org/wiki/Muna_Madan'),

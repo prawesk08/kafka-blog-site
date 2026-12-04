@@ -36,6 +36,8 @@ FEATURES = {
     ("Pain and suffering are always inevitable for a large intelligence and a deep heart.", 'Crime and Punishment (1866), tr. Constance Garnett'),
     ("Above all, don’t lie to yourself.", 'The Brothers Karamazov (1880), tr. Constance Garnett'),
     ("The awful thing is that beauty is mysterious as well as terrible. God and the devil are fighting there and the battlefield is the heart of man.", 'The Brothers Karamazov (1880), tr. Constance Garnett'),
+    ("Man is a mystery. It must be solved, and if you spend your whole life solving it, don’t say you have wasted your time. I am working on this mystery because I want to be a human being.", 'letter to his brother Mikhail, 16 August 1839, aged 17; my translation from the Russian'),
+    ("Life is a gift, life is happiness; every minute could be an age of happiness.", 'letter to his brother Mikhail, 22 December 1849, written hours after the mock execution; my translation from the Russian'),
   ],
   timeline=[
     ('1821', 'Born in Moscow, 11 November (new style).'),
@@ -76,6 +78,9 @@ FEATURES = {
   quotes=[
     ("When Gregor Samsa woke one morning from troubled dreams, he found himself changed in his bed into a monstrous vermin.", 'The Metamorphosis (1915), opening line; my translation from the German'),
     ("Someone must have slandered Josef K., for without having done anything wrong he was arrested one morning.", 'The Trial (1925), opening line; my translation from the German'),
+    ("A book must be the axe for the frozen sea inside us.", 'letter to his friend Oskar Pollak, 27 January 1904; my translation from the German'),
+    ("Germany has declared war on Russia. — Swimming school in the afternoon.", 'his diary, 2 August 1914, the whole entry; my translation from the German'),
+    ("A cage went in search of a bird.", 'one of the aphorisms he wrote at Zürau, 1917–18; my translation from the German'),
   ],
   timeline=[
     ('1883', 'Born in Prague, 3 July.'),
@@ -103,6 +108,8 @@ FEATURES = {
     ("To create literature is not my interest but my compulsion. When time disturbs my peace, only then does my pen move.", 'speaking to Kamala Sarup, “Love, Literature and Parijat”, Scoop', 'https://www.scoop.co.nz/stories/HL0504/S00048.htm'),
     ("The duty of a literature is not to create a hero. The work of a literature is to pick up and present heroes.", 'same conversation', 'https://www.scoop.co.nz/stories/HL0504/S00048.htm'),
     ("I also tend to consider that work as a product of my juvenile years.", 'on शिरीषको फूल, years later, in “Peerless Parijat”, Sahityapost', 'https://english.sahityapost.com/peerless-parijat/'),
+    ("I should say Sirishko Phool somehow brought me great laurels, whether I deserved them or not.", 'same conversation, Sahityapost', 'https://english.sahityapost.com/peerless-parijat/'),
+    ("The result is, women have been both goddesses and slaves, matriarchs and chattels, at the same time!", 'on how Nepali society treats women, same conversation, Sahityapost', 'https://english.sahityapost.com/peerless-parijat/'),
   ],
   sections=[
     ('Darjeeling', [
@@ -136,6 +143,9 @@ FEATURES = {
 'Laxmi Prasad Devkota': dict(
   quotes=[
     ("I have poor handwriting. I need someone to fairly copy whatever I write before I send it for publication.", 'to the young Baishnav, who became his scribe, as told in “The Mahakavi’s scribe”, The Kathmandu Post', 'https://kathmandupost.com/miscellaneous/2019/01/12/the-mahakavis-scribe'),
+    ("You have been of great help to me, Shyam. But I could never do anything for you. Now it’s my turn to return the favour.", 'to Shyam Das Baishnav, when he became a minister, The Kathmandu Post', 'https://kathmandupost.com/miscellaneous/2019/01/12/the-mahakavis-scribe'),
+    ("Writers must work more fruitfully to lead people toward higher values and broader horizons.", 'speech at the Afro-Asian Writers’ Conference in Tashkent, as quoted by Nepal News', 'https://english.nepalnews.com/s/explainers/everything-you-need-to-know-about-laxmi-prasad-devkota/'),
+    ("A Nepali is one who smiles and rises again from danger, who shoulders the burden of the world with courage and cheer.", 'from one of his speeches, as quoted by Nepal News', 'https://english.nepalnews.com/s/explainers/everything-you-need-to-know-about-laxmi-prasad-devkota/'),
     ("Even if all my other works perish, save Muna Madan.", 'his last wish in 1959, as his family and friends remembered it (in their words, not a recording)', 'https://en.wikipedia.org/wiki/Muna_Madan'),
   ],
   sections=[
@@ -175,6 +185,9 @@ FEATURES = {
   quotes=[
     ("The very meaninglessness of life forces man to create his own meaning.", 'interview with Eric Norden, Playboy, September 1968', 'https://www.themarginalian.org/2012/07/26/stanley-kubrick-playboy-interview/'),
     ("However vast the darkness, we must supply our own light.", 'same interview, Playboy, 1968', 'https://www.themarginalian.org/2012/07/26/stanley-kubrick-playboy-interview/'),
+    ("I suppose it comes down to a rather awesome awareness of mortality.", 'same interview, Playboy, 1968', 'https://www.themarginalian.org/2012/07/26/stanley-kubrick-playboy-interview/'),
+    ("If the work is good, what you say about it is usually irrelevant.", 'interview with Tim Cahill, Rolling Stone, 1987', 'https://www.rollingstone.com/movies/movie-news/stanley-kubrick-the-rolling-stone-interview-50911/'),
+    ("It’s not pro-war or anti-war. It’s just the way things are.", 'on Full Metal Jacket, 1987, as quoted by Cinephilia & Beyond', 'https://cinephiliabeyond.org/?p=39222'),
   ],
   sections=[
     ('A photographer from the Bronx', [
@@ -215,6 +228,9 @@ FEATURES = {
   quotes=[
     ("It’s cynical about institutions, and about their capacity for serving the needs of the individual.", 'on The Wire, interview with Reason, 2004', 'https://reason.com/2004/10/01/david-simon-says-2/'),
     ("The city to me is the only possible vehicle we have to measure human achievement.", 'keynote at Observer Ideas, London, 2014', 'https://www.slate.com/blogs/browbeat/2014/10/24/david_simon_interview_show_me_a_hero_like_the_wire_is_about_the_city_and.html'),
+    ("The Wire is not a story about the America, it’s about the America that got left behind.", 'Bill Moyers Journal, PBS, 2009', 'https://www.pbs.org/moyers/journal/04172009/transcript1.html'),
+    ("Anything that is a stat can be cheated, right down to journalism.", 'same interview, PBS, 2009', 'https://www.pbs.org/moyers/journal/04172009/transcript1.html'),
+    ("It’s a love letter to Baltimore.", 'on The Wire, same interview, PBS, 2009', 'https://www.pbs.org/moyers/journal/04172009/transcript1.html'),
   ],
   sections=[
     ('The police reporter', [
@@ -251,6 +267,9 @@ FEATURES = {
   quotes=[
     ("Being awarded the Nobel Prize for Literature is something I never could have imagined or seen coming.", 'Nobel banquet speech, read for him in Stockholm, 10 December 2016', 'https://www.nobelprize.org/prizes/literature/2016/dylan/speech/'),
     ("Not once have I ever had the time to ask myself, ‘Are my songs literature?’", 'same speech', 'https://www.nobelprize.org/prizes/literature/2016/dylan/speech/'),
+    ("Oh, I think of myself more as a song and dance man, y’know.", 'asked whether he was a singer or a poet, press conference in San Francisco, 3 December 1965', 'https://www.openculture.com/2022/01/bob-dylans-famous-televised-press-conference-after-he-went-electric-1965.html'),
+    ("I don’t call myself a poet because I don’t like the word. I’m a trapeze artist.", 'interview with Nora Ephron and Susan Edmiston, 1965', 'https://www.interferenza.net/bcs/interw/65-aug.htm'),
+    ("All I can do is be me, whoever that is.", 'Los Angeles Free Press, 1965', 'https://ultimateclassicrock.com/bob-dylan-quotes/'),
   ],
   sections=[
     ('Hibbing to Greenwich Village', [
@@ -290,6 +309,9 @@ FEATURES = {
   quotes=[
     ("He was the boy wonder.", 'David Gilmour on Syd Barrett, Rolling Stone', 'https://au.rollingstone.com/music/music-news/flashback-pink-floyds-journey-to-the-dark-side-1254'),
     ("He was a charming, ebullient, talented friend. And I miss him. But I’ve been missing him since 1968.", 'Roger Waters on Syd Barrett, The Big Interview with Dan Rather', 'https://electricherald.com/?p=1980'),
+    ("For me, Wish You Were Here is the most satisfying album. I really love it.", 'David Gilmour, Guitar World, 1993', 'https://www.guitarworld.com/features/david-gilmour-shine-on-interview-1993'),
+    ("If one could play the whole thing back all over again, we probably should have taken longer.", 'Nick Mason on The Dark Side of the Moon, Rolling Stone, 2025', 'https://americansongwriter.com/its-a-great-shame-pink-floyd-drummer-nick-masons-biggest-regret-about-the-dark-side-of-the-moon/'),
+    ("Money eats up something inside you.", 'David Gilmour on what success did to the band, 2002', 'https://www.aol.com/articles/pink-floyd-member-insists-band-154238311.html'),
   ],
   sections=[
     ('Syd', [

@@ -7,6 +7,7 @@ import re, glob, json, html, os, collections, datetime, sys, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from people_bios import BIOS
+from people_features import feature_parts
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = os.path.join(ROOT, 'content', 'pages')
@@ -212,8 +213,12 @@ def page(pp, order, idx, now):
             '<p class="kpg-stats">' + ''.join(f'<span>{len(g)} {noun[k][0] if len(g) == 1 else noun[k][1]}</span>' for k, g in groups) + (f'<span>{span}</span>' if span else '') + '</p></div></header>',
             f'<dl class="kpg-facts">{dl}</dl>',
             f'<h2>Who {pron} is</h2><p class="kpg-lead">{A(who)}</p>' if not lived or lived.startswith('born') else f'<h2>Who {pron} was</h2><p class="kpg-lead">{A(who)}</p>']
+    story, quotes, after = feature_parts(n, 'her' if n in SHE else 'his')
+    if story: body.append(story)
+    if quotes: body.append(quotes)
     for k, g in groups:
         body.append(f'<h2>{KIND[k][5]}</h2><ul class="kpg-songs">{"".join(li(x) for x in g)}</ul>')
+    if after: body.append(after)
     if featsh: body.append(f'<h2>From my own pages</h2>{featsh}')
     body.append(f'<nav class="kpg-next"><a href="/p/{prev["slug"]}.html">‹ {A(prev["name"])}</a><a href="/p/{nxt["slug"]}.html">{A(nxt["name"])} ›</a></nav>')
     body.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>')

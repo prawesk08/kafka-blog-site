@@ -2,6 +2,9 @@
 """Make one page per music artist on the Songs shelf (content/pages/artist-<slug>.html) from the song and album
 pages already there, and link those pages back to it. Run again after adding songs or albums: idempotent.
 Usage: tools/artist_pages.py"""
+import sys as _s, os as _o
+_s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+from people_features import feature_parts
 import re, glob, json, html, os, collections, datetime
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -206,8 +209,12 @@ def page(a, xs, prev, nxt, now):
             f'<dl class="kpg-facts">{dl}</dl>',
             f'<h2>Who they are</h2><p class="kpg-lead">{A(info["who"])}</p>' if ptype == 'MusicGroup' else f'<h2>Who {"he" if a not in ("Joni Mitchell", "Joan Baez", "Amy Winehouse", "Rachana Dahal") else "she"} is</h2><p class="kpg-lead">{A(info["who"])}</p>',
             f'<aside class="kpg-like"><h2>Why I keep listening</h2><p>{A(info["why"])}</p></aside>']
+    story, quotes, after = feature_parts(a, 'their' if ptype == 'MusicGroup' else ('her' if a in ("Joni Mitchell", "Joan Baez", "Amy Winehouse", "Rachana Dahal") else 'his'))
+    if story: body.append(story)
+    if quotes: body.append(quotes)
     if albums: body.append(f'<h2>Albums on my shelf</h2><ul class="kpg-songs">{"".join(li(x) for x in albums)}</ul>')
     if songs: body.append(f'<h2>Songs on my shelf</h2><ul class="kpg-songs">{"".join(li(x) for x in songs)}</ul>')
+    if after: body.append(after)
     if featsh: body.append(f'<h2>From my own pages</h2>{featsh}')
     body.append(f'<p class="kpg-links">Listen: <a class="sp" href="https://open.spotify.com/search/{q(a)}" target="_blank" rel="noopener">{SP} Spotify</a> <a class="ap" href="https://music.apple.com/us/search?term={q(a)}" target="_blank" rel="noopener">{AP} Apple Music</a></p>')
     body.append(f'<nav class="kpg-next"><a href="/p/{slug(prev)}.html">‹ {A(prev)}</a><a href="/p/{slug(nxt)}.html">{A(nxt)} ›</a></nav>')

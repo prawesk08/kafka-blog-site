@@ -1,0 +1,319 @@
+"""Longer features for the people pages (authors, directors, creators, artists).
+Each entry is optional; a person without one keeps the short page.
+
+  sections  [(heading, [paragraph, ...])]   the story, a few short paragraphs
+  quotes    [(text, source)]                 only from public-domain texts (published before 1929) in a public-domain
+                                             or my own translation; never song lyrics
+  timeline  [(year, text)]
+  tidbits   [text]
+  read      [(label, url)]                  further reading
+"""
+import html
+
+A = lambda s: html.escape(s, quote=True)
+
+FEATURES = {
+
+'Fyodor Dostoevsky': dict(
+  sections=[
+    ('A doctor’s son in Moscow', [
+      "Dostoevsky was born in 1821 in a hospital for the poor in Moscow, where his father worked as a doctor. He was trained as a military engineer in St Petersburg, hated it, and left to write. His first novel, Poor Folk (1846), made him famous almost overnight; the poet Nekrasov ran to the critic Belinsky in the middle of the night to announce a new Gogol.",
+    ]),
+    ('The firing squad', [
+      "In 1849 he was arrested for belonging to the Petrashevsky circle, a group of young men who read banned books and talked about reform. On 22 December the prisoners were led out to Semyonovsky Square, dressed in white shirts and tied to posts. At the last moment a messenger arrived: the Tsar had ‘pardoned’ them. The execution had been staged from the start.",
+      "He spent four years in a prison camp in Omsk, in chains, then served as a soldier in Siberia. The only book allowed in the camp was the New Testament. Those years, and the epilepsy that began around then, run through everything he wrote afterwards.",
+    ]),
+    ('Debts, roulette and the great novels', [
+      "Back in St Petersburg he ran magazines that failed, buried his first wife and his brother within months, and gambled away what money he had at the roulette tables of Germany. In 1866, to escape a ruinous contract, he dictated The Gambler in under a month to a young stenographer, Anna Snitkina. They married the next year. She took over his business, paid off the debts and became one of Russia’s first women publishers.",
+      "The same years gave the world Crime and Punishment (1866), The Idiot (1869), Demons (1872) and, finally, The Brothers Karamazov (1880). He died in St Petersburg in February 1881; tens of thousands followed his coffin.",
+    ]),
+    ('Why he still matters', [
+      "Dostoevsky wrote ideas the way other writers write characters: they argue, fall in love and commit murder. Notes from Underground (1864) is often called the first existentialist novel. Nietzsche said he was the only psychologist he had anything to learn from, and Freud wrote an essay on him. Constance Garnett’s translations, between 1912 and 1920, brought him to English readers.",
+    ]),
+  ],
+  quotes=[
+    ("Pain and suffering are always inevitable for a large intelligence and a deep heart.", 'Crime and Punishment (1866), tr. Constance Garnett'),
+    ("Above all, don’t lie to yourself.", 'The Brothers Karamazov (1880), tr. Constance Garnett'),
+    ("The awful thing is that beauty is mysterious as well as terrible. God and the devil are fighting there and the battlefield is the heart of man.", 'The Brothers Karamazov (1880), tr. Constance Garnett'),
+  ],
+  timeline=[
+    ('1821', 'Born in Moscow, 11 November (new style).'),
+    ('1846', 'Poor Folk, his first novel.'),
+    ('1849', 'Arrested; mock execution on Semyonovsky Square.'),
+    ('1850–54', 'Prison camp in Omsk, then army service in Siberia.'),
+    ('1864', 'Notes from Underground.'),
+    ('1866', 'Crime and Punishment; The Gambler, dictated to Anna Snitkina.'),
+    ('1869', 'The Idiot.'),
+    ('1872', 'Demons.'),
+    ('1880', 'The Brothers Karamazov; his famous Pushkin speech in Moscow.'),
+    ('1881', 'Dies in St Petersburg, 9 February.'),
+  ],
+  tidbits=[
+    "His publisher’s contract said that if a new novel was not delivered by 1 November 1866, the publisher could print all his work for nine years without paying him. The Gambler arrived on time.",
+    "Prince Myshkin in The Idiot has epilepsy, like Dostoevsky; the description of the seconds before a seizure is drawn from his own.",
+    "Alyosha Karamazov is named after his son Alyosha, who died aged three in 1878.",
+    "Raskolnikov’s name comes from raskol, the Russian word for a split or schism.",
+    "He wrote much of his late work at night, with strong tea, and slept until the afternoon.",
+  ],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Fyodor_Dostoevsky'), ('Free Garnett translations', 'https://www.gutenberg.org/ebooks/author/314'), ('Goodreads', 'https://www.goodreads.com/search?q=Fyodor+Dostoevsky')],
+),
+
+'Franz Kafka': dict(
+  sections=[
+    ('Prague, the shop and the father', [
+      "Kafka was born in Prague in 1883, the eldest child of Hermann Kafka, a loud, self-made shopkeeper, and Julie Löwy. He was a German-speaking Jew in a Czech city ruled from Vienna, an outsider three times over. His father loomed over his whole life; in 1919 Kafka wrote him a hundred-page letter that he never delivered.",
+    ]),
+    ('Insurance by day, writing by night', [
+      "He took a law degree in 1906 and from 1908 worked at the Workers’ Accident Insurance Institute, writing reports on accidents in factories and quarries. He was good at the job and was promoted many times. He wrote at night, often until dawn. In one sitting, the night of 22 September 1912, he wrote the story The Judgment, and later that year The Metamorphosis.",
+      "He was engaged twice to Felice Bauer and broke it off twice. In 1917 he coughed up blood: tuberculosis. His last years were spent in sanatoriums and, briefly, in Berlin with Dora Diamant, the one partner he lived with. He died near Vienna on 3 June 1924, aged 40, correcting the proofs of A Hunger Artist.",
+    ]),
+    ('The friend who would not burn the papers', [
+      "Kafka asked his friend Max Brod to burn everything unpublished, unread. Brod refused. He published The Trial (1925), The Castle (1926) and Amerika (1927), and carried the papers out of Prague on one of the last trains before the Nazis arrived in 1939. Kafka’s three sisters were later killed in the Holocaust.",
+      "Within a few decades ‘Kafkaesque’ had entered English for a world of faceless offices, endless rules and guilt without a crime.",
+    ]),
+  ],
+  quotes=[
+    ("When Gregor Samsa woke one morning from troubled dreams, he found himself changed in his bed into a monstrous vermin.", 'The Metamorphosis (1915), opening line; my translation from the German'),
+    ("Someone must have slandered Josef K., for without having done anything wrong he was arrested one morning.", 'The Trial (1925), opening line; my translation from the German'),
+  ],
+  timeline=[
+    ('1883', 'Born in Prague, 3 July.'),
+    ('1906', 'Doctorate in law.'),
+    ('1908', 'Joins the Workers’ Accident Insurance Institute, where he stays until 1922.'),
+    ('1912', 'Writes The Judgment in one night; meets Felice Bauer; writes The Metamorphosis.'),
+    ('1915', 'The Metamorphosis is published.'),
+    ('1917', 'Tuberculosis diagnosed.'),
+    ('1919', 'Letter to His Father, never sent.'),
+    ('1924', 'Dies at Kierling, near Vienna, 3 June.'),
+    ('1925–27', 'Brod publishes The Trial, The Castle and Amerika.'),
+  ],
+  tidbits=[
+    "When The Metamorphosis was published he wrote to his publisher asking that the insect not be drawn on the cover. It wasn’t; the cover shows a man covering his face at a door.",
+    "Max Brod remembered that when Kafka read the first chapter of The Trial to friends, everyone laughed, Kafka most of all, so much that at times he couldn’t go on.",
+    "He was a vegetarian and a follower of ‘Fletcherism’, chewing every bite many times.",
+    "He published only a handful of thin books in his lifetime; most of what we read today he wanted destroyed.",
+    "After a long court case, his papers kept by Brod’s heirs went to the National Library of Israel in 2016.",
+  ],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Franz_Kafka'), ('Goodreads', 'https://www.goodreads.com/search?q=Franz+Kafka')],
+),
+
+'Parijat': dict(
+  sections=[
+    ('Darjeeling', [
+      "Bishnu Kumari Waiba was born in 1937 in a tea garden near Darjeeling, into a Tamang family. The lamas gave her the name Chheku Dolma. Her mother died when she was small, and she grew up with her father, a doctor who read Marx, Engels and Gandhi and did not believe in God, and with her grandparents.",
+    ]),
+    ('A flower that is never offered', [
+      "She moved to Kathmandu in the 1950s, studied at Padma Kanya College, and in 1959 her first poem appeared in the magazine Dharti. She chose the name Parijat after the night-flowering jasmine, a flower that falls on its own and is never plucked to offer to the gods.",
+      "At 26 she became paralysed by a crippling illness, and for most of her life she could hardly leave her bed. Her younger sister Sukanya looked after her. She never married. She lived by her pen, in a small rented room that became a meeting place for young writers.",
+    ]),
+    ('शिरीषको फूल', [
+      "Her first novel, Shirish ko Phool (1965), is the story of Suyogbir, a retired soldier, and Sakambari, a woman who sees through him. It is bleak, strange and unlike the social realism around it. It won the Madan Puraskar, and Parijat became the first woman to win it. Translated by Tanka Vilas Varya as Blue Mimosa, it is one of the few Nepali novels widely read in English.",
+      "She went on to write ten novels, poems and stories. In later life she moved to the left, wrote about prisoners and the poor, and helped set up the Prisoners’ Assistance Mission. She died in Kathmandu in 1993.",
+    ]),
+  ],
+  timeline=[
+    ('1937', 'Born near Darjeeling.'),
+    ('1959', 'First poem published in Dharti.'),
+    ('1963', 'Paralysed at 26; her sister Sukanya becomes her carer.'),
+    ('1965', 'शिरीषको फूल; wins the Madan Puraskar, the first woman to do so.'),
+    ('1993', 'Dies in Kathmandu.'),
+  ],
+  tidbits=[
+    "Waiba is a Tamang clan name; she wrote under one name, was born with another and was blessed with a third.",
+    "The writer Shankar Lamichhane called her the first poet of his era.",
+    "Blue Mimosa has been taught at the University of Maryland.",
+    "Parijat Smriti Kendra in Kathmandu keeps her memory and gives an award in her name.",
+  ],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Parijat_(writer)'), ('Goodreads', 'https://www.goodreads.com/search?q=Parijat')],
+),
+
+'Laxmi Prasad Devkota': dict(
+  sections=[
+    ('Born on Laxmi Puja', [
+      "Devkota was born in Dhobidhara, Kathmandu, in November 1909, on the night of Laxmi Puja, and was named after the goddess. His father, Til Madhav Devkota, was a Sanskrit scholar. He studied at Durbar High School and Tri-Chandra College, then took a law degree, and supported his family for years by giving private tuition.",
+    ]),
+    ('मुनामदन', [
+      "In 1936 he wrote Muna Madan in the jhyaure metre of Nepali folk songs, not the Sanskrit metres poets were expected to use. It tells of Madan, who leaves his wife Muna to trade in Lhasa and comes home to find her dead. Ordinary people could sing it, and they did. It is still the best-selling book in the Nepali language.",
+    ]),
+    ('The ‘mad’ poet', [
+      "Grief, money trouble and overwork broke him in his late twenties. In 1939 his family sent him to the mental hospital in Ranchi for five months. Out of it came Pagal (The Lunatic), a poem that turns the label back on the sane.",
+      "He wrote astonishingly fast. Shakuntal (1945), the first great epic in Nepali, took three months; Sulochana, ten days; Kunjini, it is said, a single day. He wrote in English too, and essays that changed Nepali prose.",
+    ]),
+    ('Exile, the ministry and the ghat', [
+      "Under the Rana regime he left for Banaras, where he edited the opposition paper Yugvani. He later returned to Kathmandu, and in 1957 he served for a year as Minister of Education. A lifelong chain smoker, he was diagnosed with cancer and died on 14 September 1959 at Aryaghat, beside the Bagmati at Pashupatinath. He asked that if all his work were lost, Muna Madan be saved.",
+    ]),
+  ],
+  timeline=[
+    ('1909', 'Born in Dhobidhara, Kathmandu.'),
+    ('1936', 'मुनामदन.'),
+    ('1939', 'Five months in the mental hospital at Ranchi; writes पागल.'),
+    ('1945', 'शाकुन्तल, the first Nepali mahakavya.'),
+    ('1947–49', 'In Banaras; edits Yugvani against the Ranas.'),
+    ('1957–58', 'Minister of Education.'),
+    ('1959', 'Dies at Aryaghat, Pashupatinath, 14 September.'),
+  ],
+  tidbits=[
+    "A psychiatrist at Ranchi is said to have called him a ‘geographical mistake’: a genius born in the wrong country.",
+    "He is simply called महाकवि, the great poet.",
+    "The 2003 film of Muna Madan was Nepal’s submission to the Academy Awards.",
+    "He wrote in Nepali, Sanskrit-style and folk metres, free verse and English, sometimes in the same year.",
+  ],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Laxmi_Prasad_Devkota'), ('Goodreads', 'https://www.goodreads.com/search?q=Laxmi+Prasad+Devkota')],
+),
+
+'Stanley Kubrick': dict(
+  sections=[
+    ('A photographer from the Bronx', [
+      "Kubrick was born in the Bronx in 1928, the son of a doctor. He was a poor student but a sharp chess player, and he hustled games in Washington Square Park for money. At 16 he sold a photograph to Look magazine and was soon on its staff. He taught himself film by watching everything at the Museum of Modern Art.",
+    ]),
+    ('From Hollywood to Hertfordshire', [
+      "After small, self-funded films he made The Killing (1956) and Paths of Glory (1957), then took over Spartacus (1960) from another director and hated having no control. He moved to England to make Lolita (1962) and never really came back. From a manor house in Hertfordshire he made every film after that, building Vietnam, the Overlook Hotel and outer space within driving distance of home.",
+    ]),
+    ('Every film a different genre', [
+      "Dr. Strangelove (1964) was a comedy about nuclear war. 2001: A Space Odyssey (1968), written with Arthur C. Clarke, changed science fiction. Then came A Clockwork Orange, the candle-lit Barry Lyndon, The Shining, Full Metal Jacket and Eyes Wide Shut. He was famous for dozens of takes and years of research. He died in March 1999, days after showing Eyes Wide Shut to the studio.",
+    ]),
+  ],
+  timeline=[
+    ('1928', 'Born in the Bronx, New York, 26 July.'),
+    ('1945', 'Sells his first photo to Look magazine.'),
+    ('1957', 'Paths of Glory.'),
+    ('1962', 'Lolita, his first film made in England.'),
+    ('1964', 'Dr. Strangelove.'),
+    ('1968', '2001: A Space Odyssey.'),
+    ('1971', 'A Clockwork Orange.'),
+    ('1975', 'Barry Lyndon.'),
+    ('1980', 'The Shining.'),
+    ('1987', 'Full Metal Jacket.'),
+    ('1999', 'Eyes Wide Shut; dies on 7 March.'),
+  ],
+  tidbits=[
+    "2001 won him his only Oscar, for visual effects.",
+    "For Barry Lyndon he used lenses made for NASA so that scenes could be lit by candles alone.",
+    "Full Metal Jacket was shot in England: a derelict gasworks in east London became the ruined city of Huế.",
+    "R. Lee Ermey was hired as an adviser, but he was a real Marine drill instructor and won the part of Sergeant Hartman; much of his abuse was his own.",
+    "He pulled A Clockwork Orange from British cinemas in 1973; it was not shown there again until after his death.",
+    "A.I., a project he worked on for years, was finished by Steven Spielberg in 2001.",
+  ],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Stanley_Kubrick')],
+),
+
+'David Simon': dict(
+  sections=[
+    ('The police reporter', [
+      "David Simon was born in Washington, D.C., in 1960 and grew up in the Maryland suburbs. From 1982 he covered crime for The Baltimore Sun. In 1988 he spent a whole year inside the Baltimore police homicide unit, and the book that came out of it, Homicide: A Year on the Killing Streets (1991), became the NBC series Homicide: Life on the Street.",
+      "With Ed Burns, a former homicide detective turned schoolteacher, he then spent a year on a single drug corner in West Baltimore. That became The Corner, a book and then an HBO miniseries.",
+    ]),
+    ('The Wire', [
+      "The Wire (2002–2008) looked like a police show and was really a portrait of an American city. Each season added a new piece: the drug trade, the port, city hall, the schools, the newspaper. Many of its actors were local, and some had lived the life on screen. It never won an Emmy, and it is now often named the greatest television series ever made.",
+    ]),
+    ('After Baltimore', [
+      "He went on to make Treme, about New Orleans after Hurricane Katrina; Show Me a Hero, about public housing in Yonkers; The Deuce, about Times Square in the 1970s; and We Own This City, about a corrupt Baltimore police unit.",
+    ]),
+  ],
+  timeline=[
+    ('1960', 'Born in Washington, D.C.'),
+    ('1982', 'Joins The Baltimore Sun as a police reporter.'),
+    ('1991', 'Homicide: A Year on the Killing Streets.'),
+    ('1997', 'The Corner, with Ed Burns.'),
+    ('2002', 'The Wire begins on HBO; it runs five seasons, to 2008.'),
+    ('2010', 'Treme; MacArthur Fellowship.'),
+    ('2017', 'The Deuce.'),
+    ('2022', 'We Own This City.'),
+  ],
+  tidbits=[
+    "Several characters in The Wire were built from real Baltimore people; Omar Little drew on stick-up men Simon and Burns had known.",
+    "Barack Obama said Omar was his favourite character.",
+    "Crime writers George Pelecanos, Richard Price and Dennis Lehane all wrote episodes.",
+    "The Corner won the Emmy for best miniseries in 2000.",
+  ],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/David_Simon')],
+),
+
+'Bob Dylan': dict(
+  sections=[
+    ('Hibbing to Greenwich Village', [
+      "Robert Zimmerman grew up in Hibbing, an iron-mining town in northern Minnesota, listening to blues and country on late-night radio. In January 1961 he arrived in New York, went to visit his hero Woody Guthrie in hospital, and started playing the folk clubs of Greenwich Village. Within a year Columbia Records had signed him.",
+    ]),
+    ('The voice of a generation, unwillingly', [
+      "Blowin’ in the Wind and The Times They Are a-Changin’ made him the voice of the civil rights years; he sang at the March on Washington in 1963. He refused the role. At the Newport Folk Festival in 1965 he played with an electric band, and part of the crowd booed. That same summer Like a Rolling Stone, six minutes long, went to number two in America.",
+      "After a motorcycle accident in 1966 he disappeared from the road and recorded quietly with the Band. He came back again and again in different shapes: country on Nashville Skyline, heartbreak on Blood on the Tracks, gospel at the end of the 1970s, and from 1988 the ‘Never Ending Tour’.",
+    ]),
+    ('The Nobel', [
+      "In 2016 the Swedish Academy gave him the Nobel Prize in Literature ‘for having created new poetic expressions within the great American song tradition’. He did not go to Stockholm; Patti Smith sang one of his songs at the ceremony instead. He is still recording and touring in his eighties.",
+    ]),
+  ],
+  timeline=[
+    ('1941', 'Born in Duluth, Minnesota, 24 May.'),
+    ('1961', 'Arrives in New York.'),
+    ('1963', 'The Freewheelin’ Bob Dylan; the March on Washington.'),
+    ('1965', 'Goes electric: Bringing It All Back Home, Highway 61 Revisited, Newport.'),
+    ('1966', 'Blonde on Blonde; motorcycle accident.'),
+    ('1975', 'Blood on the Tracks.'),
+    ('1997', 'Time Out of Mind wins the Grammy for Album of the Year.'),
+    ('2004', 'Chronicles: Volume One, his memoir.'),
+    ('2016', 'Nobel Prize in Literature.'),
+    ('2020', 'Rough and Rowdy Ways.'),
+  ],
+  tidbits=[
+    "He also has an Oscar, for Things Have Changed from the film Wonder Boys (2000).",
+    "Murder Most Foul, nearly 17 minutes long, was released in 2020.",
+    "He is a painter and a welder too; his iron gates have been exhibited.",
+    "In 2024 his early years were told in the film A Complete Unknown.",
+    "Jimi Hendrix’s All Along the Watchtower is a Dylan song; Dylan later played it Hendrix’s way.",
+  ],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Bob_Dylan'), ('Official site', 'https://www.bobdylan.com/')],
+),
+
+'Pink Floyd': dict(
+  sections=[
+    ('Syd', [
+      "Pink Floyd started in London in the mid-1960s with Syd Barrett, Roger Waters, Nick Mason and Richard Wright. Barrett named the band after two bluesmen, Pink Anderson and Floyd Council, and wrote most of their first album, The Piper at the Gates of Dawn (1967), recorded at Abbey Road while the Beatles were making Sgt. Pepper next door.",
+      "Barrett’s mind was coming apart, helped along by LSD. In 1968 David Gilmour, his friend from Cambridge, joined, and soon Barrett was gone. His absence haunts the band’s best work.",
+    ]),
+    ('The long albums', [
+      "With Waters writing the words, Pink Floyd turned albums into single pieces about time, money, madness and loss. The Dark Side of the Moon (1973) stayed on the American album chart for more than 900 weeks. Wish You Were Here (1975) was about Barrett, Animals (1977) about power, and The Wall (1979) about a rock star who walls himself off from the world.",
+    ]),
+    ('Breaking up, and up again', [
+      "Waters left in 1985 and went to court to stop the others using the name. The case was settled in 1987, and Gilmour led the band on A Momentary Lapse of Reason and The Division Bell. The four played together one last time at Live 8 in London in 2005. Barrett died in 2006 and Wright in 2008.",
+    ]),
+  ],
+  timeline=[
+    ('1965', 'The band forms in London.'),
+    ('1967', 'The Piper at the Gates of Dawn.'),
+    ('1968', 'David Gilmour joins; Syd Barrett leaves.'),
+    ('1973', 'The Dark Side of the Moon.'),
+    ('1975', 'Wish You Were Here.'),
+    ('1977', 'Animals.'),
+    ('1979', 'The Wall; the film follows in 1982.'),
+    ('1985', 'Roger Waters leaves.'),
+    ('1994', 'The Division Bell.'),
+    ('2005', 'Reunion at Live 8.'),
+  ],
+  tidbits=[
+    "On 5 June 1975, while they were mixing Shine On You Crazy Diamond, a heavy, shaven-headed man walked into the studio. It took them a while to recognise Syd Barrett.",
+    "For the Animals cover shoot a giant inflatable pig broke loose over Battersea Power Station and drifted into the flight path of Heathrow.",
+    "The Wall’s film was directed by Alan Parker, with Bob Geldof as Pink.",
+    "In 2022 Gilmour and Mason released Hey Hey Rise Up, with Ukrainian singer Andriy Khlyvnyuk, for Ukraine.",
+    "The Dark Side of the Moon prism cover was designed by Storm Thorgerson and Aubrey Powell’s studio, Hipgnosis.",
+  ],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Pink_Floyd'), ('Official site', 'https://www.pinkfloyd.com/')],
+),
+}
+
+
+def feature_parts(name, pron='his'):
+    """(story_html, quotes_html, after_html): story goes after the lead, quotes after it,
+    after_html (timeline, tidbits, further reading) after the shelf lists."""
+    f = FEATURES.get(name)
+    if not f: return '', '', ''
+    story = ''.join(f'<h2>{A(h)}</h2>' + ''.join(f'<p>{A(p)}</p>' for p in ps) for h, ps in f.get('sections', []))
+    q = f.get('quotes') or []
+    quotes = (f'<h2>In {pron} own words</h2>' + ''.join(f'<blockquote class="kpg-quote">“{A(t)}”</blockquote><p class="kpg-meta">— {A(s)}</p>' for t, s in q)) if q else ''
+    after = ''
+    if f.get('timeline'):
+        after += '<h2>Year by year</h2><ul class="kpg-songs kpg-time">' + ''.join(f'<li><b>{A(y)}</b> — {A(t)}</li>' for y, t in f['timeline']) + '</ul>'
+    if f.get('tidbits'):
+        after += '<h2>Tidbits</h2><ul class="kpg-bits">' + ''.join(f'<li>{A(t)}</li>' for t in f['tidbits']) + '</ul>'
+    if f.get('read'):
+        after += '<p class="kpg-links">Read more: ' + ' '.join(f'<a href="{A(u)}" target="_blank" rel="noopener">{A(l)}</a>' for l, u in f['read']) + '</p>'
+    return story, quotes, after

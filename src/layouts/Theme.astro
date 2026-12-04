@@ -549,7 +549,7 @@ function start(){run();var t=0;new MutationObserver(function(){if(t)return;t=set
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
 //</script>
 
-<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-core.js?v=253" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-core.js?v=253")}></script>
+<link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-core.js?v=254" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-core.js?v=254")}></script>
 {(D.view.isPost) ? (<Fragment>
 <link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-post.js?v=207" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-post.js?v=207")}></script>
 </Fragment>) : null}
@@ -942,7 +942,7 @@ setTimeout(start,2500)})();
  var allP=null;
  function pathOf(u){return String(u||'').replace(/^https?:\/\/[^\/]+/,'').split(/[?#]/)[0]}
  function norm(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase()}
- function allPosts(){if(!allP)allP=fetch('/feeds/posts/summary?alt=json&max-results=500&fields=feed/entry(title,link,published,category,media$thumbnail)').then(function(r){return r.json()}).then(function(j){var by={},bt={};
+ function allPosts(){if(!allP)allP=fetch('/feeds/posts/summary?alt=json&max-results=500&fields=feed/entry(id,title,link,published,category,media$thumbnail)').then(function(r){return r.json()}).then(function(j){var by={},bt={};
    ((j.feed&&j.feed.entry)||[]).forEach(function(e){var l=(e.link||[]).filter(function(x){return x.rel==='alternate'})[0];if(!l)return;var cats=(e.category||[]).map(function(c){return c.term});var t=(e.title&&e.title.$t)||'';
     var p={url:l.href,title:t,img:thumb(e.media$thumbnail&&e.media$thumbnail.url),date:fdate(e.published&&e.published.$t),lang:cats.indexOf('Nepali')>-1?'ne':cats.indexOf('English')>-1?'en':(isNe(t)?'ne':'en')};by[pathOf(l.href)]=p;bt[norm(t)]=p});return {by:by,bt:bt}}).catch(function(){allP=null;return {by:{},bt:{}}});return allP}
  /* Most read: Blogger's own popular-posts list (server-rendered in #kafka-pop), filled in from the post list */

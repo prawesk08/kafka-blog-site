@@ -223,7 +223,14 @@ async function feeds(env, url, path, q) {
     lines = lines.filter((l) => { const ms = +l.slice(0, l.indexOf('\t')); return (cutMax == null || ms <= cutMax) && (cutMin == null || ms >= cutMin); });
     total = lines.length;
   }
-  const pick = lines.slice(startIndex - 1 - offset, startIndex - 1 - offset + max).filter(Boolean).map((l) => l.slice(l.indexOf('\t') + 1));
+  let pick = lines.slice(startIndex - 1 - offset, startIndex - 1 - offset + max).filter(Boolean).map((l) => l.slice(l.indexOf('\t') + 1));
+  // Blogger's partial responses: fields=feed/entry(title,link) or fields=feed/entry/link keeps only those parts
+  // of each entry, so a script that only needs titles and links gets a few KB instead of every summary.
+  const fm = /entry(?:\(([^)]*)\)|\/(\w[\w$]*))/.exec(q.get('fields') || '');
+  if (fm && (alt === 'json' || alt === 'json-in-script')) {
+    const keep = (fm[1] || fm[2]).split(',').map((k) => k.trim()).filter(Boolean);
+    pick = pick.map((e) => { try { const o = JSON.parse(e), r = {}; for (const k of keep) if (k in o) r[k] = o[k]; return JSON.stringify(r); } catch { return e; } });
+  }
   if (alt !== 'json' && alt !== 'json-in-script') {
     return new Response(atomFrom(head, pick), { headers: { 'Content-Type': 'application/atom+xml; charset=UTF-8', 'Cache-Control': 'public, max-age=300' } });
   }

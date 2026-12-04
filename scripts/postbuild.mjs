@@ -195,6 +195,9 @@ if (media.sitemapWritten) {
   const dir = path.join(OUT, 'p'), about = {};
   if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) {
     if (!f.endsWith('.html')) continue;
+    // only section and series pages: the tiles never link a single book, song, film, show or person page,
+    // and leaving those out keeps this file small (it loads on every page)
+    if (/^(album|song|book|movie|show|artist|author|director|creator)-/.test(f)) continue;
     const h = fs.readFileSync(path.join(dir, f), 'utf8');
     const m = /<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)/i.exec(h) || /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i.exec(h);
     if (m) about['/p/' + f] = m[1];

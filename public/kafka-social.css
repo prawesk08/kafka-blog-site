@@ -20,7 +20,9 @@ aside.side>#ksoc.box.ksoc{display:block!important;height:auto!important;min-heig
 #ksoc .igrid img{display:block;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;aspect-ratio:1;object-fit:cover;border-radius:6px}
 #ksoc .ksoc-tt{display:grid!important;gap:6px;width:100%}
 #ksoc .ksoc-tt-c{min-width:0;margin:0;padding:0}
-#ksoc .ksoc-tt iframe{display:block;width:100%!important;height:auto!important;max-width:none!important;aspect-ratio:9/16;margin:0!important;border:0;border-radius:10px;background:#111}
+/* the player is drawn larger and shrunk, so TikTok's own buttons and text come out small */
+#ksoc .ksoc-tt-f{position:relative;aspect-ratio:9/16;overflow:hidden;border-radius:10px;background:#111}
+#ksoc .ksoc-tt-f iframe{position:absolute!important;top:0;left:0;display:block;width:calc(100% / var(--kz,.55))!important;height:calc(100% / var(--kz,.55))!important;max-width:none!important;margin:0!important;border:0;background:#111;transform:scale(var(--kz,.55));transform-origin:0 0}
 #ksoc .ksoc-tt-l{display:block!important;margin:3px 0 0!important;padding:0!important;background:none!important;border:0!important;font:400 11px/1.2 Inter,system-ui,sans-serif;color:#9a8b7d!important;text-align:center;text-decoration:none}
 #ksoc .ksoc-tt-l:hover{text-decoration:underline}
 #ksoc .ksoc-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0;font:400 11.5px/1 Inter,system-ui,sans-serif;color:#8a7a6c}

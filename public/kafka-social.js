@@ -45,13 +45,13 @@
   var tt = [], ti = 0;
   function per() { var w = pane('tt').clientWidth; return w < 280 ? 1 : w < 380 ? 2 : 3; }
   function player(v) {
-    return '<div class="ksoc-tt-c"><iframe allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="TikTok video by @naharchowck" src="https://www.tiktok.com/player/v1/' + v.id +
-      '?music_info=0&description=0&rel=0&autoplay=0&controls=1&progress_bar=0&play_button=1&fullscreen_button=1&volume_control=0&timestamp=0"></iframe>' +
+    return '<div class="ksoc-tt-c"><div class="ksoc-tt-f"><iframe allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="TikTok video by @naharchowck" src="https://www.tiktok.com/player/v1/' + v.id +
+      '?music_info=0&description=0&rel=0&autoplay=0&controls=1&progress_bar=0&play_button=1&fullscreen_button=1&volume_control=0&timestamp=0"></iframe></div>' +
       '<a class="ksoc-tt-l" href="https://www.tiktok.com/@naharchowck/video/' + v.id + '" rel="noopener" target="_blank">' + esc(day(v.time)) + ' ↗</a></div>';
   }
   function showTT() {
     var p = pane('tt'), n = per(), pages = Math.ceil(tt.length / n), pg = Math.floor(ti / n);
-    p.innerHTML = '<div class="ksoc-tt" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' + tt.slice(pg * n, pg * n + n).map(player).join('') + '</div>' +
+    p.innerHTML = '<div class="ksoc-tt" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr));--kz:' + (n > 1 ? '.55' : '.7') + '">' + tt.slice(pg * n, pg * n + n).map(player).join('') + '</div>' +
       '<div class="ksoc-nav"><button type="button" data-d="-1" aria-label="Newer videos"' + (pg ? '' : ' disabled') + '>‹</button><span>' + (pg + 1) + ' / ' + pages +
       '</span><button type="button" data-d="1" aria-label="Older videos"' + (pg < pages - 1 ? '' : ' disabled') + '>›</button></div>';
   }

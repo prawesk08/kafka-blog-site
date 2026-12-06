@@ -41,9 +41,9 @@
       });
     }).catch(function () { fail(p, 'X posts'); });
   }
-  /* TikTok: a row of players that fills the box (3 across, 2 on phones), paged with ‹ › */
+  /* TikTok: a row of players that fills the box (3 across in a wide box, 2 on phones, 1 in a narrow sidebar), paged with ‹ › */
   var tt = [], ti = 0;
-  function per() { return pane('tt').clientWidth < 380 ? 2 : 3; }
+  function per() { var w = pane('tt').clientWidth; return w < 280 ? 1 : w < 380 ? 2 : 3; }
   function player(v) {
     return '<div class="ksoc-tt-c"><iframe allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="TikTok video by @naharchowck" src="https://www.tiktok.com/player/v1/' + v.id +
       '?music_info=0&description=0&rel=0&autoplay=0&controls=1&progress_bar=0&play_button=1&fullscreen_button=1&volume_control=0&timestamp=0"></iframe>' +

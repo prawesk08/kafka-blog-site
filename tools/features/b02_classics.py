@@ -184,7 +184,7 @@ FEATURES = {
     "Most ‘Mark Twain quotes’ online are not his; he said much less than he is credited with.",
     "He and Nikola Tesla were friends.",
   ],
-  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Mark_Twain'), ('Twain Quotes, the sourced database', 'http://www.twainquotes.com/')],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Mark_Twain'), ('Twain Quotes, the sourced database', 'https://www.twainquotes.com/')],
 ),
 
 'Oscar Wilde': dict(

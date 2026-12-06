@@ -181,7 +181,7 @@ FEATURES = {
     ]),
   ],
   said=[
-    ("Once you begin reciting his verses and lyrics, you do not feel like stopping anywhere.", 'Gopal Parajuli, The Gorkha Times', 'https://thegorkhatimes.com/2020/11/24/poet-and-lyricist-haribhakta-katuwal/'),
+    ("Once you begin reciting his verses and lyrics, you do not feel like stopping anywhere.", 'Gopal Parajuli, The Gorkha Times', 'https://web.archive.org/web/20250926222323/https://thegorkhatimes.com/2020/11/24/poet-and-lyricist-haribhakta-katuwal/'),
   ],
   timeline=[
     ('1935', 'Born in Bogibeel, Dibrugarh, Assam, 2 July.'),
@@ -193,7 +193,7 @@ FEATURES = {
     "A statue of him stands in West Bengal.",
     "Narayan Gopal, Ambar Gurung and Aruna Lama all sang his songs.",
   ],
-  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Hari_Bhakta_Katuwal'), ('The Gorkha Times', 'https://thegorkhatimes.com/2020/11/24/poet-and-lyricist-haribhakta-katuwal/')],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Hari_Bhakta_Katuwal'), ('The Gorkha Times', 'https://web.archive.org/web/20250926222323/https://thegorkhatimes.com/2020/11/24/poet-and-lyricist-haribhakta-katuwal/')],
 ),
 
 'Indra Bahadur Rai': dict(
@@ -314,10 +314,10 @@ FEATURES = {
     ]),
   ],
   quotes=[
-    ("I think literature is very much rooted in the social and political context within which it comes into being.", 'interview with The Gorkha Times, 2020', 'https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/'),
-    ("Literature does not happen in a transcendental space.", 'same interview, 2020', 'https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/'),
-    ("I write basically for self-satisfaction, and because I like writing.", 'same interview, 2020', 'https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/'),
-    ("I am happy with the effort I put in while writing Ghanchakkar.", 'same interview, 2020', 'https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/'),
+    ("I think literature is very much rooted in the social and political context within which it comes into being.", 'interview with The Gorkha Times, 2020', 'https://web.archive.org/web/20201103014851/https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/'),
+    ("Literature does not happen in a transcendental space.", 'same interview, 2020', 'https://web.archive.org/web/20201103014851/https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/'),
+    ("I write basically for self-satisfaction, and because I like writing.", 'same interview, 2020', 'https://web.archive.org/web/20201103014851/https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/'),
+    ("I am happy with the effort I put in while writing Ghanchakkar.", 'same interview, 2020', 'https://web.archive.org/web/20201103014851/https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/'),
   ],
   timeline=[
     ('2006', 'Weekly columns in Kantipur during the People’s Movement.'),
@@ -329,7 +329,7 @@ FEATURES = {
     "हंस sets a duck’s story beside a human one, around the myths of Taudaha lake.",
     "He took early retirement from teaching in 2015 to spend more time with his family.",
   ],
-  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Sanjeev_Uprety'), ('The Gorkha Times interview', 'https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/')],
+  read=[('Wikipedia', 'https://en.wikipedia.org/wiki/Sanjeev_Uprety'), ('The Gorkha Times interview', 'https://web.archive.org/web/20201103014851/https://thegorkhatimes.com/2020/11/02/my-only-competition-is-with-myself-sanjeev-uprety/')],
 ),
 
 'Sarubhakta': dict(

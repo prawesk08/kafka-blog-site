@@ -148,10 +148,7 @@
     ['.three .col ol.klist>li', ''],
     ['ol.kser-items>li', '.kser-acts'],
     ['section.related li>a', ''],
-    ['nav.kser-hero ol>li>a', ''],
-    ['nav.kser-hero ol>li.is-cur>span', ''],
-    ['.kmore-grid>a.kmore-link', ''],
-    ['.kser-grid>.kser-card', '']
+    ['.kmore-grid>a.kmore-link', '']
   ];
   var IDX = null, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function idx() {

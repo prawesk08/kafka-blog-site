@@ -11,6 +11,11 @@ export const ITEM_RE = /^\/p\/(album|song|book|movie|show|artist|author|director
 export const NOINDEX = new Set(['/p/x-feed.html']);
 const AUTHOR = { '@type': 'Person', name: 'बासभ', alternateName: 'Basava', url: 'https://www.kafka.blog/p/about.html' };
 
+// People and band pages: the matching Wikipedia and Wikidata entries, checked by hand (src/data/people-sameas.json, keyed by page name).
+// Search engines use these to know exactly which person or band a page is about.
+let SAME_AS = {};
+try { SAME_AS = JSON.parse(fs.readFileSync(new URL('../src/data/people-sameas.json', import.meta.url), 'utf8')); } catch {}
+
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const unattr = (s) => String(s).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const metaContent = (h, re) => { const m = h.match(re); return m ? unattr(m[1]) : ''; };
@@ -90,6 +95,8 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
         // an artist page shows one of their covers, which is a picture of the record, not of the artist
         if (cover && !item.image && !/^\/p\/(artist|author|director|creator)-/.test(p.path)) item.image = cover.src;
         if (!item.mainEntityOfPage) item.mainEntityOfPage = url;
+        const same = SAME_AS[p.path.replace(/^\/p\//, '').replace(/\.html$/, '')];
+        if (same && same.length && !item.sameAs) item.sameAs = same;
         const crumbs = g.find((x) => x['@type'] === 'BreadcrumbList');
         if (crumbs && !crumbs['@id']) crumbs['@id'] = url + '#breadcrumb';
         const page = {

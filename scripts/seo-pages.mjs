@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const ITEM_RE = /^\/p\/(album|song|book|movie|show|artist|author|director|creator)-/;
-export const NOINDEX = new Set(['/p/x-feed.html']);
+export const NOINDEX = new Set(['/p/x-feed.html', '/p/tiktok-feed.html']);
 const AUTHOR = { '@type': 'Person', name: 'बासभ', alternateName: 'Basava', url: 'https://www.kafka.blog/p/about.html' };
 
 // People and band pages: the matching Wikipedia and Wikidata entries, checked by hand (src/data/people-sameas.json, keyed by page name).

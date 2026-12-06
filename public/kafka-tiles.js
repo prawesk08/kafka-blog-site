@@ -62,8 +62,13 @@
     var go = series ? (ne ? 'सबै हेर्नुहोस् ›' : 'See the series ›') : (ne ? 'पढ्नुहोस् ›' : 'Read ›');
     var head = esc(titleOf(h));
     if (series) { var n = h.querySelector('.cnt'); n = n && n.getAttribute('data-n'); if (n) head += ' <i>· ' + esc(n) + (ne ? ' रचना' : ' pieces') + '</i>'; }
-    p.innerHTML = '<span class="kq-t">' + head + '</span>' + (text ? '<span class="kq-d"' + (NE.test(text) ? ' lang="ne"' : '') + '>' + esc(text) + '</span>' : '') +
+    /* the post's own photo: sharp on the left, and blurred behind the panel so its colours tint it */
+    var img = h.__ku && h.__ku.img;
+    if (!img) { var im = h.querySelector('img'); img = im && (im.currentSrc || im.getAttribute('src')); }
+    p.innerHTML = (img ? '<span class="kq-bgi" style="background-image:url(&quot;' + esc(img) + '&quot;)"></span><span class="kq-ph"><img alt="" loading="lazy" decoding="async" src="' + esc(img) + '"></span>' : '') +
+      '<span class="kq-t"' + (NE.test(titleOf(h)) ? ' lang="ne"' : '') + '>' + head + '</span>' + (text ? '<span class="kq-d"' + (NE.test(text) ? ' lang="ne"' : '') + '>' + esc(text) + '</span>' : '') +
       (h.tagName === 'A' ? '<span class="kq-go">' + go + '</span>' : '<a class="kq-go" href="' + esc(href) + '" tabindex="-1">' + go + '</a>');
+    p.classList.toggle('kq-img', !!img);
     h.classList.add('kq-host');
     if (!text) h.classList.add('kq-short'); else h.classList.remove('kq-short');
   }
@@ -216,7 +221,7 @@
         var tt = split(e[0]), sub = e[1] || tt[1] || firstLine(e[5]);
         if (tt[1] && e[1] && tt[1] !== e[1]) sub = tt[1];
         var ne = NE.test(e[0]);
-        h.__ku = { href: new URL(href, location.href).href, t: e[0], d: e[5] };
+        h.__ku = { href: new URL(href, location.href).href, t: e[0], d: e[5], img: e[4] };
         var n = numOf(h);
         var box = document.createElement('span'); box.className = 'ku-in'; box.setAttribute('aria-hidden', 'true');
         box.innerHTML = '<span class="ku-bg"' + (e[4] ? ' style="background-image:url(&quot;' + esc(e[4]) + '&quot;)"' : '') + '></span>' +
@@ -279,7 +284,8 @@
       var go = old.querySelector('a.kx-go[href]'), lb = old.querySelector('b'), tx = old.querySelector('p'), h3 = it.querySelector(':scope>h3');
       var p = document.createElement('div'); p.className = 'kq-pn'; p.setAttribute('aria-hidden', 'true');
       var ne = NE.test(clean(h3 && h3.textContent));
-      p.innerHTML = '<span class="kq-t">' + esc(clean(h3 && h3.textContent)) + (lb ? ' <i>· ' + esc(clean(lb.textContent)) + '</i>' : '') + '</span>' +
+      var cv = it.querySelector('img'), cs = cv && (cv.currentSrc || cv.getAttribute('src'));
+      p.innerHTML = (cs ? '<span class="kq-bgi" style="background-image:url(&quot;' + esc(cs) + '&quot;)"></span>' : '') + '<span class="kq-t">' + esc(clean(h3 && h3.textContent)) + (lb ? ' <i>· ' + esc(clean(lb.textContent)) + '</i>' : '') + '</span>' +
         (tx ? '<span class="kq-d"' + (NE.test(tx.textContent) ? ' lang="ne"' : '') + '>' + esc(clean(tx.textContent)) + '</span>' : '') +
         (go ? '<a class="kq-go" href="' + esc(go.getAttribute('href')) + '" tabindex="-1">' + (ne ? 'थप पढ्नुहोस् ›' : 'Read more ›') + '</a>' : '');
       if (go) it.__kuShelf = go;

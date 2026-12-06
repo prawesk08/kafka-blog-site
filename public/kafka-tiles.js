@@ -303,7 +303,7 @@
     Promise.all([needS ? sums() : {}, needSB ? subs() : {}]).then(function (r) {
       var S = r[0] || {}, SB = r[1] || {};
       [].forEach.call(document.querySelectorAll(ROWS), function (h) {
-        if (h.closest('.kx-topics')) return;
+        if (h.closest('.kx-topics') && !h.__ku) return;
         if (h.matches('ol.kser-items>li')) seriesRow(h, SB);
         var t = rowText(h, S);
         var key = t + '|' + titleOf(h);

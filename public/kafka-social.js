@@ -26,7 +26,7 @@
       p.innerHTML = '<ul class="ksoc-x">' + ps.map(function (x) {
         var img = x.img && /^[\w\/.-]+$/.test(x.img) ? '<img alt="" loading="lazy" onerror="this.remove()" src="https://pbs.twimg.com/' + x.img + '?format=jpg&amp;name=thumb">' : '';
         return '<li><a href="https://x.com/naharchowck/status/' + x.id + '" rel="noopener" target="_blank">' + img +
-          '<span class="t">' + esc(x.text || '').replace(/\n+/g, ' ') + '</span><span class="d">' + esc(day(x.time)) + '</span></a></li>';
+          '<span class="ksx-t">' + esc(x.text || '').replace(/\n+/g, ' ') + '</span><span class="ksx-d">' + esc(day(x.time)) + '</span></a></li>';
       }).join('') + '</ul>';
     }).catch(function () { fail(p, 'X posts'); });
   }

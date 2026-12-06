@@ -137,7 +137,14 @@ export function makeD({ kind, item = null, list = [], label = null, query = null
    carry their own srcset are left as they are. */
 const DRIVE_IMG = /^(https:\/\/img\.kafka\.blog\/googleusercontent\.com\/d\/[^=?#"]+)=w(?:1200|1600)$/;
 const BLOGGER_IMG = /^(https:\/\/img\.kafka\.blog\/blogger\.googleusercontent\.com\/img\/[^"]+\/)s(?:1600|2048|1200)(\/[^\/"]+)$/;
-export const fitImgs = (html) => String(html).replace(/<img\b[^>]*>/gi, (tag) => {
+// Every picture after the first waits until the reader scrolls near it (loading="lazy") and is decoded off the main thread.
+// The first one is usually the cover at the top of the post, so it loads straight away.
+const lazyImg = (tag, i) => {
+  if (i > 0 && !/\sloading=/i.test(tag)) tag = tag.replace(/^<img\b/i, '<img loading="lazy"');
+  if (!/\sdecoding=/i.test(tag)) tag = tag.replace(/^<img\b/i, '<img decoding="async"');
+  return tag;
+};
+const fitOne = (tag) => {
   if (/\ssrcset=/i.test(tag)) return tag;
   const m = tag.match(/\ssrc="([^"]+)"/i); if (!m) return tag;
   const g = m[1].match(BLOGGER_IMG);
@@ -145,4 +152,5 @@ export const fitImgs = (html) => String(html).replace(/<img\b[^>]*>/gi, (tag) =>
   const d = m[1].match(DRIVE_IMG); if (!d) return tag;
   const b = d[1];
   return tag.replace(m[0], ` src="${b}=w1200-rw" srcset="${b}=w600-rw 600w, ${b}=w900-rw 900w, ${b}=w1200-rw 1200w" sizes="(max-width: 760px) 100vw, 760px"`);
-});
+};
+export const fitImgs = (html) => { let i = 0; return String(html).replace(/<img\b[^>]*>/gi, (tag) => lazyImg(fitOne(tag), i++)); };

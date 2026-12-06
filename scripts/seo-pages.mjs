@@ -4,6 +4,11 @@
 //    WebPage node that ties the page to the item; the cover <img> loads first (it is the largest thing above the fold
 //    on a phone), with a size so the box is reserved before it arrives.
 // 3) Data-only pages (x-feed) are kept out of search with noindex.
+// 4) Posts: article:published_time / modified_time / author / section / tag (Facebook, LinkedIn, Slack and others read
+//    these for the date and topic of a shared link); a keywords tag from the post's labels when it has none of its own;
+//    hreflang links for a translation pair that carries the same pair-* label when the theme does not list the pair.
+// 5) Long titles drop the " | Kafkaintherun" ending, so the part that says what the page is about is not cut off in
+//    search results (about 60 characters fit). The home page's share title matches its real title.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -29,8 +34,21 @@ export const itemCover = (html) => {
   return src && /^https?:\/\//.test(src) ? { src: unattr(src), alt: unattr(alt) } : null;
 };
 
+// labels that run the site (pinning, language, translation pairs, series) and are not topics
+export const INTERNAL_LABEL = /^(pinned|top|lang-|pair-|series-)/;
+const SECTIONS = ['History', 'Science', 'Poetry', 'Stories', 'Letters', 'Music', 'Musings', 'Articles'];
+const BRAND = / \| Kafkaintherun$/;
+
 export function seoPages({ posts, pages, out, site, blogTitle }) {
-  const n = { tw: 0, alt: 0, ld: 0, cover: 0, noindex: 0 };
+  const n = { tw: 0, alt: 0, ld: 0, cover: 0, noindex: 0, art: 0, kw: 0, hl: 0, title: 0 };
+  // translation pairs: exactly one Nepali and one English post under the same pair-* label
+  const pairOf = {};
+  { const by = {};
+    for (const p of posts) for (const l of p.labelNames || []) if (/^pair-/.test(l)) (by[l] = by[l] || []).push(p);
+    for (const g of Object.values(by)) {
+      const en = g.filter((p) => p.lang !== 'ne'), ne = g.filter((p) => p.lang === 'ne');
+      if (g.length === 2 && en.length === 1 && ne.length === 1) { pairOf[en[0].path] = { en: en[0].href, ne: ne[0].href }; pairOf[ne[0].path] = pairOf[en[0].path]; }
+    } }
   for (const p of [...posts, ...pages, { path: '/index.html', home: true }]) {
     const rel = String(p.path).replace(/^\//, '');
     const f = path.join(out, rel);
@@ -70,6 +88,33 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
         add += `<link as="image" fetchpriority="high" href="${u(1000)}" media="(max-width: 700px)" rel="preload"><link as="image" href="${u(1400)}" media="(min-width: 701px)" rel="preload">`;
         n.hero = (n.hero || 0) + 1;
       }
+    }
+    const isPost = /^\/\d{4}\/\d{2}\//.test(p.path);
+    if (isPost) {
+      const topics = (p.labelNames || []).filter((l) => !INTERNAL_LABEL.test(l));
+      if (!head.includes('property="article:published_time"')) {
+        const section = SECTIONS.find((x) => topics.includes(x)) || topics[0];
+        const tags = (p.keywords ? String(p.keywords).split(/\s*,\s*/) : topics).filter(Boolean).slice(0, 12);
+        add += `<meta content="${attr(p.published)}" property="article:published_time"><meta content="${attr(p.updated || p.published)}" property="article:modified_time"><meta content="${site}/p/about.html" property="article:author">`
+          + (section ? `<meta content="${attr(section)}" property="article:section">` : '')
+          + tags.map((t) => `<meta content="${attr(t)}" property="article:tag">`).join('');
+        n.art++;
+      }
+      if (!head.includes('name="keywords"') && topics.length) { add += `<meta name="keywords" content="${attr(topics.join(', '))}">`; n.kw++; }
+      const pair = pairOf[p.path];
+      if (pair && !head.includes('hreflang=')) {
+        add += `<link href="${attr(pair.en)}" hreflang="en" rel="alternate"><link href="${attr(pair.ne)}" hreflang="ne" rel="alternate"><link href="${attr(pair.en)}" hreflang="x-default" rel="alternate">`;
+        n.hl++;
+      }
+    }
+    h = h.replace(/<title>([^<]*)<\/title>/, (all, t) => {
+      if (!BRAND.test(t) || unattr(t).length <= 60) return all;
+      n.title++;
+      return `<title>${t.replace(BRAND, '')}</title>`;
+    });
+    if (p.home) {
+      const t = (head.match(/<title>([^<]*)<\/title>/) || [])[1];
+      if (t) h = h.replace(/<meta content="[^"]*" property="og:title">/, `<meta content="${attr(unattr(t))}" property="og:title">`).replace(/<meta content="[^"]*" name="twitter:title">/, `<meta content="${attr(unattr(t))}" name="twitter:title">`);
     }
     if (NOINDEX.has(p.path) && !head.includes('name="robots"')) { add += '<meta content="noindex, follow" name="robots">'; n.noindex++; }
 
@@ -121,6 +166,6 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
     if (add) h = h.slice(0, h.indexOf('</head>')) + add + h.slice(h.indexOf('</head>'));
     if (h !== o) fs.writeFileSync(f, h);
   }
-  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}`);
+  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}`);
   return n;
 }

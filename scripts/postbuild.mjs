@@ -143,7 +143,13 @@ w('ads.txt', 'google.com, pub-9227280103943233, DIRECT, f08c47fec0942fa0\n');
 
 // ---------- list index for the Worker (search, paging) ----------
 /* the standfirst of each post that has one (the italic line under the headline), for the subtitle line on tiles */
-{ const subs = {}; for (const p of posts) { const b = String(p.body || ''); const m = b.match(/class="kafka-subtitle"[^>]*>([\s\S]*?)<\//) || b.match(/^\s*<p[^>]*>\s*<em>([\s\S]*?)<\/em>\s*<\/p>/); const t = m ? plainText(m[1]).replace(/\s+/g, ' ').trim().replace(/([^.])\.$/, '$1') : ''; if (t && t.length <= 160) subs[new URL(p.href).pathname] = t; else if (!/^.{5,}?\s*[:：]\s+\S/.test(p.title)) { const f = subFrom(DESC[p.href] || p.description, p.title); if (f && f !== p.title) subs[new URL(p.href).pathname] = f; } } w('post-subs.json', JSON.stringify(subs)); }
+{ const subs = {}; for (const p of posts) { const b = String(p.body || ''); const m = b.match(/class="kafka-subtitle"[^>]*>([\s\S]*?)<\//) || b.match(/^\s*<p[^>]*>\s*<em>([\s\S]*?)<\/em>\s*<\/p>/); const t = m ? plainText(m[1]).replace(/\s+/g, ' ').trim().replace(/([^.])\.$/, '$1') : ''; if (t && t.length <= 160) subs[new URL(p.href).pathname] = t; else if (!/^.{5,}?\s*[:：]\s+\S/.test(p.title)) { const f = subFrom(DESC[p.href] || p.description, p.title); if (f && f !== p.title) subs[new URL(p.href).pathname] = f; } } w('post-subs.json', JSON.stringify(subs));
+  /* one small index for every post tile sitewide (kafka-tiles.js): title, subtitle, topic, date, picture, short description */
+  const SKIPL = /^(Articles|English|Nepali|Published Articles|Featured|lang-|series-|pair-)/i;
+  const ti = {}; for (const p of posts) { const pth = new URL(p.href).pathname; const cat = (p.labelNames || []).find((l) => !SKIPL.test(l)) || '';
+    const d = String(p.date && p.date.iso8601 || p.published || '').slice(0, 10); const ds = String(DESC[p.href] || p.description || summaryOf(p) || '').replace(/\s+/g, ' ').trim();
+    ti[pth] = [p.title, subs[pth] || '', cat, d, String(p.tileImage || p.featuredImage || '').replace(/=[swh]\d[^/]*$/, '=w160-rw'), ds.length > 220 ? ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : ds]; }
+  w('tile-index.json', JSON.stringify(ti)); }
 // Shelf tiles (Movies/Books/Songs/Series) show a few facts from each item page on desktop: key facts, genre pills and the first tidbit.
 { const facts = {}; const txt = (h) => plainText(String(h)).replace(/\s+/g, ' ').trim();
   for (const p of pages) { if (!/^\/p\/(movie|book|album|show|song)-/.test(p.path)) continue; const b = String(p.body || ''); const o = {};

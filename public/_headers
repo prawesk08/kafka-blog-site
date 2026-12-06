@@ -2,3 +2,22 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
+
+# Post pictures and diagrams: browsers and Cloudflare keep them for a month instead of asking again on every visit.
+/media/*
+  Cache-Control: public, max-age=2592000
+
+# Site styles and scripts are always linked with ?v=N, and N goes up whenever a file changes, so a copy can be kept for a year.
+/kafka-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/favicon-32.png
+  Cache-Control: public, max-age=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800
+/icon-192.png
+  Cache-Control: public, max-age=604800
+/icon-512.png
+  Cache-Control: public, max-age=604800

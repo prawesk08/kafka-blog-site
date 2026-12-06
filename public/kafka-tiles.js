@@ -198,10 +198,12 @@
       if (A) { var w = (A.offsetWidth + 16) + 'px'; if (h.style.getPropertyValue('--ku-aw') !== w) h.style.setProperty('--ku-aw', w); }
     });
   }
+  /* the big first tile with the photo on top (home Most recent / Most read) stays as it was (बासभ) */
+  function lead(h) { return h.matches('.kxs3:not(.kxt):not(.kxl)>article.kx-tile:first-child'); }
   function unify() {
     try { adopt(); } catch (e) {}
     var list = [];
-    KINDS.forEach(function (k) { [].forEach.call(document.querySelectorAll(k[0]), function (h) { if (!h.__kuDone) list.push([h, k[1]]); }); });
+    KINDS.forEach(function (k) { [].forEach.call(document.querySelectorAll(k[0]), function (h) { if (!h.__kuDone && !lead(h)) list.push([h, k[1]]); }); });
     if (!list.length) return Promise.resolve();
     return idx().then(function (I) {
       var touched = {};
@@ -253,6 +255,7 @@
   var STRIPS = [];
   function strip(el) {
     if (!el.classList.contains('kxs3') && !el.classList.contains('kstart5')) return;
+    if (el.classList.contains('kxs3') && !el.classList.contains('kxt') && !el.classList.contains('kxl')) return;
     if (STRIPS.indexOf(el) < 0) STRIPS.push(el);
     var tiles = [].filter.call(el.children, function (c) { return c.classList.contains('ku') && c.offsetParent !== null; });
     var cnt = tiles.length; if (!cnt) return;

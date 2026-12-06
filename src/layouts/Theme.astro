@@ -489,15 +489,13 @@ if(w)w.remove();if(p)p.remove()})();
         <a href="/p/books.html">Books</a><a href="/p/movies.html">Movies</a><a href="/p/photos.html">Photos</a><a href="/p/series.html">Series</a><a href="/p/songs.html">Songs</a></nav>
       <div class="box archbox desk"><p class="h"><img alt="" data-doodle="archive">Archive</p><div class="karchive"><p class="ka-wait">Loading…</p></div></div>
       <div class="side-widgets desk section" id="sidebar"><Widget type="BlogArchive" id="BlogArchive1" title={"Archive"} D={D} /><Widget type="Label" id="Label1" title={"Categories"} D={D} /><Widget type="Attribution" id="Attribution1" title={""} D={D} /><Widget type="Profile" id="Profile1" title={"About Me"} D={D} /></div>
-      <div class="box feedbox desk" data-feed="x"><p class="h"><img alt="" data-doodle="bird">On X</p>
-        <div class="feedslot"><p class="feedwait">Loading posts…</p></div>
-        <a class="follow social" href="https://x.com/naharchowck"><svg viewBox="0 0 24 24"><rect fill="#000" height="24" rx="5" width="24"></rect><path d="M6 6h3.6l3 4.2L16.2 6H18l-4.5 5.3L18.6 18H15l-3.2-4.5L8 18H6.2l4.7-5.5z" fill="#fff"></path></svg><span>@naharchowck</span></a></div>
-      <div class="box feedbox desk" data-feed="instagram"><p class="h"><img alt="" data-doodle="photos">On Instagram</p>
-        <div class="feedslot"><div class="igrid"></div></div>
-        <a class="follow social" href="https://www.instagram.com/naharchowck/"><svg aria-hidden="true" viewBox="0 0 24 24"><defs><radialGradient cx="30%" cy="107%" id="igg2" r="150%"><stop offset="0" stop-color="#fdf497"></stop><stop offset=".05" stop-color="#fdf497"></stop><stop offset=".45" stop-color="#fd5949"></stop><stop offset=".6" stop-color="#d6249f"></stop><stop offset=".9" stop-color="#285AEB"></stop></radialGradient></defs><rect fill="url(#igg2)" height="24" rx="6" width="24"></rect><rect fill="none" height="13" rx="4" stroke="#fff" stroke-width="1.7" width="13" x="5.5" y="5.5"></rect><circle cx="12" cy="12" fill="none" r="3.2" stroke="#fff" stroke-width="1.7"></circle><circle cx="16.1" cy="7.9" fill="#fff" r="1"></circle></svg><span>@naharchowck</span></a></div>
-      <div class="box feedbox desk" data-feed="tiktok"><p class="h"><img alt="" data-doodle="songs">On TikTok</p>
-        <div class="feedslot"><p class="feedwait">Loading videos…</p></div>
-        <a class="follow social" href="https://www.tiktok.com/@naharchowck"><svg aria-hidden="true" viewBox="0 0 24 24"><rect fill="#1A1A18" height="24" rx="6" width="24"></rect><path d="M14 5.5v8.2a2.6 2.6 0 1 1-2.2-2.57" fill="none" stroke="#FBFAF7" stroke-linecap="round" stroke-width="1.7"></path><path d="M14 5.5c.6 1.9 2 3 3.9 3.1" fill="none" stroke="#FBFAF7" stroke-linecap="round" stroke-width="1.7"></path></svg><span>@naharchowck</span></a></div>
+      <section aria-label="Latest on social media" class="box ksoc" id="ksoc">
+        <div class="ksoc-tabs" role="tablist"><button aria-controls="ksoc-x" aria-selected="true" data-k="x" role="tab" type="button">X</button><button aria-controls="ksoc-ig" aria-selected="false" data-k="ig" role="tab" type="button">Instagram</button><button aria-controls="ksoc-tt" aria-selected="false" data-k="tt" role="tab" type="button">TikTok</button></div>
+        <div class="ksoc-p" data-k="x" id="ksoc-x" role="tabpanel"><p class="ksoc-wait">Loading posts…</p></div>
+        <div class="ksoc-p" data-k="ig" hidden id="ksoc-ig" role="tabpanel"><div class="igrid"></div></div>
+        <div class="ksoc-p" data-k="tt" hidden id="ksoc-tt" role="tabpanel"><p class="ksoc-wait">Loading videos…</p></div>
+        <a class="ksoc-more" data-x="https://x.com/naharchowck" data-ig="https://www.instagram.com/naharchowck/" data-tt="https://www.tiktok.com/@naharchowck" href="https://x.com/naharchowck" rel="me noopener" target="_blank">More on X <span>@naharchowck</span> ›</a>
+      </section>
     </aside>
   </div>
 
@@ -557,6 +555,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <link href="https://assets.kafka.blog/kafka-collections.css?v=123" rel="stylesheet">
 <link as="script" fetchpriority="low" href="https://assets.kafka.blog/kafka-collections.js?v=140" rel="preload"><script is:inline {...KS("https://assets.kafka.blog/kafka-collections.js?v=140")}></script>
 <link href="/kafka-home-fix.css?v=58" rel="stylesheet">
+<link href="/kafka-social.css?v=1" rel="stylesheet"><script is:inline defer src="/kafka-social.js?v=1"></script>
 <link as="script" fetchpriority="low" href="/kafka-home-fix.js?v=49" rel="preload"><script is:inline {...KS("/kafka-home-fix.js?v=49")}></script>
 <link href="/kafka-titles.css?v=2" rel="stylesheet">
 <link as="script" fetchpriority="low" href="/kafka-titles.js?v=2" rel="preload"><script is:inline {...KS("/kafka-titles.js?v=2")}></script>

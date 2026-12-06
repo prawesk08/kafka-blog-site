@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const ITEM_RE = /^\/p\/(album|song|book|movie|show|artist|author|director|creator)-/;
-export const NOINDEX = new Set(['/p/x-feed.html']);
+export const NOINDEX = new Set(['/p/x-feed.html', '/p/tiktok-feed.html']);
 const AUTHOR = { '@type': 'Person', name: 'बासभ', alternateName: 'Basava', url: 'https://www.kafka.blog/p/about.html' };
 
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

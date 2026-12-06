@@ -151,7 +151,6 @@
     ['nav.kser-hero ol>li>a', ''],
     ['nav.kser-hero ol>li.is-cur>span', ''],
     ['.kmore-grid>a.kmore-link', ''],
-    ['.kd-picks>a.kd-pick', ''],
     ['.kser-grid>.kser-card', '']
   ];
   var IDX = null, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

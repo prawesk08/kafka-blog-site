@@ -1,0 +1,743 @@
+{
+"artist-amy-winehouse": [
+"https://en.wikipedia.org/wiki/Amy_Winehouse",
+"https://www.wikidata.org/wiki/Q15897"
+],
+"artist-bob-dylan": [
+"https://en.wikipedia.org/wiki/Bob_Dylan",
+"https://www.wikidata.org/wiki/Q392"
+],
+"artist-bob-marley-and-the-wailers": [
+"https://en.wikipedia.org/wiki/Bob_Marley_and_the_Wailers",
+"https://www.wikidata.org/wiki/Q2525354"
+],
+"artist-crosby-stills-nash-and-young": [
+"https://en.wikipedia.org/wiki/Crosby,_Stills,_Nash_&_Young",
+"https://www.wikidata.org/wiki/Q10461933"
+],
+"artist-david-bowie": [
+"https://en.wikipedia.org/wiki/David_Bowie",
+"https://www.wikidata.org/wiki/Q5383"
+],
+"artist-fleetwood-mac": [
+"https://en.wikipedia.org/wiki/Fleetwood_Mac",
+"https://www.wikidata.org/wiki/Q106648"
+],
+"artist-george-harrison": [
+"https://en.wikipedia.org/wiki/George_Harrison",
+"https://www.wikidata.org/wiki/Q2643"
+],
+"artist-jefferson-airplane": [
+"https://en.wikipedia.org/wiki/Jefferson_Airplane",
+"https://www.wikidata.org/wiki/Q488260"
+],
+"artist-jimi-hendrix": [
+"https://en.wikipedia.org/wiki/Jimi_Hendrix",
+"https://www.wikidata.org/wiki/Q5928"
+],
+"artist-joan-baez": [
+"https://en.wikipedia.org/wiki/Joan_Baez",
+"https://www.wikidata.org/wiki/Q131725"
+],
+"artist-joni-mitchell": [
+"https://en.wikipedia.org/wiki/Joni_Mitchell",
+"https://www.wikidata.org/wiki/Q205721"
+],
+"artist-khruangbin": [
+"https://en.wikipedia.org/wiki/Khruangbin",
+"https://www.wikidata.org/wiki/Q54555985"
+],
+"artist-led-zeppelin": [
+"https://en.wikipedia.org/wiki/Led_Zeppelin",
+"https://www.wikidata.org/wiki/Q2331"
+],
+"artist-metallica": [
+"https://en.wikipedia.org/wiki/Metallica",
+"https://www.wikidata.org/wiki/Q15920"
+],
+"artist-miles-davis": [
+"https://en.wikipedia.org/wiki/Miles_Davis",
+"https://www.wikidata.org/wiki/Q93341"
+],
+"artist-pink-floyd": [
+"https://en.wikipedia.org/wiki/Pink_Floyd",
+"https://www.wikidata.org/wiki/Q2306"
+],
+"artist-prateek-kuhad": [
+"https://en.wikipedia.org/wiki/Prateek_Kuhad",
+"https://www.wikidata.org/wiki/Q29913265"
+],
+"artist-prince": [
+"https://en.wikipedia.org/wiki/Prince_(musician)",
+"https://www.wikidata.org/wiki/Q7542"
+],
+"artist-rachana-dahal": [
+"https://en.wikipedia.org/wiki/Rachana_Dahal",
+"https://www.wikidata.org/wiki/Q135113233"
+],
+"artist-strings": [
+"https://en.wikipedia.org/wiki/Strings_(band)",
+"https://www.wikidata.org/wiki/Q6590106"
+],
+"artist-the-animals": [
+"https://en.wikipedia.org/wiki/The_Animals",
+"https://www.wikidata.org/wiki/Q131422"
+],
+"artist-the-beach-boys": [
+"https://en.wikipedia.org/wiki/The_Beach_Boys",
+"https://www.wikidata.org/wiki/Q183048"
+],
+"artist-the-beatles": [
+"https://en.wikipedia.org/wiki/The_Beatles",
+"https://www.wikidata.org/wiki/Q1299"
+],
+"artist-the-doors": [
+"https://en.wikipedia.org/wiki/The_Doors",
+"https://www.wikidata.org/wiki/Q45354"
+],
+"artist-the-who": [
+"https://en.wikipedia.org/wiki/The_Who",
+"https://www.wikidata.org/wiki/Q93346"
+],
+"artist-velvet-revolver": [
+"https://en.wikipedia.org/wiki/Velvet_Revolver",
+"https://www.wikidata.org/wiki/Q223736"
+],
+"author-albert-camus": [
+"https://en.wikipedia.org/wiki/Albert_Camus",
+"https://www.wikidata.org/wiki/Q34670"
+],
+"author-aldous-huxley": [
+"https://en.wikipedia.org/wiki/Aldous_Huxley",
+"https://www.wikidata.org/wiki/Q81447"
+],
+"author-allen-ginsberg": [
+"https://en.wikipedia.org/wiki/Allen_Ginsberg",
+"https://www.wikidata.org/wiki/Q6711"
+],
+"author-anais-nin": [
+"https://en.wikipedia.org/wiki/Ana%C3%AFs_Nin",
+"https://www.wikidata.org/wiki/Q220018"
+],
+"author-andy-weir": [
+"https://en.wikipedia.org/wiki/Andy_Weir",
+"https://www.wikidata.org/wiki/Q18590295"
+],
+"author-anton-chekhov": [
+"https://en.wikipedia.org/wiki/Anton_Chekhov",
+"https://www.wikidata.org/wiki/Q5685"
+],
+"author-arundhati-roy": [
+"https://en.wikipedia.org/wiki/Arundhati_Roy",
+"https://www.wikidata.org/wiki/Q212801"
+],
+"author-b-p-koirala": [
+"https://en.wikipedia.org/wiki/B._P._Koirala",
+"https://www.wikidata.org/wiki/Q560515"
+],
+"author-bhupi-sherchan": [
+"https://en.wikipedia.org/wiki/Bhupi_Sherchan",
+"https://www.wikidata.org/wiki/Q4902185"
+],
+"author-carl-sagan": [
+"https://en.wikipedia.org/wiki/Carl_Sagan",
+"https://www.wikidata.org/wiki/Q410"
+],
+"author-charles-bukowski": [
+"https://en.wikipedia.org/wiki/Charles_Bukowski",
+"https://www.wikidata.org/wiki/Q76409"
+],
+"author-chimamanda-ngozi-adichie": [
+"https://en.wikipedia.org/wiki/Chimamanda_Ngozi_Adichie",
+"https://www.wikidata.org/wiki/Q230141"
+],
+"author-dan-brown": [
+"https://en.wikipedia.org/wiki/Dan_Brown",
+"https://www.wikidata.org/wiki/Q7345"
+],
+"author-dhanush-chandra-gautam": [
+"https://en.wikipedia.org/wiki/Dhanush_Chandra_Gautam",
+"https://www.wikidata.org/wiki/Q19679251"
+],
+"author-dhruba-chandra-gautam": [
+"https://en.wikipedia.org/wiki/Dhruba_Chandra_Gautam",
+"https://www.wikidata.org/wiki/Q19679358"
+],
+"author-dylan-thomas": [
+"https://en.wikipedia.org/wiki/Dylan_Thomas",
+"https://www.wikidata.org/wiki/Q191023"
+],
+"author-edith-wharton": [
+"https://en.wikipedia.org/wiki/Edith_Wharton",
+"https://www.wikidata.org/wiki/Q276032"
+],
+"author-emily-bronte": [
+"https://en.wikipedia.org/wiki/Emily_Bront%C3%AB",
+"https://www.wikidata.org/wiki/Q80137"
+],
+"author-eric-h-cline": [
+"https://en.wikipedia.org/wiki/Eric_H._Cline",
+"https://www.wikidata.org/wiki/Q5386640"
+],
+"author-ernest-hemingway": [
+"https://en.wikipedia.org/wiki/Ernest_Hemingway",
+"https://www.wikidata.org/wiki/Q23434"
+],
+"author-franz-kafka": [
+"https://en.wikipedia.org/wiki/Franz_Kafka",
+"https://www.wikidata.org/wiki/Q905"
+],
+"author-friedrich-nietzsche": [
+"https://en.wikipedia.org/wiki/Friedrich_Nietzsche",
+"https://www.wikidata.org/wiki/Q9358"
+],
+"author-fyodor-dostoevsky": [
+"https://en.wikipedia.org/wiki/Fyodor_Dostoevsky",
+"https://www.wikidata.org/wiki/Q991"
+],
+"author-george-orwell": [
+"https://en.wikipedia.org/wiki/George_Orwell",
+"https://www.wikidata.org/wiki/Q3335"
+],
+"author-gopal-prasad-rimal": [
+"https://en.wikipedia.org/wiki/Gopal_Prasad_Rimal",
+"https://www.wikidata.org/wiki/Q5584193"
+],
+"author-guru-prasad-mainali": [
+"https://en.wikipedia.org/wiki/Guru_Prasad_Mainali",
+"https://www.wikidata.org/wiki/Q5620427"
+],
+"author-h-g-wells": [
+"https://en.wikipedia.org/wiki/H._G._Wells",
+"https://www.wikidata.org/wiki/Q42511"
+],
+"author-han-kang": [
+"https://en.wikipedia.org/wiki/Han_Kang",
+"https://www.wikidata.org/wiki/Q5646626"
+],
+"author-haribhakta-katuwal": [
+"https://en.wikipedia.org/wiki/Hari_Bhakta_Katuwal",
+"https://www.wikidata.org/wiki/Q13187421"
+],
+"author-haruki-murakami": [
+"https://en.wikipedia.org/wiki/Haruki_Murakami",
+"https://www.wikidata.org/wiki/Q134798"
+],
+"author-henry-david-thoreau": [
+"https://en.wikipedia.org/wiki/Henry_David_Thoreau",
+"https://www.wikidata.org/wiki/Q131149"
+],
+"author-hermann-hesse": [
+"https://en.wikipedia.org/wiki/Hermann_Hesse",
+"https://www.wikidata.org/wiki/Q25973"
+],
+"author-immanuel-kant": [
+"https://en.wikipedia.org/wiki/Immanuel_Kant",
+"https://www.wikidata.org/wiki/Q9312"
+],
+"author-indra-bahadur-rai": [
+"https://en.wikipedia.org/wiki/Indra_Bahadur_Rai",
+"https://www.wikidata.org/wiki/Q11271703"
+],
+"author-j-d-salinger": [
+"https://en.wikipedia.org/wiki/J._D._Salinger",
+"https://www.wikidata.org/wiki/Q79904"
+],
+"author-j-r-r-tolkien": [
+"https://en.wikipedia.org/wiki/J._R._R._Tolkien",
+"https://www.wikidata.org/wiki/Q892"
+],
+"author-jack-kerouac": [
+"https://en.wikipedia.org/wiki/Jack_Kerouac",
+"https://www.wikidata.org/wiki/Q160534"
+],
+"author-jagadish-ghimire": [
+"https://en.wikipedia.org/wiki/Jagadish_Ghimire",
+"https://www.wikidata.org/wiki/Q13181120"
+],
+"author-james-joyce": [
+"https://en.wikipedia.org/wiki/James_Joyce",
+"https://www.wikidata.org/wiki/Q6882"
+],
+"author-jane-austen": [
+"https://en.wikipedia.org/wiki/Jane_Austen",
+"https://www.wikidata.org/wiki/Q36322"
+],
+"author-jared-diamond": [
+"https://en.wikipedia.org/wiki/Jared_Diamond",
+"https://www.wikidata.org/wiki/Q205772"
+],
+"author-jeffrey-archer": [
+"https://en.wikipedia.org/wiki/Jeffrey_Archer",
+"https://www.wikidata.org/wiki/Q313489"
+],
+"author-john-keats": [
+"https://en.wikipedia.org/wiki/John_Keats",
+"https://www.wikidata.org/wiki/Q82083"
+],
+"author-john-milton": [
+"https://en.wikipedia.org/wiki/John_Milton",
+"https://www.wikidata.org/wiki/Q79759"
+],
+"author-joseph-e-schwartzberg": [
+"https://en.wikipedia.org/wiki/Joseph_E._Schwartzberg",
+"https://www.wikidata.org/wiki/Q6282826"
+],
+"author-kazuo-ishiguro": [
+"https://en.wikipedia.org/wiki/Kazuo_Ishiguro",
+"https://www.wikidata.org/wiki/Q272855"
+],
+"author-kenneth-grahame": [
+"https://en.wikipedia.org/wiki/Kenneth_Grahame",
+"https://www.wikidata.org/wiki/Q314897"
+],
+"author-khaled-hosseini": [
+"https://en.wikipedia.org/wiki/Khaled_Hosseini",
+"https://www.wikidata.org/wiki/Q193116"
+],
+"author-krishna-dharabasi": [
+"https://en.wikipedia.org/wiki/Krishna_Dharabasi",
+"https://www.wikidata.org/wiki/Q13180208"
+],
+"author-laxmi-prasad-devkota": [
+"https://en.wikipedia.org/wiki/Laxmi_Prasad_Devkota",
+"https://www.wikidata.org/wiki/Q3629422"
+],
+"author-leo-tolstoy": [
+"https://en.wikipedia.org/wiki/Leo_Tolstoy",
+"https://www.wikidata.org/wiki/Q7243"
+],
+"author-louisa-may-alcott": [
+"https://en.wikipedia.org/wiki/Louisa_May_Alcott",
+"https://www.wikidata.org/wiki/Q185696"
+],
+"author-madhav-prasad-ghimire": [
+"https://en.wikipedia.org/wiki/Madhav_Prasad_Ghimire",
+"https://www.wikidata.org/wiki/Q6727269"
+],
+"author-mark-twain": [
+"https://en.wikipedia.org/wiki/Mark_Twain",
+"https://www.wikidata.org/wiki/Q7245"
+],
+"author-mary-shelley": [
+"https://en.wikipedia.org/wiki/Mary_Shelley",
+"https://www.wikidata.org/wiki/Q47152"
+],
+"author-milan-kundera": [
+"https://en.wikipedia.org/wiki/Milan_Kundera",
+"https://www.wikidata.org/wiki/Q93166"
+],
+"author-muhammed-zafar-iqbal": [
+"https://en.wikipedia.org/wiki/Muhammed_Zafar_Iqbal",
+"https://www.wikidata.org/wiki/Q285203"
+],
+"author-ocean-vuong": [
+"https://en.wikipedia.org/wiki/Ocean_Vuong",
+"https://www.wikidata.org/wiki/Q18355929"
+],
+"author-osamu-dazai": [
+"https://en.wikipedia.org/wiki/Osamu_Dazai",
+"https://www.wikidata.org/wiki/Q317685"
+],
+"author-oscar-wilde": [
+"https://en.wikipedia.org/wiki/Oscar_Wilde",
+"https://www.wikidata.org/wiki/Q30875"
+],
+"author-pablo-neruda": [
+"https://en.wikipedia.org/wiki/Pablo_Neruda",
+"https://www.wikidata.org/wiki/Q34189"
+],
+"author-parijat": [
+"https://en.wikipedia.org/wiki/Parijat_(writer)",
+"https://www.wikidata.org/wiki/Q7137083"
+],
+"author-paul-kalanithi": [
+"https://en.wikipedia.org/wiki/Paul_Kalanithi",
+"https://www.wikidata.org/wiki/Q22087287"
+],
+"author-paulo-coelho": [
+"https://en.wikipedia.org/wiki/Paulo_Coelho",
+"https://www.wikidata.org/wiki/Q12881"
+],
+"author-peter-frankopan": [
+"https://en.wikipedia.org/wiki/Peter_Frankopan",
+"https://www.wikidata.org/wiki/Q26856932"
+],
+"author-rabindranath-tagore": [
+"https://en.wikipedia.org/wiki/Rabindranath_Tagore",
+"https://www.wikidata.org/wiki/Q7241"
+],
+"author-rainer-maria-rilke": [
+"https://en.wikipedia.org/wiki/Rainer_Maria_Rilke",
+"https://www.wikidata.org/wiki/Q76483"
+],
+"author-salman-rushdie": [
+"https://en.wikipedia.org/wiki/Salman_Rushdie",
+"https://www.wikidata.org/wiki/Q44306"
+],
+"author-samuel-beckett": [
+"https://en.wikipedia.org/wiki/Samuel_Beckett",
+"https://www.wikidata.org/wiki/Q37327"
+],
+"author-sanjeev-uprety": [
+"https://en.wikipedia.org/wiki/Sanjeev_Uprety",
+"https://www.wikidata.org/wiki/Q18377972"
+],
+"author-sarubhakta": [
+"https://en.wikipedia.org/wiki/Saru_Bhakta",
+"https://www.wikidata.org/wiki/Q7424695"
+],
+"author-shankar-lamichhane": [
+"https://en.wikipedia.org/wiki/Shankar_Lamichhane",
+"https://www.wikidata.org/wiki/Q7488696"
+],
+"author-shrawan-mukarung": [
+"https://en.wikipedia.org/wiki/Shrawan_Mukarung",
+"https://www.wikidata.org/wiki/Q7503437"
+],
+"author-sylvia-plath": [
+"https://en.wikipedia.org/wiki/Sylvia_Plath",
+"https://www.wikidata.org/wiki/Q133054"
+],
+"author-v-gordon-childe": [
+"https://en.wikipedia.org/wiki/V._Gordon_Childe",
+"https://www.wikidata.org/wiki/Q154655"
+],
+"author-virginia-woolf": [
+"https://en.wikipedia.org/wiki/Virginia_Woolf",
+"https://www.wikidata.org/wiki/Q40909"
+],
+"author-yuval-noah-harari": [
+"https://en.wikipedia.org/wiki/Yuval_Noah_Harari",
+"https://www.wikidata.org/wiki/Q2484404"
+],
+"creator-aaron-sorkin": [
+"https://en.wikipedia.org/wiki/Aaron_Sorkin",
+"https://www.wikidata.org/wiki/Q299194"
+],
+"creator-achim-von-borries": [
+"https://en.wikipedia.org/wiki/Achim_von_Borries",
+"https://www.wikidata.org/wiki/Q85305"
+],
+"creator-alastair-fothergill": [
+"https://en.wikipedia.org/wiki/Alastair_Fothergill",
+"https://www.wikidata.org/wiki/Q721429"
+],
+"creator-amy-sherman-palladino": [
+"https://en.wikipedia.org/wiki/Amy_Sherman-Palladino",
+"https://www.wikidata.org/wiki/Q436780"
+],
+"creator-ann-druyan": [
+"https://en.wikipedia.org/wiki/Ann_Druyan",
+"https://www.wikidata.org/wiki/Q27167"
+],
+"creator-brad-wright": [
+"https://en.wikipedia.org/wiki/Brad_Wright",
+"https://www.wikidata.org/wiki/Q305372"
+],
+"creator-brannon-braga": [
+"https://en.wikipedia.org/wiki/Brannon_Braga",
+"https://www.wikidata.org/wiki/Q540510"
+],
+"creator-brett-morgen": [
+"https://en.wikipedia.org/wiki/Brett_Morgen",
+"https://www.wikidata.org/wiki/Q17332507"
+],
+"creator-brit-marling": [
+"https://en.wikipedia.org/wiki/Brit_Marling",
+"https://www.wikidata.org/wiki/Q289380"
+],
+"creator-bruno-heller": [
+"https://en.wikipedia.org/wiki/Bruno_Heller",
+"https://www.wikidata.org/wiki/Q965484"
+],
+"creator-charlie-brooker": [
+"https://en.wikipedia.org/wiki/Charlie_Brooker",
+"https://www.wikidata.org/wiki/Q2960837"
+],
+"creator-christopher-c-rogers": [
+"https://en.wikipedia.org/wiki/Christopher_C._Rogers",
+"https://www.wikidata.org/wiki/Q112729474"
+],
+"creator-christopher-cantwell": [
+"https://en.wikipedia.org/wiki/Christopher_Cantwell_(writer)",
+"https://www.wikidata.org/wiki/Q22815280"
+],
+"creator-craig-mazin": [
+"https://en.wikipedia.org/wiki/Craig_Mazin",
+"https://www.wikidata.org/wiki/Q1138605"
+],
+"creator-dan-levy": [
+"https://en.wikipedia.org/wiki/Dan_Levy_(Canadian_actor)",
+"https://www.wikidata.org/wiki/Q5217926"
+],
+"creator-daniel-costelle": [
+"https://en.wikipedia.org/wiki/Daniel_Costelle",
+"https://www.wikidata.org/wiki/Q3013883"
+],
+"creator-david-milch": [
+"https://en.wikipedia.org/wiki/David_Milch",
+"https://www.wikidata.org/wiki/Q1175673"
+],
+"creator-david-olusoga": [
+"https://en.wikipedia.org/wiki/David_Olusoga",
+"https://www.wikidata.org/wiki/Q28086136"
+],
+"creator-david-simon": [
+"https://en.wikipedia.org/wiki/David_Simon",
+"https://www.wikidata.org/wiki/Q720435"
+],
+"creator-eugene-levy": [
+"https://en.wikipedia.org/wiki/Eugene_Levy",
+"https://www.wikidata.org/wiki/Q312129"
+],
+"creator-greg-daniels": [
+"https://en.wikipedia.org/wiki/Greg_Daniels",
+"https://www.wikidata.org/wiki/Q1544904"
+],
+"creator-henk-handloegten": [
+"https://en.wikipedia.org/wiki/Hendrik_Handloegten",
+"https://www.wikidata.org/wiki/Q1605036"
+],
+"creator-henry-louis-gates-jr": [
+"https://en.wikipedia.org/wiki/Henry_Louis_Gates_Jr.",
+"https://www.wikidata.org/wiki/Q561458"
+],
+"creator-isabelle-clarke": [
+"https://www.wikidata.org/wiki/Q18399830"
+],
+"creator-john-milius": [
+"https://en.wikipedia.org/wiki/John_Milius",
+"https://www.wikidata.org/wiki/Q83859"
+],
+"creator-jonathan-glassner": [
+"https://en.wikipedia.org/wiki/Jonathan_Glassner",
+"https://www.wikidata.org/wiki/Q8570"
+],
+"creator-justin-marks": [
+"https://en.wikipedia.org/wiki/Justin_Marks_(writer)",
+"https://www.wikidata.org/wiki/Q28857169"
+],
+"creator-ken-burns": [
+"https://en.wikipedia.org/wiki/Ken_Burns",
+"https://www.wikidata.org/wiki/Q616886"
+],
+"creator-kenneth-biller": [
+"https://en.wikipedia.org/wiki/Kenneth_Biller",
+"https://www.wikidata.org/wiki/Q4992506"
+],
+"creator-kirk-ellis": [
+"https://www.wikidata.org/wiki/Q69876580"
+],
+"creator-lesley-chilcott": [
+"https://en.wikipedia.org/wiki/Lesley_Chilcott",
+"https://www.wikidata.org/wiki/Q23771908"
+],
+"creator-lynn-novick": [
+"https://en.wikipedia.org/wiki/Lynn_Novick",
+"https://www.wikidata.org/wiki/Q6709153"
+],
+"creator-martha-holmes": [
+"https://en.wikipedia.org/wiki/Martha_Holmes_(broadcaster)",
+"https://www.wikidata.org/wiki/Q253632"
+],
+"creator-mary-beard": [
+"https://en.wikipedia.org/wiki/Mary_Beard",
+"https://www.wikidata.org/wiki/Q458403"
+],
+"creator-michael-gunton": [
+"https://en.wikipedia.org/wiki/Mike_Gunton",
+"https://www.wikidata.org/wiki/Q6847098"
+],
+"creator-michael-hirst": [
+"https://en.wikipedia.org/wiki/Michael_Hirst_(writer)",
+"https://www.wikidata.org/wiki/Q2580228"
+],
+"creator-michael-wood": [
+"https://en.wikipedia.org/wiki/Michael_Wood_(historian)",
+"https://www.wikidata.org/wiki/Q209394"
+],
+"creator-mitchell-hurwitz": [
+"https://en.wikipedia.org/wiki/Mitchell_Hurwitz",
+"https://www.wikidata.org/wiki/Q4992236"
+],
+"creator-noah-pink": [
+"https://en.wikipedia.org/wiki/Noah_Pink",
+"https://www.wikidata.org/wiki/Q105970629"
+],
+"creator-paul-cooper": [
+"https://www.wikidata.org/wiki/Q132855789"
+],
+"creator-peter-morgan": [
+"https://en.wikipedia.org/wiki/Peter_Morgan",
+"https://www.wikidata.org/wiki/Q948122"
+],
+"creator-peter-straughan": [
+"https://en.wikipedia.org/wiki/Peter_Straughan",
+"https://www.wikidata.org/wiki/Q7177144"
+],
+"creator-phoebe-waller-bridge": [
+"https://en.wikipedia.org/wiki/Phoebe_Waller-Bridge",
+"https://www.wikidata.org/wiki/Q16224046"
+],
+"creator-rachel-kondo": [
+"https://en.wikipedia.org/wiki/Rachel_Kondo",
+"https://www.wikidata.org/wiki/Q105246243"
+],
+"creator-raphael-bob-waksberg": [
+"https://en.wikipedia.org/wiki/Raphael_Bob-Waksberg",
+"https://www.wikidata.org/wiki/Q16199525"
+],
+"creator-richard-miles": [
+"https://en.wikipedia.org/wiki/Richard_Miles_(historian)",
+"https://www.wikidata.org/wiki/Q7327810"
+],
+"creator-seth-macfarlane": [
+"https://en.wikipedia.org/wiki/Seth_MacFarlane",
+"https://www.wikidata.org/wiki/Q188492"
+],
+"creator-shankar-nag": [
+"https://en.wikipedia.org/wiki/Shankar_Nag",
+"https://www.wikidata.org/wiki/Q3630855"
+],
+"creator-simon-schama": [
+"https://en.wikipedia.org/wiki/Simon_Schama",
+"https://www.wikidata.org/wiki/Q472272"
+],
+"creator-stephen-butchard": [
+"https://en.wikipedia.org/wiki/Stephen_Butchard",
+"https://www.wikidata.org/wiki/Q95856415"
+],
+"creator-steven-knight": [
+"https://en.wikipedia.org/wiki/Steven_Knight",
+"https://www.wikidata.org/wiki/Q1337354"
+],
+"creator-terence-winter": [
+"https://en.wikipedia.org/wiki/Terence_Winter",
+"https://www.wikidata.org/wiki/Q591945"
+],
+"creator-tim-miller": [
+"https://en.wikipedia.org/wiki/Tim_Miller_(director)",
+"https://www.wikidata.org/wiki/Q19561563"
+],
+"creator-tom-hanks": [
+"https://en.wikipedia.org/wiki/Tom_Hanks",
+"https://www.wikidata.org/wiki/Q2263"
+],
+"creator-tom-tykwer": [
+"https://en.wikipedia.org/wiki/Tom_Tykwer",
+"https://www.wikidata.org/wiki/Q57231"
+],
+"creator-william-j-macdonald": [
+"https://en.wikipedia.org/wiki/William_J._Macdonald_(filmmaker)",
+"https://www.wikidata.org/wiki/Q8013278"
+],
+"creator-zal-batmanglij": [
+"https://en.wikipedia.org/wiki/Zal_Batmanglij",
+"https://www.wikidata.org/wiki/Q13499404"
+],
+"director-alfred-hitchcock": [
+"https://en.wikipedia.org/wiki/Alfred_Hitchcock",
+"https://www.wikidata.org/wiki/Q7374"
+],
+"director-ang-lee": [
+"https://en.wikipedia.org/wiki/Ang_Lee",
+"https://www.wikidata.org/wiki/Q160726"
+],
+"director-brian-de-palma": [
+"https://en.wikipedia.org/wiki/Brian_De_Palma",
+"https://www.wikidata.org/wiki/Q189526"
+],
+"director-christopher-nolan": [
+"https://en.wikipedia.org/wiki/Christopher_Nolan",
+"https://www.wikidata.org/wiki/Q25191"
+],
+"director-denis-villeneuve": [
+"https://en.wikipedia.org/wiki/Denis_Villeneuve",
+"https://www.wikidata.org/wiki/Q548823"
+],
+"director-francis-ford-coppola": [
+"https://en.wikipedia.org/wiki/Francis_Ford_Coppola",
+"https://www.wikidata.org/wiki/Q56094"
+],
+"director-george-lucas": [
+"https://en.wikipedia.org/wiki/George_Lucas",
+"https://www.wikidata.org/wiki/Q38222"
+],
+"director-giuseppe-tornatore": [
+"https://en.wikipedia.org/wiki/Giuseppe_Tornatore",
+"https://www.wikidata.org/wiki/Q53045"
+],
+"director-guillermo-del-toro": [
+"https://en.wikipedia.org/wiki/Guillermo_del_Toro",
+"https://www.wikidata.org/wiki/Q219124"
+],
+"director-irvin-kershner": [
+"https://en.wikipedia.org/wiki/Irvin_Kershner",
+"https://www.wikidata.org/wiki/Q119348"
+],
+"director-jean-pierre-jeunet": [
+"https://en.wikipedia.org/wiki/Jean-Pierre_Jeunet",
+"https://www.wikidata.org/wiki/Q217324"
+],
+"director-jonathan-demme": [
+"https://en.wikipedia.org/wiki/Jonathan_Demme",
+"https://www.wikidata.org/wiki/Q48987"
+],
+"director-marc-webb": [
+"https://en.wikipedia.org/wiki/Marc_Webb",
+"https://www.wikidata.org/wiki/Q357998"
+],
+"director-martin-brest": [
+"https://en.wikipedia.org/wiki/Martin_Brest",
+"https://www.wikidata.org/wiki/Q363117"
+],
+"director-michael-curtiz": [
+"https://en.wikipedia.org/wiki/Michael_Curtiz",
+"https://www.wikidata.org/wiki/Q51491"
+],
+"director-michael-mann": [
+"https://en.wikipedia.org/wiki/Michael_Mann",
+"https://www.wikidata.org/wiki/Q270097"
+],
+"director-michel-gondry": [
+"https://en.wikipedia.org/wiki/Michel_Gondry",
+"https://www.wikidata.org/wiki/Q126098"
+],
+"director-mike-newell": [
+"https://en.wikipedia.org/wiki/Mike_Newell_(director)",
+"https://www.wikidata.org/wiki/Q312088"
+],
+"director-peter-jackson": [
+"https://en.wikipedia.org/wiki/Peter_Jackson",
+"https://www.wikidata.org/wiki/Q4465"
+],
+"director-richard-linklater": [
+"https://en.wikipedia.org/wiki/Richard_Linklater",
+"https://www.wikidata.org/wiki/Q40035"
+],
+"director-richard-marquand": [
+"https://en.wikipedia.org/wiki/Richard_Marquand",
+"https://www.wikidata.org/wiki/Q471402"
+],
+"director-richard-schenkman": [
+"https://en.wikipedia.org/wiki/Richard_Schenkman",
+"https://www.wikidata.org/wiki/Q3431200"
+],
+"director-sergio-leone": [
+"https://en.wikipedia.org/wiki/Sergio_Leone",
+"https://www.wikidata.org/wiki/Q164562"
+],
+"director-sidney-lumet": [
+"https://en.wikipedia.org/wiki/Sidney_Lumet",
+"https://www.wikidata.org/wiki/Q51559"
+],
+"director-stanley-kubrick": [
+"https://en.wikipedia.org/wiki/Stanley_Kubrick",
+"https://www.wikidata.org/wiki/Q2001"
+],
+"director-steven-spielberg": [
+"https://en.wikipedia.org/wiki/Steven_Spielberg",
+"https://www.wikidata.org/wiki/Q8877"
+]
+}

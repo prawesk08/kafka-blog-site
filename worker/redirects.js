@@ -30,6 +30,11 @@ const MAP = {
   '/2025/04/dnaday2025.html': '/2026/09/rosalind-franklin-the-dark-lady-of-dna.html',
   '/2025/04/rosalind-franklin-ra-aru.html': '/2026/09/rosalind-franklin-nepali.html',
   '/2026/05/workofgiants.html': '/2026/11/story-of-roman-britannia-part-1-work-of-giants.html',
+  // the 2025 English eel and lobster pieces were rewritten in November 2026; the old addresses lead to the new versions
+  '/2025/11/eels.html': '/2026/11/the-mysterious-life-of-the-eel-guests-of-the-river-children-of-the-sea.html',
+  '/2025/11/21/eels': '/2026/11/the-mysterious-life-of-the-eel-guests-of-the-river-children-of-the-sea.html',
+  '/2025/12/lobsters.html': '/2026/11/lobsters-dont-age-they-die-of-exhaustion-the-trade-off-multicellular-life-makes-with-death.html',
+  '/2025/12/02/lobsters': '/2026/11/lobsters-dont-age-they-die-of-exhaustion-the-trade-off-multicellular-life-makes-with-death.html',
 
   // old WordPress paths with a Nepali slug
   '/2023/02/22/सत्ताको-महाभारत-सञ्जयको': '/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html',

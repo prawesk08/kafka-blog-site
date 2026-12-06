@@ -9,7 +9,7 @@
    The old panels stay in the page, hidden, so nothing that reads them breaks. */
 (function () {
   if (window.__kq) return; window.__kq = 1;
-  var ROWS = '.three .col ol.klist>li, ol.kser-items>li, a.kser-row';
+  var ROWS = '.three .col ol.klist>li, ol.kser-items>li, a.kser-row, .ku';
   var NE = /[ऀ-ॿ]/;
   var touch = window.matchMedia && matchMedia('(hover: none)').matches;
   var SUMS = null, SUBS = null;
@@ -36,10 +36,13 @@
   }
   /* the row's own link: the post (or series page) it stands for */
   function mainLink(h) {
+    if (h.__kuShelf) return h.__kuShelf;
+    if (h.__ku) return h.tagName === 'A' ? h : (h.querySelector('a[href="' + h.__ku.href + '"]') || h.querySelector('a[href]'));
     if (h.matches('a.kser-row')) return h;
     return h.querySelector('a.tt[href], :scope>h2 a[href], a.kser-pic[href], a.pic[href]');
   }
   function titleOf(h) {
+    if (h.__ku) return h.__ku.t;
     if (h.matches('a.kser-row')) { var nm = h.querySelector('.nm'); return clean(nm && nm.textContent); }
     var a = h.querySelector('a.tt, :scope>h2 a'); if (!a) return '';
     /* the whole title: main part and subtitle part, as the post names itself */
@@ -51,7 +54,7 @@
 
   function panel(h, text) {
     var a = mainLink(h); if (!a) return;
-    var href = a.getAttribute('href');
+    var href = h.__ku ? h.__ku.href : a.getAttribute('href');
     var ne = NE.test(titleOf(h)) || h.getAttribute('lang') === 'ne';
     var p = h.querySelector(':scope>.kq-pn');
     if (!p) { p = document.createElement(h.tagName === 'A' ? 'span' : 'div'); p.className = 'kq-pn'; p.setAttribute('aria-hidden', 'true'); h.appendChild(p); }
@@ -66,6 +69,7 @@
   }
 
   function rowText(h, S) {
+    if (h.__ku && h.__ku.d) return about(h.__ku.d);
     if (h.matches('a.kser-row')) { var old = h.querySelector(':scope>.kx-pn>p'); return clean(old && old.textContent); }
     var a = mainLink(h); var s = a && S[path(a.href)];
     if (s) return about(s);
@@ -130,12 +134,173 @@
     });
   }
 
+
+  /* ---------- one tile, sitewide ----------
+     Every tile that stands for a post (home lists and strips, topic and label pages, series pages, Read next, the series
+     strip and "more" links on posts, the three first picks) is redrawn the same way, from one small index
+     (/tile-index.json, written at build time): picture on the left, title, a much smaller subtitle, then topic and date;
+     the part or rank number in gold before the picture; the tile's own buttons (listen, translate, film) in one fixed
+     slot on the right. The original markup stays in the page, hidden, so the scripts that read it keep working. */
+  var KINDS = [
+    ['.k3list>a.k5', '.ktr-b,.k5-ic'],
+    ['.kstart5>a.k5', '.ktr-b,.k5-ic'],
+    ['.kxs3>article.kx-tile', ''],
+    ['.three .col ol.klist>li', ''],
+    ['ol.kser-items>li', '.kser-acts'],
+    ['section.related li>a', ''],
+    ['.kmore-grid>a.kmore-link', '']
+  ];
+  var IDX = null, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function idx() {
+    if (!IDX) IDX = fetch('/tile-index.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    return IDX;
+  }
+  function day(d) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? (+m[3]) + ' ' + MON[+m[2] - 1] + ' \u2019' + m[1].slice(2) : ''; }
+  function split(t) { var m = /^(.{5,}?)\s*[:：]\s+(\S.*)$/.exec(t || ''); return m ? [m[1], m[2]] : [t || '', '']; }
+  function firstLine(s) { s = clean(s); var m = /^(.{20,140}?[.।?!])\s/.exec(s + ' '); return m ? m[1] : s; }
+  function linkOf(h) {
+    if (h.tagName === 'A') return h.getAttribute('href');
+    if (h.closest('.is-cur') && !h.querySelector('a[href]')) return location.pathname;
+    var a = h.querySelector('a.tt[href], :scope>h2 a[href], a.kx-cv[href], a.kser-pic[href], a.pic[href], a[href]');
+    return a && a.getAttribute('href');
+  }
+  function numOf(h) {
+    var n = h.querySelector('.kx-n, .kser-n, .ksh-n, .kd-pth>b, .kser-badge');
+    var t = n && clean(n.textContent);
+    if (!t && h.matches('ol.klist.ranked>li')) t = String([].indexOf.call(h.parentNode.children, h) + 1);
+    var m = /[0-9०-९]{1,3}/.exec(t || '');
+    return m ? m[0] : '';
+  }
+  /* the buttons always in the same order and the same three places: listen, translate (or an empty place), film */
+  function order(A) {
+    if (!A) return;
+    var rank = function (b) { return b.matches('.ka-listen, .k5-listen') ? 0 : b.matches('.ka-tr, .ktr-b, .kq-slot') ? 1 : b.matches('.kfilm-btn, .kact-film') ? 2 : 3; };
+    var kids = [].slice.call(A.children);
+    if (!kids.some(function (b) { return rank(b) === 1; }) && kids.some(function (b) { return rank(b) === 0 || rank(b) === 2; })) {
+      var sl = document.createElement('span'); sl.className = 'ka-ico kq-slot'; sl.setAttribute('aria-hidden', 'true'); A.appendChild(sl); kids.push(sl);
+    }
+    var sorted = kids.slice().sort(function (a, b) { return rank(a) - rank(b); });
+    if (sorted.some(function (b, i) { return b !== kids[i]; })) sorted.forEach(function (b) { A.appendChild(b); });
+  }
+  /* buttons that another script adds to a tile after it was redrawn go into the tile's button slot too */
+  function adopt() {
+    [].forEach.call(document.querySelectorAll('.ku[data-ku-acts]'), function (h) {
+      var acts = h.getAttribute('data-ku-acts'), box = h.querySelector(':scope>.ku-in'); if (!box) return;
+      var A = box.querySelector(':scope>.ku-a');
+      [].forEach.call(h.querySelectorAll(acts), function (b) {
+        if (A && (b === A || A.contains(b))) return;
+        if (b.matches('.kser-acts') && !A) { b.classList.add('ku-a'); box.appendChild(b); A = b; return; }
+        if (!A) { A = document.createElement('span'); A.className = 'ku-a'; box.appendChild(A); }
+        if (!b.closest('.ku-a')) A.appendChild(b);
+      });
+      if (A && !h.classList.contains('ku-has-a')) { h.classList.add('ku-has-a'); }
+      order(A);
+      if (A) { var w = (A.offsetWidth + 16) + 'px'; if (h.style.getPropertyValue('--ku-aw') !== w) h.style.setProperty('--ku-aw', w); }
+    });
+  }
+  /* the big first tile with the photo on top (home Most recent / Most read) stays as it was (बासभ) */
+  function lead(h) { return h.matches('.kxs3:not(.kxt):not(.kxl)>article.kx-tile:first-child'); }
+  function unify() {
+    try { adopt(); } catch (e) {}
+    var list = [];
+    KINDS.forEach(function (k) { [].forEach.call(document.querySelectorAll(k[0]), function (h) { if (!h.__kuDone && !lead(h)) list.push([h, k[1]]); }); });
+    if (!list.length) return Promise.resolve();
+    return idx().then(function (I) {
+      var touched = {};
+      list.forEach(function (x) {
+        var h = x[0], acts = x[1];
+        if (h.__kuDone) return;
+        var href = linkOf(h), p = path(href), e = I[p] || I[decodeURI(p)];
+        h.__kuDone = 1;
+        if (!e) { h.classList.add('ku-skip'); return; }
+        var tt = split(e[0]), sub = e[1] || tt[1] || firstLine(e[5]);
+        if (tt[1] && e[1] && tt[1] !== e[1]) sub = tt[1];
+        var ne = NE.test(e[0]);
+        h.__ku = { href: new URL(href, location.href).href, t: e[0], d: e[5] };
+        var n = numOf(h);
+        var box = document.createElement('span'); box.className = 'ku-in'; box.setAttribute('aria-hidden', 'true');
+        box.innerHTML = '<span class="ku-bg"' + (e[4] ? ' style="background-image:url(&quot;' + esc(e[4]) + '&quot;)"' : '') + '></span>' +
+          (n ? '<span class="ku-n">' + esc(n) + '</span>' : '') +
+          '<span class="ku-p">' + (e[4] ? '<img alt="" loading="lazy" decoding="async" src="' + esc(e[4]) + '">' : '') + '</span>' +
+          '<span class="ku-b"' + (ne ? ' lang="ne"' : '') + '><span class="ku-t">' + esc(tt[0]) + '</span>' +
+          (sub ? '<span class="ku-s"' + (NE.test(sub) ? ' lang="ne"' : ' lang="en"') + '>' + esc(sub) + '</span>' : '') +
+          '<span class="ku-m" lang="en">' + (e[2] ? '<b>' + esc(e[2]) + '</b>' : '') + (e[2] && e[3] ? '<i>·</i>' : '') + '<span class="ku-d">' + esc(day(e[3])) + '</span></span></span>';
+        h.insertBefore(box, h.firstChild);
+        /* the tile's own buttons: one slot on the right, the same place on every tile of the list */
+        if (acts) {
+          h.setAttribute('data-ku-acts', acts);
+          var A = h.querySelector(':scope>' + acts.split(',')[0]);
+          if (A) A.classList.add('ku-a');
+          else {
+            var bs = h.querySelectorAll(acts);
+            if (bs.length) { A = document.createElement('span'); A.className = 'ku-a'; [].forEach.call(bs, function (b) { A.appendChild(b); }); }
+          }
+          if (A) { box.appendChild(A); order(A); h.classList.add('ku-has-a'); requestAnimationFrame(function () { h.style.setProperty('--ku-aw', (A.offsetWidth + 16) + 'px'); }); }
+        }
+        h.classList.add('ku'); if (n) h.classList.add('ku-has-n');
+        /* the piece being read, in a series strip on a post */
+        if (path(h.__ku.href) === location.pathname && h.closest('nav.kser-hero, .kser-grid')) h.classList.add('ku-cur');
+        if (!sub) h.classList.add('ku-nosub');
+        [].forEach.call(h.querySelectorAll(':scope>.kx-pn'), function (o) { o.style.setProperty('display', 'none', 'important'); });
+        if (h.parentNode && h.parentNode.tagName === 'LI') h.parentNode.classList.add('ku-li');
+        if (h.parentNode && h.parentNode.classList.contains('kser-grid') && h.parentNode.parentNode) h.parentNode.parentNode.classList.add('ku-stage');
+        var par = h.parentNode; if (par) { par.classList.add('ku-list'); touched[par.__kuId || (par.__kuId = Math.random())] = par; }
+      });
+      Object.keys(touched).forEach(function (k) { strip(touched[k]); });
+    });
+  }
+  /* strips that scroll sideways (home Most recent / Most read, topic rows on category and label pages): as many rows as the
+     tiles need (no empty rows under a short topic), and as many columns per view as fit, at least ~250px each, so a short
+     topic fills the width instead of leaving a hole */
+  var STRIPS = [];
+  function strip(el) {
+    if (!el.classList.contains('kxs3') && !el.classList.contains('kstart5')) return;
+    if (el.classList.contains('kxs3') && !el.classList.contains('kxt') && !el.classList.contains('kxl')) return;
+    if (STRIPS.indexOf(el) < 0) STRIPS.push(el);
+    var tiles = [].filter.call(el.children, function (c) { return c.classList.contains('ku') && c.offsetParent !== null; });
+    var cnt = tiles.length; if (!cnt) return;
+    var maxR = el.classList.contains('kxl') ? 5 : el.classList.contains('kxt') ? (innerWidth <= 640 ? 3 : 2) : 3;
+    var w = el.clientWidth || el.getBoundingClientRect().width, g = 10;
+    var fit = Math.max(1, Math.min(4, Math.floor((w + g) / (250 + g))));
+    var r = Math.max(1, Math.min(maxR, Math.ceil(cnt / fit)));
+    var cols = Math.ceil(cnt / r), n = Math.min(fit, cols);
+    el.style.setProperty('--ku-r', r); el.style.setProperty('--ku-n', n);
+    el.classList.add('ku-strip');
+  }
+  var rz = 0;
+  addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { STRIPS.forEach(strip); }, 200); });
+
+
+  /* shelves (Movies, Books, Songs, Series): the hover panel is the same as on every other tile: the title in gold,
+     the "why I keep it" line, and the gold Read more button */
+  function shelfHover() {
+    [].forEach.call(document.querySelectorAll('.kafka-list .kshelf-strip>.kafka-item'), function (it) {
+      var old = it.querySelector(':scope>.kx-pn'); if (!old || it.querySelector(':scope>.kq-pn')) return;
+      var go = old.querySelector('a.kx-go[href]'), lb = old.querySelector('b'), tx = old.querySelector('p'), h3 = it.querySelector(':scope>h3');
+      var p = document.createElement('div'); p.className = 'kq-pn'; p.setAttribute('aria-hidden', 'true');
+      var ne = NE.test(clean(h3 && h3.textContent));
+      p.innerHTML = '<span class="kq-t">' + esc(clean(h3 && h3.textContent)) + (lb ? ' <i>· ' + esc(clean(lb.textContent)) + '</i>' : '') + '</span>' +
+        (tx ? '<span class="kq-d"' + (NE.test(tx.textContent) ? ' lang="ne"' : '') + '>' + esc(clean(tx.textContent)) + '</span>' : '') +
+        (go ? '<a class="kq-go" href="' + esc(go.getAttribute('href')) + '" tabindex="-1">' + (ne ? 'थप पढ्नुहोस् ›' : 'Read more ›') + '</a>' : '');
+      if (go) it.__kuShelf = go;
+      old.style.setProperty('display', 'none', 'important');
+      it.appendChild(p); it.classList.add('kq-host', 'ku-shelf');
+    });
+  }
+
   function run() {
     shelves();
+    try { shelfHover(); } catch (e) {}
     try { homeOnce(); } catch (e) {}
+    unify().then(panels, panels);
+  }
+  function panels() {
     var hosts = document.querySelectorAll(ROWS);
     if (!hosts.length) return;
-    Promise.all([sums(), subs()]).then(function (r) {
+    /* the 380 KB post feed is only fetched for rows that are not drawn from the small tile index */
+    var needS = [].some.call(hosts, function (h) { return !h.__ku && !h.matches('a.kser-row') && !h.closest('.kx-topics'); });
+    var needSB = !!document.querySelector('ol.kser-items>li');
+    Promise.all([needS ? sums() : {}, needSB ? subs() : {}]).then(function (r) {
       var S = r[0] || {}, SB = r[1] || {};
       [].forEach.call(document.querySelectorAll(ROWS), function (h) {
         if (h.closest('.kx-topics')) return;
@@ -174,10 +339,11 @@
     var h = e.target.closest && e.target.closest('.kq-host'); if (!h) return;
     var inner = e.target.closest('a[href]');
     if (e.target.closest(SKIP) && !(inner && inner.classList.contains('kq-go'))) return;
-    if (inner && inner !== h && inner !== mainLink(h) && !inner.classList.contains('kq-go') && !inner.classList.contains('pic') && !inner.classList.contains('kser-pic') && !inner.classList.contains('tt')) return;
+    if (inner && inner !== h && !h.__ku && inner !== mainLink(h) && !inner.classList.contains('kq-go') && !inner.classList.contains('pic') && !inner.classList.contains('kser-pic') && !inner.classList.contains('tt')) return;
     var a = mainLink(h); if (!a) return;
+    var to = h.__ku ? h.__ku.href : a.href;
     e.preventDefault(); e.stopPropagation();
-    if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(a.href, '_blank'); else location.href = a.href;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(to, '_blank'); else location.href = to;
   }
   window.addEventListener('click', open, true);
 
@@ -186,6 +352,18 @@
   window.addEventListener('load', run);
   window.addEventListener('kafka:items', function () { setTimeout(run, 50); });
   [800, 2000, 4500, 8000].forEach(function (t) { setTimeout(run, t); });
+  /* tiles drawn later (lists that load as the reader scrolls, paging, the language switch): redraw them once they appear */
+  if ('MutationObserver' in window) {
+    var mt = 0, sel = KINDS.map(function (k) { return k[0]; }).join(',');
+    new MutationObserver(function () {
+      if (mt) return;
+      mt = setTimeout(function () {
+        mt = 0;
+        var any = [].some.call(document.querySelectorAll(sel), function (h) { return !h.__kuDone; });
+        if (any) unify().then(panels, panels); else { try { adopt(); } catch (e) {} }
+      }, 300);
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
   /* rows added later (paging through Recent posts / Most read, the language switch) */
   document.addEventListener('click', function () { setTimeout(run, 350); }, true);
 })();

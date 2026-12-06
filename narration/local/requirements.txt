@@ -1,0 +1,7 @@
+kokoro-onnx>=0.6,<0.7
+piper-tts>=1.4,<2
+beautifulsoup4
+imageio-ffmpeg
+numpy
+num2words
+certifi

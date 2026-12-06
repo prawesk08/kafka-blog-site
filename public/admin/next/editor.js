@@ -663,7 +663,9 @@
           '<div class="kv"><span>Narration, female voice</span><span class="' + (a && a.f ? 'ok">Found ✓' : 'warn">None yet') + '</span></div>' +
           '<div class="kv"><span>Narration, male voice</span><span class="' + (a && a.m ? 'ok">Found ✓' : 'warn">None yet') + '</span></div>' +
           '<div class="kv"><span>Film</span><span class="' + (film ? 'ok">Found ✓' : 'warn">None yet') + '</span></div>' +
-          '<p class="t2">Read from audio.kafka.blog at the last rebuild. Nothing to type here.</p>') +
+          (a && a.engine ? '<div class="kv"><span>Recorded with</span><span>' + (a.engine === 'azure' ? 'Microsoft Azure' : 'Google Gemini') + (a.made ? ', ' + esc(new Date(a.made).toLocaleDateString()) : '') + '</span></div>' : '') +
+          '<p class="t2">Read from audio.kafka.blog at the last rebuild. New posts are recorded by themselves after Publish (about 10 minutes, then the site rebuilds).</p>' +
+          (meta && meta.path && !f.draft ? '<div><button type="button" class="btn sm" id="kx-narrate">' + (a && a.f ? 'Record narration again' : 'Record narration now') + '</button><p class="t2" id="kx-narrate-msg"></p></div>' : '')) +
         sec('seo', 'Search and sharing',
           field('seo_title', 'Title on Google <span id="kx-n1"></span>', f.seo_title, 'placeholder="' + esc((f.title || 'Title') + ' | Kafkaintherun') + '"') +
           area('description', 'Search description <span id="kx-n2"></span>', f.description, 3) +
@@ -674,6 +676,19 @@
         '<datalist id="kx-posts">' + D.posts.filter(function (p) { return !p.draft && p.lang === st.lang; }).map(function (p) { return '<option value="' + esc(p.title) + '">'; }).join('') + '</datalist>';
       drawChecks(); google();
       $('#kx-done').onclick = function () { st.drawer = false; drawDrawer(); };
+      var nb = $('#kx-narrate');
+      if (nb) nb.onclick = function () {
+        var msg = $('#kx-narrate-msg');
+        if (st.dirty) { msg.textContent = 'Save and publish your changes first: the recording reads the published text.'; return; }
+        nb.disabled = true; msg.textContent = 'Asking GitHub to record it…';
+        fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/narrate.yml/dispatches', {
+          method: 'POST', headers: { Authorization: 'token ' + o.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ref: BRANCH, inputs: { path: meta.path } }),
+        }).then(function (r) {
+          if (!r.ok) throw new Error(r.status === 404 ? 'the recording job is not set up yet' : 'GitHub said ' + r.status);
+          msg.innerHTML = 'Recording started. It takes about 10 minutes, then the site rebuilds by itself. <a href="https://github.com/' + REPO + '/actions/workflows/narrate.yml" target="_blank" rel="noopener">Watch it here</a>.';
+        }).catch(function (e) { nb.disabled = false; msg.textContent = 'Could not start the recording: ' + e.message + '.'; });
+      };
       Array.prototype.forEach.call(el.querySelectorAll('[data-acc]'), function (b) { b.onclick = function () { st.open = st.open === b.dataset.acc ? '' : b.dataset.acc; drawDrawer(); }; });
       Array.prototype.forEach.call(el.querySelectorAll('[data-draft]'), function (b) { b.onclick = function () { st.f.draft = b.dataset.draft === '1'; touch(); drawDrawer(); drawKick(); }; });
       Array.prototype.forEach.call(el.querySelectorAll('[data-f]'), function (i) {

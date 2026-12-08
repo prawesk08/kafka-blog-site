@@ -9,7 +9,9 @@
    The old panels stay in the page, hidden, so nothing that reads them breaks. */
 (function () {
   if (window.__kq) return; window.__kq = 1;
-  var ROWS = '.three .col ol.klist>li, ol.kser-items>li, a.kser-row, .ku';
+  var ROWS = '.three .col ol.klist>li, ol.kser-items>li, a.kser-row, .ku, .kdoors a.kd-pick, .kx-fp a.fp-part';
+  /* home tiles that keep their own look but get the same hover panel, drawn from the tile index */
+  var EXTRA = '.kdoors a.kd-pick, .kx-fp a.fp-part';
   var NE = /[ऀ-ॿ]/;
   var touch = window.matchMedia && matchMedia('(hover: none)').matches;
   var SUMS = null, SUBS = null;
@@ -298,7 +300,17 @@
     shelves();
     try { shelfHover(); } catch (e) {}
     try { homeOnce(); } catch (e) {}
-    unify().then(panels, panels);
+    unify().then(extra).then(panels, panels);
+  }
+  function extra() {
+    var hs = [].filter.call(document.querySelectorAll(EXTRA), function (h) { return !h.__ku && !h.__kuNo; });
+    if (!hs.length) return;
+    return idx().then(function (I) {
+      hs.forEach(function (h) {
+        var href = h.getAttribute('href'), p = path(href), e = I[p] || I[decodeURI(p)];
+        if (e) h.__ku = { href: new URL(href, location.href).href, t: e[0], d: e[5], img: e[4] }; else h.__kuNo = 1;
+      });
+    });
   }
   function panels() {
     var hosts = document.querySelectorAll(ROWS);
@@ -366,7 +378,8 @@
       mt = setTimeout(function () {
         mt = 0;
         var any = [].some.call(document.querySelectorAll(sel), function (h) { return !h.__kuDone; });
-        if (any) unify().then(panels, panels); else { try { adopt(); } catch (e) {} }
+        if (!any) any = [].some.call(document.querySelectorAll(EXTRA), function (h) { return !h.__ku && !h.__kuNo; });
+        if (any) unify().then(extra).then(panels, panels); else { try { adopt(); } catch (e) {} }
       }, 300);
     }).observe(document.documentElement, { childList: true, subtree: true });
   }

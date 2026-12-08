@@ -50,6 +50,7 @@
     return a.content.isEqualNode(b.content);
   }
   var SYS = /^(lang-|pair-|series-)|^(Nepali|English)$/;
+  var KINDS = ['Articles', 'Poetry', 'Letters', 'Stories', 'Monologues', 'Ramblings', 'Musings'];
 
   // ---------- GitHub ----------
   function gh(token) {
@@ -709,6 +710,11 @@
       ['seo_title', 'description', 'social'].forEach(function (k) { if (changed(k)) { if (f[k]) fm[k] = f[k]; else delete fm[k]; } });
       if (changed('keywords')) { var kw = f.keywords.split(',').map(function (s) { return s.trim(); }).filter(Boolean); if (kw.length) fm.keywords = kw; else delete fm.keywords; }
       if (changed('tags') || changed('pair') || changed('series') || isNew) fm.labels = f.tags.concat([st.lang === 'ne' ? 'Nepali' : 'English', 'lang-' + st.lang, f.pair, f.series].filter(Boolean));
+      // a poem also carries "English Poetry" or "Nepali Poetry", the label the Poems page and Literature tabs sort by
+      if (fm.labels && fm.labels.indexOf('Poetry') > -1) {
+        var own = st.lang === 'ne' ? 'Nepali Poetry' : 'English Poetry', other = st.lang === 'ne' ? 'English Poetry' : 'Nepali Poetry';
+        fm.labels = fm.labels.filter(function (l) { return l !== other; }); if (fm.labels.indexOf(own) < 0) fm.labels.push(own);
+      }
       if (!isNew) fm.updated = new Date().toISOString();
       return fm;
     }
@@ -717,6 +723,8 @@
       if (st.autoLang) readLang();
       var f = st.f; st.err = '';
       if (!f.title.trim()) { st.err = 'Give the post a title first.'; return drawNote(); }
+      // every published post needs a kind label, or it shows in no section list (Poems, Letters, Stories...)
+      if (!f.draft && !f.tags.some(function (l) { return KINDS.indexOf(l) > -1; })) { st.open = 'pub'; st.drawer = true; drawDrawer(); st.err = 'Add what kind of post this is under Category and labels: ' + KINDS.join(', ') + '. Without one it shows in no list.'; return drawNote(); }
       var file = st.file;
       if (!file) {
         var slug = slugify(f.slug || f.title);

@@ -110,3 +110,47 @@ export function fillAutoLists(page, posts, warn) {
   });
   return body;
 }
+
+// 4. autoPair(): a NEW post (published on or after AUTO_SINCE) that has no pair-* label is paired with its
+//    translation by itself when there is exactly one match in the other language that is not paired yet:
+//    - same series-* label and the same part number (Part II / भाग २ / part-2 / -2- in the address), or
+//    - the same cover photo and at least one shared section label (History, Science, Poetry, ...).
+//    The pair label lives only in the build (posts.json, feeds, lists, admin index); the files are not changed.
+const AUTO_SINCE = '2026-12-08';
+const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12 };
+const num = (s) => { s = String(s).toLowerCase().replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d)); return /^\d+$/.test(s) ? +s : ROMAN[s] || null; };
+export function partNo(p) {
+  const slug = p.path.split('/').pop().replace(/\.html$/, '');
+  const m = /\bpart\s+([ivx]+|\d+)\b/i.exec(p.title) || /भाग\s*[-:(]?\s*([०-९\d]+)/.exec(p.title)
+    || /(?:^|-)(?:part|bhag)-([ivx]+|\d+)(?:-|$)/i.exec(slug) || /-(\d{1,2})(?:-|$)/.exec(slug);
+  return m ? num(m[1]) : null;
+}
+const coverOf = (p) => { const m = /<img\b[^>]*\bsrc="([^"]+)"/.exec(p.body || ''); return m ? m[1].replace(/=[swh]\d[^/]*$/, '').replace(/[?#].*$/, '') : ''; };
+const SECTIONS = ['History', 'Science', 'Poetry', 'Letters', 'Stories', 'Monologues', 'Ramblings', 'Musings', 'Articles'];
+export function autoPair(posts, warn) {
+  const langOf = (p) => (p.labels.includes('lang-ne') ? 'ne' : 'en');
+  const pairOf = (p) => p.labels.find((l) => /^pair-/.test(l));
+  const seriesOf = (p) => p.labels.find((l) => /^series-/.test(l));
+  const used = new Set(posts.flatMap((p) => p.labels.filter((l) => /^pair-/.test(l))));
+  const matches = (a, b) => {
+    if (langOf(a) === langOf(b) || pairOf(b)) return false;
+    const sa = seriesOf(a), sb = seriesOf(b);
+    if (sa && sb) return sa === sb && partNo(a) != null && partNo(a) === partNo(b);
+    const ca = coverOf(a);
+    return !!ca && ca === coverOf(b) && a.labels.some((l) => SECTIONS.includes(l) && l !== 'Articles' && b.labels.includes(l));
+  };
+  for (const p of posts) {
+    if (pairOf(p) || p.published.slice(0, 10) < AUTO_SINCE) continue;
+    const cand = posts.filter((o) => o !== p && matches(p, o));
+    if (cand.length !== 1) { if (cand.length > 1) warn(`${p.path}: several possible translations, pick the twin in the editor: ${cand.map((c) => c.path).join(' ')}`); continue; }
+    const t = cand[0];
+    if (posts.filter((o) => o !== t && !pairOf(o) && matches(t, o)).length !== 1) continue; // must be unique both ways
+    const en = langOf(p) === 'en' ? p : t;
+    let name = 'pair-' + en.path.split('/').pop().replace(/\.html$/, '').slice(0, 40), k = 2;
+    while (used.has(name)) name = name.replace(/-\d+$/, '') + '-' + k++;
+    used.add(name); p.labels.push(name); t.labels.push(name);
+    const s = seriesOf(p) || seriesOf(t);
+    if (s) { if (!p.labels.includes(s)) p.labels.push(s); if (!t.labels.includes(s)) t.labels.push(s); }
+    console.log(`labels: paired ${p.path} with ${t.path} (${name})`);
+  }
+}

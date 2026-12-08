@@ -86,6 +86,15 @@ export async function buildAdminIndex({ out = 'dist' } = {}) {
   const pages = walk('content/pages').filter((f) => /\.(html|md)$/.test(f)).map((f) => read(f, 'page')).filter(Boolean);
   const [films, audio] = await Promise.all([getJson(AUDIO + 'video-manifest.json'), getJson(AUDIO + 'manifest.json')]);
 
+  // pairs the build made by itself (scripts/labels.mjs autoPair) are only in src/data/posts.json: use them too
+  try {
+    const built = Object.fromEntries(JSON.parse(fs.readFileSync('src/data/posts.json', 'utf8')).map((p) => [p.path, p.labels || []]));
+    for (const p of posts) {
+      const L = built[p.path] || [];
+      if (!p.pair) p.pair = L.find((l) => l.startsWith('pair-')) || '';
+      if (!p.series) p.series = L.find((l) => l.startsWith('series-')) || '';
+    }
+  } catch (e) { console.warn('admin-index: could not read built labels (' + e.message + ')'); }
   // twin = the other post carrying the same pair- label
   const byPair = {};
   for (const p of posts) if (p.pair) (byPair[p.pair] ||= []).push(p);

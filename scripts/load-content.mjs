@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import yaml from 'js-yaml';
 import { marked } from 'marked';
-import { normalizeLabels, checkPairs, fillAutoLists } from './labels.mjs';
+import { normalizeLabels, checkPairs, fillAutoLists, autoPair } from './labels.mjs';
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const BLOCKS_CSS = fs.existsSync('public/kafka-blocks.css') ? fs.readFileSync('public/kafka-blocks.css', 'utf8') : '';
@@ -65,6 +65,7 @@ const pages = load('content/pages', 'page').sort((a, b) => a.path.localeCompare(
 const warnings = [];
 const warn = (m) => warnings.push(m);
 for (const p of posts) p.labels = normalizeLabels(p, warn);
+autoPair(posts, warn);
 checkPairs(posts, warn);
 for (const p of pages) p.body = fillAutoLists(p, posts, warn);
 for (const w of warnings) console.warn('labels: ' + w);

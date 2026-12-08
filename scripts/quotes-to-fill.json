@@ -1,0 +1,2251 @@
+{
+  "song": {
+    "song-a-case-of-you.html": {
+      "title": "A Case of You — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-a-day-in-the-life.html": {
+      "title": "A Day in the Life — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-a-hard-rains-a-gonna-fall.html": {
+      "title": "A Hard Rain's a-Gonna Fall — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-aagya.html": {
+      "title": "Aagya — Rachana Dahal",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-achilles-last-stand.html": {
+      "title": "Achilles Last Stand — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-across-the-universe.html": {
+      "title": "Across the Universe — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-all-along-the-watchtower.html": {
+      "title": "All Along the Watchtower — Jimi Hendrix",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "song-all-i-want.html": {
+      "title": "All I Want — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-all-you-need-is-love.html": {
+      "title": "All You Need Is Love — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-amelia.html": {
+      "title": "Amelia — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-apples-and-oranges.html": {
+      "title": "Apples and Oranges — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-arnold-layne.html": {
+      "title": "Arnold Layne — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-astronomy-domine.html": {
+      "title": "Astronomy Domine — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-baba-oriley.html": {
+      "title": "Baba O'Riley — The Who",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-babe-im-gonna-leave-you.html": {
+      "title": "Babe I'm Gonna Leave You — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-back-to-black.html": {
+      "title": "Back to Black — Amy Winehouse",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-ballad-of-a-thin-man.html": {
+      "title": "Ballad of a Thin Man — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-behind-blue-eyes.html": {
+      "title": "Behind Blue Eyes — The Who",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-big-yellow-taxi.html": {
+      "title": "Big Yellow Taxi — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-bike.html": {
+      "title": "Bike — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-black-dog.html": {
+      "title": "Black Dog — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-blackbird.html": {
+      "title": "Blackbird — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-blowin-in-the-wind.html": {
+      "title": "Blowin' in the Wind — Bob Dylan",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "song-blue.html": {
+      "title": "Blue — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-bold-as-love.html": {
+      "title": "Bold as Love — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-both-sides-now.html": {
+      "title": "Both Sides Now — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-break-on-through.html": {
+      "title": "Break On Through (To the Other Side) — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-buffalo-soldier.html": {
+      "title": "Buffalo Soldier — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-california.html": {
+      "title": "California — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-carey.html": {
+      "title": "Carey — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-castles-made-of-sand.html": {
+      "title": "Castles Made of Sand — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-chapter-24.html": {
+      "title": "Chapter 24 — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-chelsea-morning.html": {
+      "title": "Chelsea Morning — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-chimes-of-freedom.html": {
+      "title": "Chimes of Freedom — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-cold-mess.html": {
+      "title": "cold/mess — Prateek Kuhad",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-come-together.html": {
+      "title": "Come Together — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-comfortably-numb.html": {
+      "title": "Comfortably Numb — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-could-you-be-loved.html": {
+      "title": "Could You Be Loved — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-coyote.html": {
+      "title": "Coyote — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-crosstown-traffic.html": {
+      "title": "Crosstown Traffic — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-dazed-and-confused.html": {
+      "title": "Dazed and Confused — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-desolation-row.html": {
+      "title": "Desolation Row — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-diamonds-and-rust.html": {
+      "title": "Diamonds & Rust — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-donna-donna.html": {
+      "title": "Donna Donna — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-dont-think-twice-its-all-right.html": {
+      "title": "Don't Think Twice, It's All Right — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-duur.html": {
+      "title": "Duur — Strings",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-echoes.html": {
+      "title": "Echoes — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-eleanor-rigby.html": {
+      "title": "Eleanor Rigby — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-exodus.html": {
+      "title": "Exodus — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-fade-to-black.html": {
+      "title": "Fade to Black — Metallica",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-fall-to-pieces.html": {
+      "title": "Fall to Pieces — Velvet Revolver",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-farewell-angelina.html": {
+      "title": "Farewell, Angelina — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-fire.html": {
+      "title": "Fire — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-flaming.html": {
+      "title": "Flaming — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-forever-young.html": {
+      "title": "Forever Young — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-foxy-lady.html": {
+      "title": "Foxy Lady — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-free-man-in-paris.html": {
+      "title": "Free Man in Paris — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-get-up-stand-up.html": {
+      "title": "Get Up, Stand Up — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-going-to-california.html": {
+      "title": "Going to California — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-good-times-bad-times.html": {
+      "title": "Good Times Bad Times — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-heartbreaker.html": {
+      "title": "Heartbreaker — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-hello-i-love-you.html": {
+      "title": "Hello, I Love You — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-help-me.html": {
+      "title": "Help Me — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-help.html": {
+      "title": "Help! — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-here-comes-the-sun.html": {
+      "title": "Here Comes the Sun — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-heres-to-you.html": {
+      "title": "Here's to You — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-heroes.html": {
+      "title": "\\\"Heroes\\\" — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-hey-bhagawan.html": {
+      "title": "Hey Bhagawan — Rachana Dahal",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "song-hey-joe.html": {
+      "title": "Hey Joe — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-hey-jude.html": {
+      "title": "Hey Jude — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-hey-you.html": {
+      "title": "Hey You — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-hurricane.html": {
+      "title": "Hurricane — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-i-shot-the-sheriff.html": {
+      "title": "I Shot the Sheriff — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-i-want-to-hold-your-hand.html": {
+      "title": "I Want to Hold Your Hand — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-immigrant-song.html": {
+      "title": "Immigrant Song — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-in-my-life.html": {
+      "title": "In My Life — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-interstellar-overdrive.html": {
+      "title": "Interstellar Overdrive — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-is-this-love.html": {
+      "title": "Is This Love — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-it-aint-me-babe.html": {
+      "title": "It Ain't Me Babe — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-its-all-over-now-baby-blue.html": {
+      "title": "It's All Over Now, Baby Blue — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-jamming.html": {
+      "title": "Jamming — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-joe-hill.html": {
+      "title": "Joe Hill — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-jugband-blues.html": {
+      "title": "Jugband Blues — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-just-like-a-woman.html": {
+      "title": "Just Like a Woman — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-kashmir.html": {
+      "title": "Kashmir — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-kasoor.html": {
+      "title": "Kasoor — Prateek Kuhad",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-knockin-on-heavens-door.html": {
+      "title": "Knockin' on Heaven's Door — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-la-woman.html": {
+      "title": "L.A. Woman — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-let-it-be.html": {
+      "title": "Let It Be — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-life-on-mars.html": {
+      "title": "Life on Mars? — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-light-my-fire.html": {
+      "title": "Light My Fire — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-like-a-rolling-stone.html": {
+      "title": "Like a Rolling Stone — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-little-green.html": {
+      "title": "Little Green — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-little-wing.html": {
+      "title": "Little Wing — Jimi Hendrix",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-lively-up-yourself.html": {
+      "title": "Lively Up Yourself — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-love-her-madly.html": {
+      "title": "Love Her Madly — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-love-is-a-losing-game.html": {
+      "title": "Love Is a Losing Game — Amy Winehouse",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-love-is-just-a-four-letter-word.html": {
+      "title": "Love Is Just a Four-Letter Word — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-love-me-two-times.html": {
+      "title": "Love Me Two Times — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-lucifer-sam.html": {
+      "title": "Lucifer Sam — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-lucy-in-the-sky-with-diamonds.html": {
+      "title": "Lucy in the Sky with Diamonds — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-manic-depression.html": {
+      "title": "Manic Depression — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-maria-tambien.html": {
+      "title": "María También — Khruangbin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-master-of-puppets.html": {
+      "title": "Master of Puppets — Metallica",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-masters-of-war.html": {
+      "title": "Masters of War — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-matilda-mother.html": {
+      "title": "Matilda Mother — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-mr-tambourine-man.html": {
+      "title": "Mr. Tambourine Man — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-my-generation.html": {
+      "title": "My Generation — The Who",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-my-old-man.html": {
+      "title": "My Old Man — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-najane-kyun.html": {
+      "title": "Najane Kyun — Strings",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-no-woman-no-cry.html": {
+      "title": "No Woman, No Cry — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-norwegian-wood-this-bird-has-flown.html": {
+      "title": "Norwegian Wood (This Bird Has Flown) — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-nothing-else-matters.html": {
+      "title": "Nothing Else Matters — Metallica",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-ohio.html": {
+      "title": "Ohio — Crosby, Stills, Nash & Young",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-one-love-people-get-ready.html": {
+      "title": "One Love/People Get Ready — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-one.html": {
+      "title": "One — Metallica",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-our-house.html": {
+      "title": "Our House — Crosby, Stills, Nash & Young",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-people-are-strange.html": {
+      "title": "People Are Strange — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-purple-haze.html": {
+      "title": "Purple Haze — Jimi Hendrix",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-ramble-on.html": {
+      "title": "Ramble On — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-red-house.html": {
+      "title": "Red House — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-redemption-song.html": {
+      "title": "Redemption Song — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-rehab.html": {
+      "title": "Rehab — Amy Winehouse",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-riders-on-the-storm.html": {
+      "title": "Riders on the Storm — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-river.html": {
+      "title": "River — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-roadhouse-blues.html": {
+      "title": "Roadhouse Blues — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-rock-and-roll.html": {
+      "title": "Rock and Roll — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-sar-kiye-yeh-pahar.html": {
+      "title": "Sar Kiye Yeh Pahar — Strings",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-see-emily-play.html": {
+      "title": "See Emily Play — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-shelter-from-the-storm.html": {
+      "title": "Shelter from the Storm — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-shine-on-you-crazy-diamond.html": {
+      "title": "Shine On You Crazy Diamond (Parts I–V) — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-silver-dagger.html": {
+      "title": "Silver Dagger — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-simple-twist-of-fate.html": {
+      "title": "Simple Twist of Fate — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-since-ive-been-loving-you.html": {
+      "title": "Since I've Been Loving You — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-slither.html": {
+      "title": "Slither — Velvet Revolver",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-somebody-to-love.html": {
+      "title": "Somebody to Love — Jefferson Airplane",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-something.html": {
+      "title": "Something — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-space-oddity.html": {
+      "title": "Space Oddity — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-stairway-to-heaven.html": {
+      "title": "Stairway to Heaven — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-stir-it-up.html": {
+      "title": "Stir It Up — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-strawberry-fields-forever.html": {
+      "title": "Strawberry Fields Forever — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-subterranean-homesick-blues.html": {
+      "title": "Subterranean Homesick Blues — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-tangled-up-in-blue.html": {
+      "title": "Tangled Up in Blue — Bob Dylan",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "song-teach-your-children.html": {
+      "title": "Teach Your Children — Crosby, Stills, Nash & Young",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-circle-game.html": {
+      "title": "The Circle Game — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-crystal-ship.html": {
+      "title": "The Crystal Ship — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-end.html": {
+      "title": "The End — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-gnome.html": {
+      "title": "The Gnome — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-house-of-the-rising-sun.html": {
+      "title": "The House of the Rising Sun — The Animals",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-long-and-winding-road.html": {
+      "title": "The Long and Winding Road — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-night-they-drove-old-dixie-down.html": {
+      "title": "The Night They Drove Old Dixie Down — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-rain-song.html": {
+      "title": "The Rain Song — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-times-they-are-a-changin.html": {
+      "title": "The Times They Are a-Changin' — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-unforgiven.html": {
+      "title": "The Unforgiven — Metallica",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-the-wind-cries-mary.html": {
+      "title": "The Wind Cries Mary — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-there-but-for-fortune.html": {
+      "title": "There but for Fortune — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-three-little-birds.html": {
+      "title": "Three Little Birds — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-time-you-and-i.html": {
+      "title": "Time (You and I) — Khruangbin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-time.html": {
+      "title": "Time — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-today.html": {
+      "title": "Today — Jefferson Airplane",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-tomorrow-never-knows.html": {
+      "title": "Tomorrow Never Knows — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-touch-me.html": {
+      "title": "Touch Me — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-tum-jab-paas.html": {
+      "title": "Tum Jab Paas — Prateek Kuhad",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "song-us-and-them.html": {
+      "title": "Us and Them — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-visions-of-johanna.html": {
+      "title": "Visions of Johanna — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-volunteers.html": {
+      "title": "Volunteers — Jefferson Airplane",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-voodoo-child-slight-return.html": {
+      "title": "Voodoo Child (Slight Return) — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-waiting-in-vain.html": {
+      "title": "Waiting in Vain — Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-we-gotta-get-out-of-this-place.html": {
+      "title": "We Gotta Get Out of This Place — The Animals",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-we-shall-overcome.html": {
+      "title": "We Shall Overcome — Joan Baez",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-when-the-levee-breaks.html": {
+      "title": "When the Levee Breaks — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-when-the-musics-over.html": {
+      "title": "When the Music's Over — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-while-my-guitar-gently-weeps.html": {
+      "title": "While My Guitar Gently Weeps — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-white-gloves.html": {
+      "title": "White Gloves — Khruangbin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-white-rabbit.html": {
+      "title": "White Rabbit — Jefferson Airplane",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-whole-lotta-love.html": {
+      "title": "Whole Lotta Love — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-wish-you-were-here.html": {
+      "title": "Wish You Were Here — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-within-you-without-you.html": {
+      "title": "Within You Without You — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-woodstock.html": {
+      "title": "Woodstock — Joni Mitchell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "song-yesterday.html": {
+      "title": "Yesterday — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    }
+  },
+  "album": {
+    "album-a-saucerful-of-secrets.html": {
+      "title": "A Saucerful of Secrets — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-abbey-road.html": {
+      "title": "Abbey Road — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-aladdin-sane.html": {
+      "title": "Aladdin Sane — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-all-things-must-pass.html": {
+      "title": "All Things Must Pass — George Harrison",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-another-side-of-bob-dylan.html": {
+      "title": "Another Side of Bob Dylan — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-are-you-experienced.html": {
+      "title": "Are You Experienced — The Jimi Hendrix Experience",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-blackstar.html": {
+      "title": "Blackstar — David Bowie",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "album-blonde-on-blonde.html": {
+      "title": "Blonde on Blonde — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-blood-on-the-tracks.html": {
+      "title": "Blood on the Tracks — Bob Dylan",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "album-blue.html": {
+      "title": "Blue — Joni Mitchell",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "album-bringing-it-all-back-home.html": {
+      "title": "Bringing It All Back Home — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-coda.html": {
+      "title": "Coda — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-diamond-dogs.html": {
+      "title": "Diamond Dogs — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-heroes.html": {
+      "title": "\\\"Heroes\\\" — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-highway-61-revisited.html": {
+      "title": "Highway 61 Revisited — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-houses-of-the-holy.html": {
+      "title": "Houses of the Holy — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-hunky-dory.html": {
+      "title": "Hunky Dory — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-in-through-the-out-door.html": {
+      "title": "In Through the Out Door — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-kind-of-blue.html": {
+      "title": "Kind of Blue — Miles Davis",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "album-led-zeppelin-ii.html": {
+      "title": "Led Zeppelin II — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-led-zeppelin-iii.html": {
+      "title": "Led Zeppelin III — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-led-zeppelin-iv.html": {
+      "title": "Led Zeppelin IV — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-led-zeppelin.html": {
+      "title": "Led Zeppelin — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-low.html": {
+      "title": "Low — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-meddle.html": {
+      "title": "Meddle — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-pet-sounds.html": {
+      "title": "Pet Sounds — The Beach Boys",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-physical-graffiti.html": {
+      "title": "Physical Graffiti — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-presence.html": {
+      "title": "Presence — Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-purple-rain.html": {
+      "title": "Purple Rain — Prince",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-revolver.html": {
+      "title": "Revolver — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-rubber-soul.html": {
+      "title": "Rubber Soul — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-rumours.html": {
+      "title": "Rumours — Fleetwood Mac",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-scary-monsters-and-super-creeps.html": {
+      "title": "Scary Monsters (and Super Creeps) — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-sgt-peppers-lonely-hearts-club-band.html": {
+      "title": "Sgt. Pepper's Lonely Hearts Club Band — The Beatles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-space-oddity.html": {
+      "title": "Space Oddity — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-station-to-station.html": {
+      "title": "Station to Station — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-the-dark-side-of-the-moon.html": {
+      "title": "The Dark Side of the Moon — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-the-doors.html": {
+      "title": "The Doors — The Doors",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-the-freewheelin-bob-dylan.html": {
+      "title": "The Freewheelin' Bob Dylan — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-the-piper-at-the-gates-of-dawn.html": {
+      "title": "The Piper at the Gates of Dawn — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-the-times-they-are-a-changin.html": {
+      "title": "The Times They Are a-Changin' — Bob Dylan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-the-wall.html": {
+      "title": "The Wall — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-ummagumma.html": {
+      "title": "Ummagumma — Pink Floyd",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-young-americans.html": {
+      "title": "Young Americans — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "album-ziggy-stardust.html": {
+      "title": "Ziggy Stardust — David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    }
+  },
+  "book": {
+    "book-1177-b-c-the-year-civilization-collapsed.html": {
+      "title": "1177 B.C.: The Year Civilization Collapsed — Eric H. Cline",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-aaja-ramita-chha.html": {
+      "title": "आज रमिता छ (Aaja Ramita Chha) — Indra Bahadur Rai",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "book-abstract-chintan-pyaj.html": {
+      "title": "एब्स्ट्र्याक्ट चिन्तन: प्याज — Shankar Lamichhane",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "book-alikhit.html": {
+      "title": "अलिखित (Alikhit) — Dhruba Chandra Gautam",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-amar-bondhu-rashed-my-friend-rashed.html": {
+      "title": "Amar Bondhu Rashed (My Friend Rashed) — Muhammed Zafar Iqbal",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-americanah.html": {
+      "title": "Americanah — Chimamanda Ngozi Adichie",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "book-animal-farm.html": {
+      "title": "Animal Farm — George Orwell",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "book-antarmanko-yatra.html": {
+      "title": "अन्तर्मनको यात्रा (Antarmanko Yatra) — Jagadish Ghimire",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-antarmukhi.html": {
+      "title": "अन्तर्मुखी (Antarmukhi) — Parijat",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-bise-nagarchiko-bayan.html": {
+      "title": "बिसे नगर्चीको बयान — Shrawan Mukarung",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-brave-new-world.html": {
+      "title": "Brave New World — Aldous Huxley",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-collected-poems-19341952.html": {
+      "title": "Collected Poems 1934–1952 — Dylan Thomas",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-cosmos.html": {
+      "title": "Cosmos — Carl Sagan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-dhupi-salla.html": {
+      "title": "धुपी, सल्ला र लालीगुराँसको फेदमा (Dhupi, Salla ra Laligurans ko Phedma) — Parijat",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-gauri.html": {
+      "title": "गौरी (Gauri) — Madhav Prasad Ghimire",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-ghamka-pailaharu.html": {
+      "title": "घामका पाइलाहरू — Dha. Cha. Gotame",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-ghanchakkar.html": {
+      "title": "घनचक्कर — Sanjeev Uprety",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-ghumne-mechmathi-andho-manchhe.html": {
+      "title": "घुम्ने मेचमाथि अन्धो मान्छे — Bhupi Sherchan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-guns-germs-and-steel.html": {
+      "title": "Guns, Germs, and Steel — Jared Diamond",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-hard-boiled-wonderland-and-the-end-of-the-world.html": {
+      "title": "Hard-Boiled Wonderland and the End of the World — Haruki Murakami",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-historical-atlas-of-south-asia.html": {
+      "title": "Historical Atlas of South Asia — Joseph E. Schwartzberg (ed.)",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-howl-and-other-poems.html": {
+      "title": "Howl and Other Poems — Allen Ginsberg",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "book-laxmi-nibandha-sangraha.html": {
+      "title": "लक्ष्मी निबन्धसङ्ग्रह (Laxmi Nibandha Sangraha) — Laxmi Prasad Devkota",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-love-is-a-dog-from-hell.html": {
+      "title": "Love Is a Dog from Hell — Charles Bukowski",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-masan-aamako-sapana.html": {
+      "title": "मसान (play) · आमाको सपना (poems) — Gopal Prasad Rimal",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "book-midnights-children.html": {
+      "title": "Midnight's Children — Salman Rushdie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-murphy.html": {
+      "title": "Murphy — Samuel Beckett",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-narendra-dai.html": {
+      "title": "नरेन्द्र दाइ (Narendra Dai) — B. P. Koirala",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-naso.html": {
+      "title": "नासो (Naso) — Guru Prasad Mainali",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-never-let-me-go.html": {
+      "title": "Never Let Me Go — Kazuo Ishiguro",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-nineteen-eighty-four.html": {
+      "title": "Nineteen Eighty-Four — George Orwell",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "book-no-longer-human.html": {
+      "title": "No Longer Human (人間失格) — Osamu Dazai",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-on-earth-were-briefly-gorgeous.html": {
+      "title": "On Earth We're Briefly Gorgeous — Ocean Vuong",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-on-the-road.html": {
+      "title": "On the Road — Jack Kerouac",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-pagal-basti.html": {
+      "title": "पागल बस्ती (Pagal Basti) — Sarubhakta",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-project-hail-mary.html": {
+      "title": "Project Hail Mary — Andy Weir",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-purple-hibiscus.html": {
+      "title": "Purple Hibiscus — Chimamanda Ngozi Adichie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-sapiens-a-brief-history-of-humankind.html": {
+      "title": "Sapiens: A Brief History of Humankind — Yuval Noah Harari",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-shakuntal.html": {
+      "title": "शाकुन्तल (Shakuntal) — Laxmi Prasad Devkota",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-sharanarthi.html": {
+      "title": "शरणार्थी (Sharanarthi) — Krishna Dharabasi",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "book-shirish-ko-phool.html": {
+      "title": "शिरीषको फूल (Shirish ko Phool) — Parijat",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-siddhartha.html": {
+      "title": "Siddhartha — Hermann Hesse",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "book-the-aryans.html": {
+      "title": "The Aryans — V. Gordon Childe",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-bell-jar.html": {
+      "title": "The Bell Jar — Sylvia Plath",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-catcher-in-the-rye.html": {
+      "title": "The Catcher in the Rye — J. D. Salinger",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-clifton-chronicles-7-books.html": {
+      "title": "The Clifton Chronicles (7 books) — Jeffrey Archer",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-da-vinci-code.html": {
+      "title": "The Da Vinci Code — Dan Brown",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-demon-haunted-world.html": {
+      "title": "The Demon-Haunted World — Carl Sagan",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "book-the-dharma-bums.html": {
+      "title": "The Dharma Bums — Jack Kerouac",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-diary-of-anais-nin-vol-1.html": {
+      "title": "The Diary of Anaïs Nin, Vol. 1 — Anaïs Nin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-god-of-small-things.html": {
+      "title": "The God of Small Things — Arundhati Roy",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-kite-runner.html": {
+      "title": "The Kite Runner — Khaled Hosseini",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-last-night-of-the-earth-poems.html": {
+      "title": "The Last Night of the Earth Poems — Charles Bukowski",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-lord-of-the-rings-3-volumes.html": {
+      "title": "The Lord of the Rings (3 volumes) — J. R. R. Tolkien",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-old-man-and-the-sea.html": {
+      "title": "The Old Man and the Sea — Ernest Hemingway",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-remains-of-the-day.html": {
+      "title": "The Remains of the Day — Kazuo Ishiguro",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-silk-roads-a-new-history-of-the-world.html": {
+      "title": "The Silk Roads: A New History of the World — Peter Frankopan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-stranger-the-myth-of-sisyphus.html": {
+      "title": "The Stranger · The Myth of Sisyphus — Albert Camus",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-sun-also-rises.html": {
+      "title": "The Sun Also Rises — Ernest Hemingway",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "book-the-unbearable-lightness-of-being.html": {
+      "title": "The Unbearable Lightness of Being — Milan Kundera",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-the-vegetarian.html": {
+      "title": "The Vegetarian — Han Kang",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-veronika-decides-to-die.html": {
+      "title": "Veronika Decides to Die — Paulo Coelho",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-when-breath-becomes-air.html": {
+      "title": "When Breath Becomes Air — Paul Kalanithi",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "book-yo-jindagi-khai-ke-jindagi.html": {
+      "title": "यो जिन्दगी खै के जिन्दगी — Haribhakta Katuwal",
+      "existing_count": 0,
+      "quotes": []
+    }
+  },
+  "author": {
+    "author-albert-camus.html": {
+      "title": "Albert Camus",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "author-aldous-huxley.html": {
+      "title": "Aldous Huxley",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-allen-ginsberg.html": {
+      "title": "Allen Ginsberg",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-anais-nin.html": {
+      "title": "Anaïs Nin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-andy-weir.html": {
+      "title": "Andy Weir",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-arundhati-roy.html": {
+      "title": "Arundhati Roy",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-b-p-koirala.html": {
+      "title": "B. P. Koirala",
+      "existing_count": 4,
+      "quotes": []
+    },
+    "author-bhupi-sherchan.html": {
+      "title": "Bhupi Sherchan",
+      "existing_count": 6,
+      "quotes": []
+    },
+    "author-carl-sagan.html": {
+      "title": "Carl Sagan",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "author-charles-bukowski.html": {
+      "title": "Charles Bukowski",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-chimamanda-ngozi-adichie.html": {
+      "title": "Chimamanda Ngozi Adichie",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "author-dan-brown.html": {
+      "title": "Dan Brown",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-dhanush-chandra-gautam.html": {
+      "title": "Dhanush Chandra Gautam",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-dhruba-chandra-gautam.html": {
+      "title": "Dhruba Chandra Gautam",
+      "existing_count": 5,
+      "quotes": []
+    },
+    "author-dylan-thomas.html": {
+      "title": "Dylan Thomas",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "author-eric-h-cline.html": {
+      "title": "Eric H. Cline",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-ernest-hemingway.html": {
+      "title": "Ernest Hemingway",
+      "existing_count": 3,
+      "quotes": []
+    },
+    "author-george-orwell.html": {
+      "title": "George Orwell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-gopal-prasad-rimal.html": {
+      "title": "Gopal Prasad Rimal",
+      "existing_count": 3,
+      "quotes": []
+    },
+    "author-guru-prasad-mainali.html": {
+      "title": "Guru Prasad Mainali",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "author-han-kang.html": {
+      "title": "Han Kang",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "author-haribhakta-katuwal.html": {
+      "title": "Haribhakta Katuwal",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "author-haruki-murakami.html": {
+      "title": "Haruki Murakami",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "author-hermann-hesse.html": {
+      "title": "Hermann Hesse",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "author-indra-bahadur-rai.html": {
+      "title": "Indra Bahadur Rai",
+      "existing_count": 6,
+      "quotes": []
+    },
+    "author-j-d-salinger.html": {
+      "title": "J. D. Salinger",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "author-j-r-r-tolkien.html": {
+      "title": "J. R. R. Tolkien",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "author-jack-kerouac.html": {
+      "title": "Jack Kerouac",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "author-jagadish-ghimire.html": {
+      "title": "Jagadish Ghimire",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "author-jared-diamond.html": {
+      "title": "Jared Diamond",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-jeffrey-archer.html": {
+      "title": "Jeffrey Archer",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-joseph-e-schwartzberg.html": {
+      "title": "Joseph E. Schwartzberg",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-kazuo-ishiguro.html": {
+      "title": "Kazuo Ishiguro",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "author-khaled-hosseini.html": {
+      "title": "Khaled Hosseini",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-krishna-dharabasi.html": {
+      "title": "Krishna Dharabasi",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-madhav-prasad-ghimire.html": {
+      "title": "Madhav Prasad Ghimire",
+      "existing_count": 4,
+      "quotes": []
+    },
+    "author-milan-kundera.html": {
+      "title": "Milan Kundera",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-muhammed-zafar-iqbal.html": {
+      "title": "Muhammed Zafar Iqbal",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-ocean-vuong.html": {
+      "title": "Ocean Vuong",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-osamu-dazai.html": {
+      "title": "Osamu Dazai",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-pablo-neruda.html": {
+      "title": "Pablo Neruda",
+      "existing_count": 4,
+      "quotes": []
+    },
+    "author-paul-kalanithi.html": {
+      "title": "Paul Kalanithi",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-paulo-coelho.html": {
+      "title": "Paulo Coelho",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-peter-frankopan.html": {
+      "title": "Peter Frankopan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-salman-rushdie.html": {
+      "title": "Salman Rushdie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-samuel-beckett.html": {
+      "title": "Samuel Beckett",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "author-sanjeev-uprety.html": {
+      "title": "Sanjeev Uprety",
+      "existing_count": 4,
+      "quotes": []
+    },
+    "author-sarubhakta.html": {
+      "title": "Sarubhakta",
+      "existing_count": 4,
+      "quotes": []
+    },
+    "author-shankar-lamichhane.html": {
+      "title": "Shankar Lamichhane",
+      "existing_count": 6,
+      "quotes": []
+    },
+    "author-shrawan-mukarung.html": {
+      "title": "Shrawan Mukarung",
+      "existing_count": 5,
+      "quotes": []
+    },
+    "author-sylvia-plath.html": {
+      "title": "Sylvia Plath",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-v-gordon-childe.html": {
+      "title": "V. Gordon Childe",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "author-yuval-noah-harari.html": {
+      "title": "Yuval Noah Harari",
+      "existing_count": 0,
+      "quotes": []
+    }
+  },
+  "artist": {
+    "artist-amy-winehouse.html": {
+      "title": "Amy Winehouse",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-bob-marley-and-the-wailers.html": {
+      "title": "Bob Marley & the Wailers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-crosby-stills-nash-and-young.html": {
+      "title": "Crosby, Stills, Nash & Young",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-david-bowie.html": {
+      "title": "David Bowie",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-fleetwood-mac.html": {
+      "title": "Fleetwood Mac",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-george-harrison.html": {
+      "title": "George Harrison",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-jefferson-airplane.html": {
+      "title": "Jefferson Airplane",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-jimi-hendrix.html": {
+      "title": "Jimi Hendrix",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-joan-baez.html": {
+      "title": "Joan Baez",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "artist-joni-mitchell.html": {
+      "title": "Joni Mitchell",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "artist-khruangbin.html": {
+      "title": "Khruangbin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-led-zeppelin.html": {
+      "title": "Led Zeppelin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-metallica.html": {
+      "title": "Metallica",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-miles-davis.html": {
+      "title": "Miles Davis",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-prateek-kuhad.html": {
+      "title": "Prateek Kuhad",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-prince.html": {
+      "title": "Prince",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-rachana-dahal.html": {
+      "title": "Rachana Dahal",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-strings.html": {
+      "title": "Strings",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-the-animals.html": {
+      "title": "The Animals",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-the-beach-boys.html": {
+      "title": "The Beach Boys",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "artist-the-beatles.html": {
+      "title": "The Beatles",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "artist-the-doors.html": {
+      "title": "The Doors",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "artist-the-who.html": {
+      "title": "The Who",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "artist-velvet-revolver.html": {
+      "title": "Velvet Revolver",
+      "existing_count": 0,
+      "quotes": []
+    }
+  },
+  "director": {
+    "director-alfred-hitchcock.html": {
+      "title": "Alfred Hitchcock",
+      "existing_count": 2,
+      "quotes": []
+    },
+    "director-ang-lee.html": {
+      "title": "Ang Lee",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-brian-de-palma.html": {
+      "title": "Brian De Palma",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-christopher-nolan.html": {
+      "title": "Christopher Nolan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-denis-villeneuve.html": {
+      "title": "Denis Villeneuve",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-francis-ford-coppola.html": {
+      "title": "Francis Ford Coppola",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "director-george-lucas.html": {
+      "title": "George Lucas",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-giuseppe-tornatore.html": {
+      "title": "Giuseppe Tornatore",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-guillermo-del-toro.html": {
+      "title": "Guillermo del Toro",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "director-irvin-kershner.html": {
+      "title": "Irvin Kershner",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-jean-pierre-jeunet.html": {
+      "title": "Jean-Pierre Jeunet",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-jonathan-demme.html": {
+      "title": "Jonathan Demme",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-marc-webb.html": {
+      "title": "Marc Webb",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-martin-brest.html": {
+      "title": "Martin Brest",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-michael-curtiz.html": {
+      "title": "Michael Curtiz",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-michael-mann.html": {
+      "title": "Michael Mann",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-michel-gondry.html": {
+      "title": "Michel Gondry",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-mike-newell.html": {
+      "title": "Mike Newell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-peter-jackson.html": {
+      "title": "Peter Jackson",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-richard-linklater.html": {
+      "title": "Richard Linklater",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-richard-marquand.html": {
+      "title": "Richard Marquand",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-richard-schenkman.html": {
+      "title": "Richard Schenkman",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-sergio-leone.html": {
+      "title": "Sergio Leone",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-sidney-lumet.html": {
+      "title": "Sidney Lumet",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "director-steven-spielberg.html": {
+      "title": "Steven Spielberg",
+      "existing_count": 1,
+      "quotes": []
+    }
+  },
+  "creator": {
+    "creator-aaron-sorkin.html": {
+      "title": "Aaron Sorkin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-achim-von-borries.html": {
+      "title": "Achim von Borries",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-alastair-fothergill.html": {
+      "title": "Alastair Fothergill",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-amy-sherman-palladino.html": {
+      "title": "Amy Sherman-Palladino",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-ann-druyan.html": {
+      "title": "Ann Druyan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-brad-wright.html": {
+      "title": "Brad Wright",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-brannon-braga.html": {
+      "title": "Brannon Braga",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-brett-morgen.html": {
+      "title": "Brett Morgen",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-brit-marling.html": {
+      "title": "Brit Marling",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-bruno-heller.html": {
+      "title": "Bruno Heller",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-charlie-brooker.html": {
+      "title": "Charlie Brooker",
+      "existing_count": 1,
+      "quotes": []
+    },
+    "creator-christopher-c-rogers.html": {
+      "title": "Christopher C. Rogers",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-christopher-cantwell.html": {
+      "title": "Christopher Cantwell",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-craig-mazin.html": {
+      "title": "Craig Mazin",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-dan-levy.html": {
+      "title": "Dan Levy",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-daniel-costelle.html": {
+      "title": "Daniel Costelle",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-david-milch.html": {
+      "title": "David Milch",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-david-olusoga.html": {
+      "title": "David Olusoga",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-eugene-levy.html": {
+      "title": "Eugene Levy",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-greg-daniels.html": {
+      "title": "Greg Daniels",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-henk-handloegten.html": {
+      "title": "Henk Handloegten",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-henry-louis-gates-jr.html": {
+      "title": "Henry Louis Gates Jr.",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-isabelle-clarke.html": {
+      "title": "Isabelle Clarke",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-john-milius.html": {
+      "title": "John Milius",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-jonathan-glassner.html": {
+      "title": "Jonathan Glassner",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-justin-marks.html": {
+      "title": "Justin Marks",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-ken-burns.html": {
+      "title": "Ken Burns",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-kenneth-biller.html": {
+      "title": "Kenneth Biller",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-kirk-ellis.html": {
+      "title": "Kirk Ellis",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-lesley-chilcott.html": {
+      "title": "Lesley Chilcott",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-lynn-novick.html": {
+      "title": "Lynn Novick",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-martha-holmes.html": {
+      "title": "Martha Holmes",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-mary-beard.html": {
+      "title": "Mary Beard",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-michael-gunton.html": {
+      "title": "Michael Gunton",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-michael-hirst.html": {
+      "title": "Michael Hirst",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-michael-wood.html": {
+      "title": "Michael Wood",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-mitchell-hurwitz.html": {
+      "title": "Mitchell Hurwitz",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-noah-pink.html": {
+      "title": "Noah Pink",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-paul-cooper.html": {
+      "title": "Paul Cooper",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-peter-morgan.html": {
+      "title": "Peter Morgan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-peter-straughan.html": {
+      "title": "Peter Straughan",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-phoebe-waller-bridge.html": {
+      "title": "Phoebe Waller-Bridge",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-rachel-kondo.html": {
+      "title": "Rachel Kondo",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-raphael-bob-waksberg.html": {
+      "title": "Raphael Bob-Waksberg",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-richard-miles.html": {
+      "title": "Richard Miles",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-seth-macfarlane.html": {
+      "title": "Seth MacFarlane",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-shankar-nag.html": {
+      "title": "Shankar Nag",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-simon-schama.html": {
+      "title": "Simon Schama",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-stephen-butchard.html": {
+      "title": "Stephen Butchard",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-steven-knight.html": {
+      "title": "Steven Knight",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-terence-winter.html": {
+      "title": "Terence Winter",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-tim-miller.html": {
+      "title": "Tim Miller",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-tom-hanks.html": {
+      "title": "Tom Hanks",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-tom-tykwer.html": {
+      "title": "Tom Tykwer",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-william-j-macdonald.html": {
+      "title": "William J. MacDonald",
+      "existing_count": 0,
+      "quotes": []
+    },
+    "creator-zal-batmanglij.html": {
+      "title": "Zal Batmanglij",
+      "existing_count": 0,
+      "quotes": []
+    }
+  }
+}

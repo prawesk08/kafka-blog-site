@@ -6,6 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import yaml from 'js-yaml';
 import { marked } from 'marked';
+import { normalizeLabels, checkPairs, fillAutoLists } from './labels.mjs';
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const BLOCKS_CSS = fs.existsSync('public/kafka-blocks.css') ? fs.readFileSync('public/kafka-blocks.css', 'utf8') : '';
@@ -60,6 +61,13 @@ const load = (dir, type) => walk(dir).filter((f) => /\.(html|md)$/.test(f)).map(
 const now = Date.now();
 const posts = load('content/posts', 'post').filter((p) => Date.parse(p.published) <= now + 60_000).sort((a, b) => b.published.localeCompare(a.published));
 const pages = load('content/pages', 'page').sort((a, b) => a.path.localeCompare(b.path));
+// labels: fill in what follows from the language, check twins, rebuild the label-driven list pages
+const warnings = [];
+const warn = (m) => warnings.push(m);
+for (const p of posts) p.labels = normalizeLabels(p, warn);
+checkPairs(posts, warn);
+for (const p of pages) p.body = fillAutoLists(p, posts, warn);
+for (const w of warnings) console.warn('labels: ' + w);
 fs.mkdirSync('src/data', { recursive: true });
 fs.writeFileSync('src/data/posts.json', JSON.stringify(posts));
 fs.writeFileSync('src/data/pages.json', JSON.stringify(pages));

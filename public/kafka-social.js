@@ -1,4 +1,4 @@
-/* kafka-social v3: the sidebar "Latest on social media" box. Three tabs (X, Instagram, TikTok) in one slim box.
+/* kafka-social v5: the sidebar "Latest on social media" box. Three tabs (X, Instagram, TikTok) in one slim box.
    X posts come from /p/x-feed.html, TikTok video ids from /p/tiktok-feed.html; the Instagram grid is filled by kafka-core (.igrid). */
 (function () {
   var box = document.getElementById('ksoc');
@@ -8,15 +8,23 @@
   var pane = function (k) { return box.querySelector('.ksoc-p[data-k="' + k + '"]'); };
   var more = box.querySelector('.ksoc-more');
   var label = { x: 'More on X', ig: 'More on Instagram', tt: 'More on TikTok' };
+  /* small JSON copy first (written at build), the old data page as a fallback; give up after 12 s so the box never sits on "Loading" */
+  function get(url, ms) {
+    var c = 'AbortController' in window ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, ms);
+    return fetch(url, c ? { signal: c.signal } : {}).then(function (r) { if (t) clearTimeout(t); if (!r.ok) throw 0; return r.text(); });
+  }
   function data(url, id) {
-    return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) {
-      var m = h.match(new RegExp('<pre[^>]*' + id + '[^>]*>([\\s\\S]*?)<\\/pre>'));
-      if (!m) throw 0;
-      var ta = document.createElement('textarea'); ta.innerHTML = m[1];
-      return JSON.parse(ta.value);
+    var json = url === '/p/x-feed.html' ? '/social/x.json' : '/social/tiktok.json';
+    return get(json, 8000).then(function (t) { return JSON.parse(t); }).catch(function () {
+      return get(url, 12000).then(function (h) {
+        var m = h.match(new RegExp('<pre[^>]*' + id + '[^>]*>([\\s\\S]*?)<\\/pre>'));
+        if (!m) throw 0;
+        var ta = document.createElement('textarea'); ta.innerHTML = m[1];
+        return JSON.parse(ta.value);
+      });
     });
   }
-  function fail(p, what) { p.innerHTML = '<p class="ksoc-wait">' + what + ' could not load just now.</p>'; }
+  function fail(p, what) { p.innerHTML = '<p class="ksoc-wait">' + what + ' could not load just now. <a href="' + esc(more ? more.href : '#') + '" rel="noopener" target="_blank">Open the profile ↗</a></p>'; }
   var done = {};
   var PBS = 'https://pbs.twimg.com/';
   function pic(path, size) { /* pbs paths: media/ID, card_img/N/ID, amplify_video_thumb/.../x.jpg */
@@ -77,7 +85,7 @@
   /* load only when the box is near the screen */
   var go = function () { open('x'); };
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '600px 0px' });
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '1500px 0px' });
     io.observe(box);
   } else go();
 })();

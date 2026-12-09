@@ -130,8 +130,8 @@
   /* home: a post shows once. The New banner's post is left out of the strips below it; the Most recent and Most read
      strips skip posts already shown in Where to start and Featured, so each block adds something new */
   function homeOnce() {
-    var vip = document.querySelector('.kvip-in'); if (!vip) return;
-    var seen = {}, lists = 0; seen[path(vip.href)] = 1;
+    var vip = document.querySelector('.kvip-in'); if (!vip) return Promise.resolve();
+    var seen = {}, lists = 0, waits = []; seen[path(vip.href)] = 1;
     [].forEach.call(document.querySelectorAll('.kstart3 a.k5, .kstart5 a.k5, #kafka-home .kx-fp a[href]'), function (a) {
       if (!a.offsetParent) return; seen[path(a.href)] = 1; if (a.classList.contains('k5')) lists++;
     });
@@ -145,18 +145,19 @@
          even when it is also in the columns above. Only an EN/ने pair shows once there, in its original language
          (the translation is marked in the tile index). */
       if (/Most recent|Most read/.test(t)) {
-        idx().then(function (I) {
+        waits.push(idx().then(function (I) {
           var gone = 0;
           [].forEach.call(strip.children, function (c) {
             if (!c.matches('article')) return; var a = c.querySelector('a[href*="/20"]'), e = a && (I[path(a.href)] || I[decodeURI(path(a.href))]);
             if (e && e[6] === 1) { c.remove(); gone++; }
           });
           if (gone) try { strip.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('resize')); } catch (e) {}
-        });
+        }));
         return;
       }
       tiles.forEach(function (c) { var a = c.querySelector('a[href*="/20"]'); if (a && seen[path(a.href)]) c.remove(); });
     });
+    return Promise.all(waits);
   }
 
 
@@ -327,14 +328,15 @@
       hs.forEach(function (hd) {
         var strip = hd.nextElementSibling; if (!strip || !strip.classList.contains('kxs3')) return;
         [].forEach.call(strip.children, function (c) {
-          if (!c.matches('article.ku') || c.__kqTr) return;
-          var box = c.querySelector(':scope>.ku-in'); if (!box) return;
+          if (c.__kqTr || !c.matches('article')) return;
+          var box = c.matches('.ku') ? c.querySelector(':scope>.ku-in') : lead(c) ? c.querySelector('.kx-meta') : null; if (!box) return;
           var a = c.querySelector('a[href*="/20"]'), e = a && (I[path(a.href)] || I[decodeURI(path(a.href))]);
           c.__kqTr = 1; if (!e || e[6] !== 0 || !e[7]) return;
           var toNe = !NE.test(e[0]), b = document.createElement('span');
           b.className = 'ktr-b kq-tr'; b.setAttribute('role', 'link'); b.setAttribute('tabindex', '0'); b.setAttribute('data-to', e[7]);
           var lab = toNe ? 'नेपालीमा पनि पढ्नुहोस्' : 'Also in English';
           b.title = lab; b.setAttribute('aria-label', lab); b.innerHTML = TRSVG + '<b>' + (toNe ? 'ने' : 'EN') + '</b>';
+          if (!c.matches('.ku')) { b.classList.add('kq-tr-lead'); box.appendChild(b); return; }
           var A = box.querySelector(':scope>.ku-a'); if (!A) { A = document.createElement('span'); A.className = 'ku-a'; box.appendChild(A); }
           A.appendChild(b); order(A); c.classList.add('ku-has-a');
           requestAnimationFrame(function () { c.style.setProperty('--ku-aw', (A.offsetWidth + 16) + 'px'); });
@@ -353,8 +355,9 @@
   function run() {
     shelves();
     try { shelfHover(); } catch (e) {}
-    try { homeOnce(); } catch (e) {}
-    unify().then(trMark).then(extra).then(panels, panels);
+    /* the translations leave the home strips before the tiles are drawn, so the first tile left is drawn as the big one */
+    var once; try { once = homeOnce(); } catch (e) {}
+    Promise.resolve(once).catch(function () {}).then(unify).then(trMark).then(extra).then(panels, panels);
   }
   function extra() {
     var hs = [].filter.call(document.querySelectorAll(EXTRA), function (h) { return !h.__ku && !h.__kuNo; });

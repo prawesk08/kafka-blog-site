@@ -3,6 +3,7 @@
 // links to it. The site's design (inline styles, hidden excerpts, Blogger's picture tables, the audio player) is
 // turned into plain HTML that Substack's editor understands.
 import fs from 'node:fs';
+import { sectionOf } from './substack-podcasts.mjs';
 import path from 'node:path';
 
 // Posts to leave out of the feed (for example ones already on Substack). Empty: in December 2026 the 14 older Substack
@@ -96,7 +97,9 @@ export async function buildSubstackFeed({ posts, out, site, title, now = Date.no
   const { parseHTML } = await import('linkedom');
   const audio = await audioManifest();
   const cutoff = now - DELAY_DAYS * 864e5;
-  const list = posts.filter((p) => !ON_SUBSTACK.has(p.path) && Date.parse(p.published) <= cutoff).slice().sort((a, b) => Date.parse(a.published) - Date.parse(b.published));
+  // posts that belong to a section reach Substack through that section's podcast feed (full text and narration);
+  // this feed carries only the rest (letters, stories, essays)
+  const list = posts.filter((p) => !ON_SUBSTACK.has(p.path) && !sectionOf(p) && Date.parse(p.published) <= cutoff).slice().sort((a, b) => Date.parse(a.published) - Date.parse(b.published));
   const items = list.map((p) => {
     const ne = p.lang === 'ne';
     const top = ne

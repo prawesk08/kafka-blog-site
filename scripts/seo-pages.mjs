@@ -11,6 +11,7 @@
 //    search results (about 60 characters fit). The home page's share title matches its real title.
 import fs from 'node:fs';
 import path from 'node:path';
+import { bakeHead } from './post-heads.mjs';
 
 export const ITEM_RE = /^\/p\/(album|song|book|movie|show|artist|author|director|creator)-/;
 export const NOINDEX = new Set(['/p/x-feed.html', '/p/tiktok-feed.html']);
@@ -175,8 +176,9 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
     if (pre && h.includes('<meta charset="UTF-8">')) h = h.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">' + pre);
     else add = pre + add;
     if (add) h = h.slice(0, h.indexOf('</head>')) + add + h.slice(h.indexOf('</head>'));
+    if (isPost) h = bakeHead(p.path, h, n);
     if (h !== o) fs.writeFileSync(f, h);
   }
-  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}`);
+  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}, finished titles on ${n.headBaked || 0} (${n.headStale || 0} out of date)`);
   return n;
 }

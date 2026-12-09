@@ -141,6 +141,9 @@
       var tiles = [].filter.call(strip.children, function (c) { return c.matches('article'); });
       var keep = tiles.filter(function (c) { var a = c.querySelector('a[href*="/20"]'); return !(a && seen[path(a.href)]); });
       if (keep.length < 6) return; /* never empty a strip */
+      /* बासभ 2026-12-09: Most recent and Most read stay true to their names: every post, newest / most read first,
+         even when it is also in the columns above. So nothing is taken out of these two strips any more. */
+      if (/Most recent|Most read/.test(t)) return;
       tiles.forEach(function (c) { var a = c.querySelector('a[href*="/20"]'); if (a && seen[path(a.href)]) c.remove(); });
     });
   }

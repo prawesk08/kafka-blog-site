@@ -102,6 +102,7 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
         n.art++;
       }
       if (!head.includes('name="keywords"') && topics.length) { add += `<meta name="keywords" content="${attr(topics.join(', '))}">`; n.kw++; }
+      h = bakeHead(p.path, h, n); // before anything below changes the start of the text (its fingerprint)
       // Poems show their picture only as the side photo beside the poem (about 170-370px wide, checked on all 61 poems at
       // phone, landscape, tablet and desktop widths), never full width, so ask for that size (2026-12-09, PageSpeed
       // "Improve image delivery": the 1200px picture was fetched for a 326px box). The preload below copies these sizes.
@@ -184,7 +185,6 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
     if (pre && h.includes('<meta charset="UTF-8">')) h = h.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">' + pre);
     else add = pre + add;
     if (add) h = h.slice(0, h.indexOf('</head>')) + add + h.slice(h.indexOf('</head>'));
-    if (isPost) h = bakeHead(p.path, h, n);
     if (h !== o) fs.writeFileSync(f, h);
   }
   console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}, poem photos sized on ${n.poemSz || 0}, finished titles on ${n.headBaked || 0} (${n.headStale || 0} out of date)`);

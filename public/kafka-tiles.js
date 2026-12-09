@@ -142,8 +142,19 @@
       var keep = tiles.filter(function (c) { var a = c.querySelector('a[href*="/20"]'); return !(a && seen[path(a.href)]); });
       if (keep.length < 6) return; /* never empty a strip */
       /* बासभ 2026-12-09: Most recent and Most read stay true to their names: every post, newest / most read first,
-         even when it is also in the columns above. So nothing is taken out of these two strips any more. */
-      if (/Most recent|Most read/.test(t)) return;
+         even when it is also in the columns above. Only an EN/ने pair shows once there, in its original language
+         (the translation is marked in the tile index). */
+      if (/Most recent|Most read/.test(t)) {
+        idx().then(function (I) {
+          var gone = 0;
+          [].forEach.call(strip.children, function (c) {
+            if (!c.matches('article')) return; var a = c.querySelector('a[href*="/20"]'), e = a && (I[path(a.href)] || I[decodeURI(path(a.href))]);
+            if (e && e[6] === 1) { c.remove(); gone++; }
+          });
+          if (gone) try { strip.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('resize')); } catch (e) {}
+        });
+        return;
+      }
       tiles.forEach(function (c) { var a = c.querySelector('a[href*="/20"]'); if (a && seen[path(a.href)]) c.remove(); });
     });
   }

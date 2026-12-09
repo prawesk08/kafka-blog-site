@@ -47,7 +47,8 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
   { const by = {};
     for (const p of posts) for (const l of p.labelNames || []) if (/^pair-/.test(l)) (by[l] = by[l] || []).push(p);
     for (const g of Object.values(by)) {
-      const en = g.filter((p) => p.lang !== 'ne'), ne = g.filter((p) => p.lang === 'ne');
+      const isNe = (p) => p.lang === 'ne' || (p.labelNames || []).includes('lang-ne');
+      const en = g.filter((p) => !isNe(p)), ne = g.filter(isNe);
       if (g.length === 2 && en.length === 1 && ne.length === 1) { pairOf[en[0].path] = { en: en[0].href, ne: ne[0].href }; pairOf[ne[0].path] = pairOf[en[0].path]; }
     } }
   for (const p of [...posts, ...pages, { path: '/index.html', home: true }]) {
@@ -125,7 +126,7 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
       // Share pictures: a 1200px JPEG (quality 85) instead of the original, which can be a 4 MB PNG that some apps refuse.
       h = h.replace(/(<meta content="https:\/\/img\.kafka\.blog\/googleusercontent\.com\/d\/[^"=]+)=w\d+(" (?:property="og:image"|name="twitter:image")>)/g, (all, a, b) => { n.og = (n.og || 0) + 1; return `${a}=w1200-rj-l85${b}`; });
       const pair = pairOf[p.path];
-      if (pair && !head.includes('hreflang=')) {
+      if (pair && !/<link[^>]*hreflang=/.test(head)) {
         add += `<link href="${attr(pair.en)}" hreflang="en" rel="alternate"><link href="${attr(pair.ne)}" hreflang="ne" rel="alternate"><link href="${attr(pair.en)}" hreflang="x-default" rel="alternate">`;
         n.hl++;
       }

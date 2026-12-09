@@ -646,7 +646,13 @@ setTimeout(start,2500)})();
   var SKIP='.kafka-cover, .cover-slot, .cover-end, .kmore-poems, .end-doodle, .kpl-col, .related, .art-rail, .kpa-drawings';
   function ok(i){var s=i.getAttribute('src')||'';return s&&s.indexOf('data:')!==0&&(i.closest('.kpoem-photo')||!i.closest(SKIP))&&!i.classList.contains('end-doodle')}
   var img=null,fig=null;
-  [].some.call(pr.querySelectorAll('figure.pic-fig img, .poem-art figure.lead-pic img, .kpoem-photo img, .poem-body img'),function(i){if(ok(i)){img=i;return true}});
+  /* v181: keep the picture chosen on the first pass. This runs again at load and after 2.5 s, and by then other scripts
+     have moved the poem photo into the art rail, so "first in the page" became a different picture and the side photo
+     swapped in front of the reader. The poem photo (.kpoem-photo) also wins over pictures further down the poem. */
+  var was=row.getAttribute('data-kpl-src');
+  if(was)[].some.call(pr.querySelectorAll('img'),function(i){if(i.getAttribute('src')===was&&!i.closest('.kpl-col')&&ok(i)){img=i;return true}});
+  if(!img)[].some.call(pr.querySelectorAll('.kpoem-photo img'),function(i){if(ok(i)){img=i;return true}});
+  if(!img)[].some.call(pr.querySelectorAll('figure.pic-fig img, .poem-art figure.lead-pic img, .kpoem-photo img, .poem-body img'),function(i){if(ok(i)){img=i;return true}});
   var fromCover=false;if(!img){var kc=pr.querySelector('.kafka-cover img');if(kc&&kc.getAttribute('src')&&kc.getAttribute('src').indexOf('data:')!==0){img=kc;fromCover=true}} /* v180: no picture in the poem itself -> use the post's featured picture */
   if(img&&!fromCover)fig=img.closest('figure.pic-fig, figure.lead-pic');
   var capT='';
@@ -662,7 +668,7 @@ setTimeout(start,2500)})();
   var inner=document.createElement('div');inner.className='kpl-in';col.appendChild(inner);
   if(img){
    var f=document.createElement('figure');f.className='kpl-photo';
-   var ci=document.createElement('img');ci.alt=img.getAttribute('alt')||'';ci.src=img.currentSrc||img.getAttribute('src');ci.decoding='async';f.appendChild(ci);
+   var ci=document.createElement('img');ci.alt=img.getAttribute('alt')||'';ci.src=img.currentSrc||img.getAttribute('src');ci.decoding='async';f.appendChild(ci);row.setAttribute('data-kpl-src',img.getAttribute('src'));
    if(capT){var fc=document.createElement('figcaption');fc.textContent=capT;if(/[\u0900-\u097F]/.test(fc.textContent))fc.lang='ne';f.appendChild(fc)}
    inner.appendChild(f);
    pr.classList.add('kpl-hasphoto');

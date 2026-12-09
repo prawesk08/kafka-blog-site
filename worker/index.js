@@ -62,9 +62,11 @@ const worker = {
     if (path === '/api/callback') return oauthCallback(env, url, request);
     if (path.startsWith('/feeds/')) return feeds(env, url, path, q);
     if ((m0 = path.match(/^\/__proxy\/(assets|audio)\/(.*)$/))) {
-      // preview only: same-origin copy of assets./audio.kafka.blog JSON for hosts their CORS rules don't allow
+      // same-origin copy of assets./audio.kafka.blog files for hosts their CORS rules don't allow (previews, the Substack copy)
       const r = await fetch(`https://${m0[1]}.kafka.blog/${url.pathname.split('/').slice(3).join('/')}${url.search}`, { cf: { cacheTtl: 120 } });
       const h = new Headers(r.headers); h.delete('access-control-allow-origin');
+      // the Substack copy (naharchowck.substack.com) reads the narration files through here to upload them as its own audio players
+      if (request.headers.get('Origin') === 'https://naharchowck.substack.com') { h.set('Access-Control-Allow-Origin', 'https://naharchowck.substack.com'); h.set('Vary', 'Origin'); }
       return new Response(r.body, { status: r.status, headers: h });
     }
 

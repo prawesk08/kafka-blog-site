@@ -1,28 +1,13 @@
-// A one-off RSS feed for Substack's importer (Settings > Import posts): every published post that is not already on
-// naharchowck.substack.com, in full, with a "first published on kafka.blog" line at the top and a link back at the end,
+// A one-off RSS feed for Substack's importer (Settings > Import posts): every published post, in full, with a "first published on kafka.blog" line at the top and a link back at the end,
 // and its original date. Written to dist/substack-import.xml; public/_headers keeps it out of search engines and nothing
 // links to it. The site's design (inline styles, hidden excerpts, Blogger's picture tables, the audio player) is
 // turned into plain HTML that Substack's editor understands.
 import fs from 'node:fs';
 import path from 'node:path';
 
-// posts already on Substack (published there in 2025-2026 before this feed existed)
-const ON_SUBSTACK = new Set([
-  '/2026/06/marginalia.html',
-  '/2026/11/kushim-sukkalgir-first-names.html',
-  '/2026/11/story-of-roman-britannia-part-1-work-of-giants.html',
-  '/2026/11/the-story-of-roman-britannia-part-ii.html',
-  '/2026/11/story-of-roman-britannia-part-3-hadrians-wall-warlords.html',
-  '/2026/11/story-of-roman-britannia-part-4-end-of-roman-britain.html',
-  '/2025/10/dear-you-i-hope-you.html',
-  '/2025/08/the-fall-of-sumer-lamentations-and-ruins.html',
-  '/2025/08/sumer-rises-again-the-guti-dark-age-and-neo-sumerian-renaissance.html',
-  '/2025/08/sargon-of-akkad-akkadians-finally-have-their-seat-in-power-of-mesopotamia.html',
-  '/2025/08/ur-and-lagash-a-new-age-of-trade-and-warfare.html',
-  '/2025/08/the-city-of-uruk-the-first-metropolis-where-humans-found-first-letters.html',
-  '/2025/08/from-flood-to-fields-how-eridu-turned-desert-into-civilization.html',
-  '/2025/07/between-two-rivers-how-rain-rock-and-myth-gave-birth-to-civilization.html',
-]);
+// Posts to leave out of the feed (for example ones already on Substack). Empty: in December 2026 the 14 older Substack
+// copies were deleted and every post is imported fresh from here.
+const ON_SUBSTACK = new Set([]);
 
 const AUDIO = 'https://audio.kafka.blog/';
 const NE_DIGITS = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);

@@ -140,7 +140,6 @@
       var strip = hd.nextElementSibling; if (!strip || !strip.classList.contains('kxs3')) return;
       var tiles = [].filter.call(strip.children, function (c) { return c.matches('article'); });
       var keep = tiles.filter(function (c) { var a = c.querySelector('a[href*="/20"]'); return !(a && seen[path(a.href)]); });
-      if (keep.length < 6) return; /* never empty a strip */
       /* बासभ 2026-12-09: Most recent and Most read stay true to their names: every post, newest / most read first,
          even when it is also in the columns above. Only an EN/ने pair shows once there, in its original language
          (the translation is marked in the tile index). */
@@ -164,6 +163,7 @@
         }));
         return;
       }
+      if (keep.length < 6) return; /* never empty a strip */
       tiles.forEach(function (c) { var a = c.querySelector('a[href*="/20"]'); if (a && seen[path(a.href)]) c.remove(); });
     });
     return Promise.all(waits);

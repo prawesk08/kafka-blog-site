@@ -101,6 +101,17 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
         n.art++;
       }
       if (!head.includes('name="keywords"') && topics.length) { add += `<meta name="keywords" content="${attr(topics.join(', '))}">`; n.kw++; }
+      // The cover preload in the theme names the full-size original (=w1600: often a multi-MB PNG) while the page shows
+      // the resized copy from its srcset, so the reader downloaded the cover twice. Preload exactly what the <img> uses.
+      h = h.replace(/<link as="image" href="(https:\/\/img\.kafka\.blog\/googleusercontent\.com\/d\/[^"=]+)=w\d+" fetchpriority="high" rel="preload">/g, (all, base) => {
+        const img = h.match(new RegExp(`<img\\b[^>]*\\ssrc="(${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}=[^"]+)"[^>]*>`));
+        if (!img) return all;
+        const ss = (img[0].match(/\ssrcset="([^"]+)"/) || [])[1], sz = (img[0].match(/\ssizes="([^"]+)"/) || [])[1];
+        n.pre = (n.pre || 0) + 1;
+        return `<link as="image" href="${img[1]}"${ss ? ` imagesrcset="${ss}"` : ''}${sz ? ` imagesizes="${sz}"` : ''} fetchpriority="high" rel="preload">`;
+      });
+      // Share pictures: a 1200px JPEG (quality 85) instead of the original, which can be a 4 MB PNG that some apps refuse.
+      h = h.replace(/(<meta content="https:\/\/img\.kafka\.blog\/googleusercontent\.com\/d\/[^"=]+)=w\d+(" (?:property="og:image"|name="twitter:image")>)/g, (all, a, b) => { n.og = (n.og || 0) + 1; return `${a}=w1200-rj-l85${b}`; });
       const pair = pairOf[p.path];
       if (pair && !head.includes('hreflang=')) {
         add += `<link href="${attr(pair.en)}" hreflang="en" rel="alternate"><link href="${attr(pair.ne)}" hreflang="ne" rel="alternate"><link href="${attr(pair.en)}" hreflang="x-default" rel="alternate">`;
@@ -166,6 +177,6 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
     if (add) h = h.slice(0, h.indexOf('</head>')) + add + h.slice(h.indexOf('</head>'));
     if (h !== o) fs.writeFileSync(f, h);
   }
-  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}`);
+  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}`);
   return n;
 }

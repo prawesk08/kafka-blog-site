@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import postsRaw from '../data/posts.json' with { type: 'json' };
 import pagesRaw from '../data/pages.json' with { type: 'json' };
 import popular from '../data/popular.json' with { type: 'json' };
+import pngPictures from '../data/png-pictures.json' with { type: 'json' };
 
 export const SITE = 'https://www.kafka.blog';
 export const HOME = SITE + '/';
@@ -135,6 +136,8 @@ export function makeD({ kind, item = null, list = [], label = null, query = null
 /* Post pictures: Drive photos are stored at 1200-1600 px, many as multi-MB PNGs. On the post page ask the image server for
    WebP (-rw) at the width the reader needs (600 / 900 / 1200), so phones get a fraction of the bytes. Pictures that already
    carry their own srcset are left as they are. */
+// Drive pictures whose originals are PNG (photos saved as PNG): src/data/png-pictures.json, found by the daily health checkup.
+const PNG_IDS = new Set(pngPictures);
 const DRIVE_IMG = /^(https:\/\/img\.kafka\.blog\/googleusercontent\.com\/d\/[^=?#"]+)=w(?:1200|1600)$/;
 const BLOGGER_IMG = /^(https:\/\/img\.kafka\.blog\/blogger\.googleusercontent\.com\/img\/[^"]+\/)s(?:1600|2048|1200)(\/[^\/"]+)$/;
 // Every picture after the first waits until the reader scrolls near it (loading="lazy") and is decoded off the main thread.
@@ -151,6 +154,8 @@ const fitOne = (tag) => {
   if (g) return tag.replace(m[0], ` src="${g[1]}s1200-rw${g[2]}" srcset="${g[1]}s600-rw${g[2]} 600w, ${g[1]}s900-rw${g[2]} 900w, ${g[1]}s1200-rw${g[2]} 1200w" sizes="(max-width: 760px) 100vw, 760px"`);
   const d = m[1].match(DRIVE_IMG); if (!d) return tag;
   const b = d[1];
-  return tag.replace(m[0], ` src="${b}=w1200-rw" srcset="${b}=w600-rw 600w, ${b}=w900-rw 900w, ${b}=w1200-rw 1200w" sizes="(max-width: 760px) 100vw, 760px"`);
+  // PNG originals come back as lossless WebP (a 4 MB PNG stays ~2 MB); ask for a JPEG at quality 85 instead (~0.3 MB).
+  const f = PNG_IDS.has(b.slice(b.lastIndexOf('/') + 1)) ? 'rj-l85' : 'rw';
+  return tag.replace(m[0], ` src="${b}=w1200-${f}" srcset="${b}=w600-${f} 600w, ${b}=w900-${f} 900w, ${b}=w1200-${f} 1200w" sizes="(max-width: 760px) 100vw, 760px"`);
 };
 export const fitImgs = (html) => { let i = 0; return String(html).replace(/<img\b[^>]*>/gi, (tag) => lazyImg(fitOne(tag), i++)); };

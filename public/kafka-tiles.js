@@ -130,8 +130,8 @@
   /* home: a post shows once. The New banner's post is left out of the strips below it; the Most recent and Most read
      strips skip posts already shown in Where to start and Featured, so each block adds something new */
   function homeOnce() {
-    var vip = document.querySelector('.kvip-in'); if (!vip) return;
-    var seen = {}, lists = 0; seen[path(vip.href)] = 1;
+    var vip = document.querySelector('.kvip-in'); if (!vip) return Promise.resolve();
+    var seen = {}, lists = 0, waits = []; seen[path(vip.href)] = 1;
     [].forEach.call(document.querySelectorAll('.kstart3 a.k5, .kstart5 a.k5, #kafka-home .kx-fp a[href]'), function (a) {
       if (!a.offsetParent) return; seen[path(a.href)] = 1; if (a.classList.contains('k5')) lists++;
     });
@@ -140,12 +140,25 @@
       var strip = hd.nextElementSibling; if (!strip || !strip.classList.contains('kxs3')) return;
       var tiles = [].filter.call(strip.children, function (c) { return c.matches('article'); });
       var keep = tiles.filter(function (c) { var a = c.querySelector('a[href*="/20"]'); return !(a && seen[path(a.href)]); });
-      if (keep.length < 6) return; /* never empty a strip */
       /* बासभ 2026-12-09: Most recent and Most read stay true to their names: every post, newest / most read first,
-         even when it is also in the columns above. So nothing is taken out of these two strips any more. */
-      if (/Most recent|Most read/.test(t)) return;
+         even when it is also in the columns above. Only an EN/ने pair shows once there, in its original language
+         (the translation is marked in the tile index). */
+      if (/Most recent|Most read/.test(t)) {
+        waits.push(idx().then(function (I) {
+          var gone = 0;
+          [].forEach.call(strip.children, function (c) {
+            if (!c.matches('article')) return; var a = c.querySelector('a[href*="/20"]'), e = a && (I[path(a.href)] || I[decodeURI(path(a.href))]);
+            if (e && e[6] === 1) { c.remove(); gone++; }
+          });
+          if (gone) relead(strip);
+          if (gone) try { strip.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('resize')); } catch (e) {}
+        }));
+        return;
+      }
+      if (keep.length < 6) return; /* never empty a strip */
       tiles.forEach(function (c) { var a = c.querySelector('a[href*="/20"]'); if (a && seen[path(a.href)]) c.remove(); });
     });
+    return Promise.all(waits);
   }
 
 
@@ -306,11 +319,63 @@
     });
   }
 
+  /* the tile that is first in a home strip after a translation left it may have been drawn small already: give it the
+     big lead look back (unify() never draws the first tile of a strip) */
+  function relead(strip) {
+    var f = strip.querySelector(':scope>article.kx-tile');
+    if (!f || !f.__kuDone || !lead(f)) return;
+    [].forEach.call(f.querySelectorAll(':scope>.ku-in'), function (b) { b.remove(); });
+    f.classList.remove('ku', 'ku-has-a', 'ku-has-n', 'ku-nosub', 'kq-host', 'ku-shelf', 'kq-short'); f.style.removeProperty('--ku-aw');
+    [].forEach.call(f.querySelectorAll(':scope>.kx-pn'), function (o) { o.style.removeProperty('display'); });
+    [].forEach.call(f.querySelectorAll(':scope>.kq-pn'), function (o) { o.remove(); });
+    f.__kuDone = 0; f.__kqTr = 0; f.__ku = null;
+  }
+  /* home Most recent / Most read: the original of an EN/ने pair says a translation is there (a button in the tile's
+     button slot, same look as the EN / ने buttons in the columns above) */
+  var TRSVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h9M8 3v2M5.5 5c.6 3.3 2.7 6.1 6 7.6M10.5 5c-.8 3.9-3.2 6.9-7 8.5"></path><path d="M13 21l4-10 4 10M14.5 17.5h5"></path></svg>';
+  function trMark() {
+    var hs = [].filter.call(document.querySelectorAll('#kafka-home .sec-h'), function (hd) { return /Most recent|Most read/.test(hd.textContent); });
+    if (!hs.length) return;
+    return idx().then(function (I) {
+      hs.forEach(function (hd) {
+        var strip = hd.nextElementSibling; if (!strip || !strip.classList.contains('kxs3')) return;
+        relead(strip);
+        [].forEach.call(strip.children, function (c) {
+          if (c.__kqTr || !c.matches('article')) return;
+          var box = c.matches('.ku') ? c.querySelector(':scope>.ku-in') : lead(c) ? c.querySelector('.kx-meta') : null; if (!box) return;
+          var a = c.querySelector('a[href*="/20"]'), e = a && (I[path(a.href)] || I[decodeURI(path(a.href))]);
+          c.__kqTr = 1; if (!e || e[6] !== 0 || !e[7]) return;
+          var toNe = !NE.test(e[0]), b = document.createElement('span');
+          b.className = 'ktr-b kq-tr'; b.setAttribute('role', 'link'); b.setAttribute('tabindex', '0'); b.setAttribute('data-to', e[7]);
+          var lab = toNe ? 'नेपालीमा पनि पढ्नुहोस्' : 'Also in English';
+          b.title = lab; b.setAttribute('aria-label', lab); b.innerHTML = TRSVG + '<b>' + (toNe ? 'ने' : 'EN') + '</b>';
+          if (!c.matches('.ku')) {
+            b.className = 'kq-tr kq-tr-lead';
+            b.style.cssText = 'display:inline-flex;align-items:center;gap:3px;margin-left:auto;padding:2px 8px;border-radius:999px;border:1px solid rgba(154,107,47,.35);background:rgba(255,255,255,.55);color:#9a6b2f;font:600 10px/1.2 Inter,system-ui,sans-serif;cursor:pointer;position:relative;z-index:2;pointer-events:auto';
+            var sv = b.querySelector('svg'); if (sv) sv.style.cssText = 'width:12px;height:12px;flex:0 0 auto';
+            box.appendChild(b); return;
+          }
+          var A = box.querySelector(':scope>.ku-a'); if (!A) { A = document.createElement('span'); A.className = 'ku-a'; box.appendChild(A); }
+          A.appendChild(b); order(A); c.classList.add('ku-has-a');
+          requestAnimationFrame(function () { c.style.setProperty('--ku-aw', (A.offsetWidth + 16) + 'px'); });
+        });
+      });
+    });
+  }
+  function trGo(ev) {
+    var b = ev.target.closest && ev.target.closest('.kq-tr[data-to]'); if (!b) return;
+    if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault(); ev.stopPropagation(); location.href = b.getAttribute('data-to');
+  }
+  document.addEventListener('click', trGo, true);
+  document.addEventListener('keydown', trGo, true);
+
   function run() {
     shelves();
     try { shelfHover(); } catch (e) {}
-    try { homeOnce(); } catch (e) {}
-    unify().then(extra).then(panels, panels);
+    /* the translations leave the home strips before the tiles are drawn, so the first tile left is drawn as the big one */
+    var once; try { once = homeOnce(); } catch (e) {}
+    Promise.resolve(once).catch(function () {}).then(unify).then(trMark).then(extra).then(panels, panels);
   }
   function extra() {
     var hs = [].filter.call(document.querySelectorAll(EXTRA), function (h) { return !h.__ku && !h.__kuNo; });

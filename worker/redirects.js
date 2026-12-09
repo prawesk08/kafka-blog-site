@@ -112,6 +112,7 @@ const MAP = {
   '/tag/sumer': '/p/sumer.html',
   // WordPress tags Google still crawls that were not in Blogger's table (found in Search Console, Dec 2026)
   '/tag/babylon': '/p/sumer.html',
+  '/tag/epstein-barr-virus': '/p/biology-and-cancer.html',
   '/tag/ur': '/p/sumer.html',
   '/tag/asyria': '/p/sumer.html',
   '/tag/euphretes': '/p/sumer.html',
@@ -190,6 +191,8 @@ const TABLE = new Map(Object.entries(MAP).map(([k, v]) => [norm(k), v]));
 const PATTERNS = [
   [/^\/author\/[^/]+(?:\/page\/\d+)?$/, '/'],
   [/^\/page\/\d+$/, '/'],
+  // WordPress day archives (/2025/10/01/) -> that month's archive
+  [/^\/(\d{4})\/(\d{2})\/\d{2}$/, (m) => `/${m[1]}/${m[2]}/`],
   // any other old WordPress tag or category: the home page, rather than a dead end
   [/^\/(?:tag|category)\/[^/]+(?:\/page\/\d+)?$/, '/'],
   // and their old feeds (/tag/science/feed/): the site's feed
@@ -203,6 +206,6 @@ export function lookup(path) {
   if (mail) { const inner = lookup(mail[1] || '/'); return inner || mail[1] + '/'; }
   const hit = TABLE.get(k);
   if (hit) return hit;
-  for (const [re, to] of PATTERNS) if (re.test(k)) return to;
+  for (const [re, to] of PATTERNS) { const m = k.match(re); if (m) return typeof to === 'function' ? to(m) : to; }
   return null;
 }

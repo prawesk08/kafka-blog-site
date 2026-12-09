@@ -32,29 +32,52 @@ const SCIENCE_EXTRA = new Set(['/2026/09/rosalind-franklin-the-dark-lady-of-dna.
 const has = (p, ...ls) => ls.some((l) => (p.labelNames || []).includes(l));
 const isPoem = (p) => has(p, 'Poetry', 'Nepali Poetry', 'English Poetry');
 
-// First match wins. A post that matches none (letters, stories, essays) stays in the main publication, without a section.
-export const SECTIONS = [
-  { slug: 'cancer', title: 'Cancer', match: (p) => CANCER.has(p.path), lang: 'en', art: null,
-    desc: 'Cancer and the immune system, in Nepali and English: viruses that cause cancer, why elephants rarely get it, and why a cure in mice is not yet a cure in people.' },
-  { slug: 'evolution', title: 'Evolution', match: (p) => EVOLUTION.has(p.path), lang: 'en', art: null,
-    desc: 'Strange lives that explain evolution, in Nepali and English: eels, lobsters, locusts and salamanders, DNA that copies itself, and what cousin marriage does to genes.' },
-  { slug: 'science', title: 'Science', match: (p) => SCIENCE_EXTRA.has(p.path) || has(p, 'Science'), lang: 'en', art: '1zofepyAOc7J4Ix7E-RDmTUku5KK93w6f',
-    desc: 'Science and the people behind it, in Nepali and English: Rosalind Franklin, the Nobel Prize, transplants, and COVID-19.' },
-  { slug: 'history', title: 'History', match: (p) => has(p, 'History'), lang: 'en', art: '1AE5LQFPIDLDleZ49ESSsYJrabgR1Cplr',
-    desc: 'History in Nepali and English: Sumer and the birth of civilization, Roman Britannia, smallpox in Nepal, and the stories of Nepal\'s own past.' },
-  { slug: 'nepali-kavita', title: 'नेपाली कविता', match: (p) => isPoem(p) && p.lang === 'ne', lang: 'ne', art: '12Z1JmwB3w8TlMvgV1skjub7WQCSdba7I',
-    desc: 'बासभका नेपाली कविताहरू, लेखक आफैँले लेखेका र सुनाउन तयार पारिएका।' },
-  { slug: 'english-poems', title: 'English Poems', match: (p) => isPoem(p) && p.lang !== 'ne', lang: 'en', art: '1GArnguqNjLqaCnwqZo-9ARDbeQ1dAA4P',
-    desc: 'Poems in English by बासभ (Basava): love, loss, cities and first snow.' },
+// One section (and one podcast) per topic and language. First match wins; every post lands in exactly one.
+const TOPICS = [
+  { key: 'cancer', match: (p) => CANCER.has(p.path), cat: ['Science', 'Health & Fitness - Medicine'],
+    en: ['Cancer', 'Cancer and the immune system: viruses that cause cancer, why elephants rarely get it, and why a cure in mice is not yet a cure in people.'],
+    ne: ['क्यान्सर', 'क्यान्सर र शरीरको प्रतिरक्षा प्रणाली: क्यान्सर गराउने भाइरस, हात्तीलाई क्यान्सर किन कम लाग्छ, र मुसामा जितिएको क्यान्सर मानिसमा कहिले जितिन्छ।'] },
+  { key: 'evolution', match: (p) => EVOLUTION.has(p.path), cat: ['Science', 'Science - Life Sciences'],
+    en: ['Evolution', 'Strange lives that explain evolution: eels, lobsters, locusts and salamanders, DNA that copies itself, and what cousin marriage does to genes.'],
+    ne: ['जैविक विकास', 'जैविक विकास बुझाउने अनौठा जीवन: बाम माछा, लब्स्टर, सलह र थकथके, आफ्नै प्रतिलिपि बनाउने डीएनए, र मामाचेला फुपूचेला बिहेले जिनमा पार्ने असर।'] },
+  { key: 'science', match: (p) => SCIENCE_EXTRA.has(p.path) || has(p, 'Science'), cat: ['Science', 'Education'],
+    en: ['Science', 'Science and the people behind it: Rosalind Franklin, the Nobel Prize, organ transplants and COVID-19.'],
+    ne: ['विज्ञान', 'विज्ञान र त्यसका पछाडिका मान्छे: रोजालिन्ड फ्र्याङ्कलिन, नोबेल पुरस्कार, अङ्ग प्रत्यारोपण र कोभिड-१९।'] },
+  { key: 'history', match: (p) => has(p, 'History'), cat: ['History', 'Education'],
+    en: ['History', 'History: Sumer and the birth of civilization, Roman Britannia, smallpox in Nepal, and the stories of Nepal\'s own past.'],
+    ne: ['इतिहास', 'इतिहास: सुमेर र सभ्यताको जन्म, रोमन ब्रिटानिया, नेपालमा बिफर, र नेपालकै विगतका कथा।'] },
+  { key: 'poems', match: (p) => isPoem(p), cat: ['Arts', 'Arts - Books'],
+    en: ['English Poems', 'Poems in English by बासभ (Basava): love, loss, cities and first snow.'],
+    ne: ['नेपाली कविता', 'बासभका नेपाली कविताहरू: माया, सहर, देश र सम्झनाका कविता।'] },
+  { key: 'letters', match: () => true, cat: ['Society & Culture', 'Arts'],
+    en: ['Letters & Essays', 'Letters, stories and essays by बासभ (Basava).'],
+    ne: ['चिठी, कथा र निबन्ध', 'बासभका चिठी, कथा र निबन्धहरू।'] },
 ];
-export const sectionOf = (p) => SECTIONS.find((s) => s.match(p)) || null;
+const SLUG = { cancer: ['cancer', 'cancer-ne'], evolution: ['evolution', 'jaivik-vikas'], science: ['science', 'vigyan'], history: ['history', 'itihas'], poems: ['english-poems', 'nepali-kavita'], letters: ['letters-essays', 'chithi-katha-nibandha'] };
+export const SECTIONS = TOPICS.flatMap((t) => ['en', 'ne'].map((lang, i) => ({
+  slug: SLUG[t.key][i], title: t[lang][0], desc: t[lang][1], lang, cat: t.cat, topic: t.key,
+  match: (p) => (p.lang === 'ne' ? 'ne' : 'en') === lang && t.match(p),
+})));
+export const sectionOf = (p) => { const t = TOPICS.find((x) => x.match(p)); const lang = p.lang === 'ne' ? 'ne' : 'en'; return SECTIONS.find((s) => s.topic === t.key && s.lang === lang) || null; };
 
 // Series pages on the blog become Substack tags
 export const SERIES = { 'series-sumer': 'Sumer', 'series-britannia': 'Roman Britannia', 'series-biology': 'Biology and Cancer', 'series-birth-of-civilization': 'Birth of Civilization' };
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const cdata = (s) => '<![CDATA[' + String(s).replace(/]]>/g, ']]]]><![CDATA[>') + ']]>';
-const squareOf = (u) => { const m = String(u || '').match(/googleusercontent\.com\/d\/([^=?#/]+)/); return m ? art(m[1]) : ''; };
+// A square 1400px JPEG of a picture, when the picture's host can crop it (Google Drive ids and Blogger photos);
+// Substack takes the player's background colour from the episode picture, so each episode gets its own.
+const squareOf = (u) => {
+  u = String(u || '');
+  let m = u.match(/googleusercontent\.com\/d\/([^=?#/]+)/);
+  if (m) return art(m[1]);
+  m = u.match(/^(https:\/\/(?:img\.kafka\.blog\/)?blogger\.googleusercontent\.com\/img\/[^=]+?)(?:=[^/]*)?$/);
+  if (m && !/\/s\d+[^/]*\/[^/]+$/.test(m[1])) return m[1] + '=s1400-c';
+  m = u.match(/^(https:\/\/(?:img\.kafka\.blog\/)?blogger\.googleusercontent\.com\/img\/.+\/)(?:s\d+|w\d+[^/]*)(\/[^/]+)$/);
+  if (m) return m[1] + 's1400-c' + m[2];
+  return '';
+};
+const firstSquare = (p) => { for (const mm of String(p.body || '').matchAll(/<img\b[^>]*?\ssrc=["']([^"']+)["']/gi)) { const q = squareOf(mm[1].replace(/&amp;/g, '&')); if (q) return q; } return squareOf(p.tileImage) || squareOf(p.featuredImage); };
 const bytesOf = (f) => +((String(f).match(/[?&]v=(\d+)/) || [])[1] || 0);
 
 export async function buildPodcasts({ posts, out, site, now = Date.now() }) {
@@ -71,7 +94,8 @@ export async function buildPodcasts({ posts, out, site, now = Date.now() }) {
   for (const s of SECTIONS) {
     const list = posts.filter((p) => sectionOf(p) === s && audio[p.path]?.f && Date.parse(p.published) <= cutoff)
       .sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
-    const cover = s.art ? art(s.art) : (squareOf(list.find((p) => squareOf(p.featuredImage))?.featuredImage) || art('1MI5eUhUk92qsXnV71Qraa94USqGbCIu0'));
+    const ARTS = { history: '1AE5LQFPIDLDleZ49ESSsYJrabgR1Cplr', science: '1zofepyAOc7J4Ix7E-RDmTUku5KK93w6f', 'english-poems': '1GArnguqNjLqaCnwqZo-9ARDbeQ1dAA4P', 'nepali-kavita': '12Z1JmwB3w8TlMvgV1skjub7WQCSdba7I', 'letters-essays': '1tVBt8QBha9d9DcZcR9WXMI7gUhROZhTo', 'chithi-katha-nibandha': '1Xm19Es1TgHJ1EsYd181LAQnNWYb4Pv9I', itihas: '1oZeZjEKwKqfCRlS4T8x3KEyYSRXzzTsd' };
+    const cover = ARTS[s.slug] ? art(ARTS[s.slug]) : (squareOf(list.find((p) => squareOf(p.featuredImage))?.featuredImage) || art('1MI5eUhUk92qsXnV71Qraa94USqGbCIu0'));
     const self = `${site}/podcast/${s.slug}.xml`;
     const items = list.map((p) => {
       const a = audio[p.path], ne = p.lang === 'ne';
@@ -80,9 +104,10 @@ export async function buildPodcasts({ posts, out, site, now = Date.now() }) {
         : `<p><em>First published on <a href="${p.href}">kafka.blog</a>.</em></p>`;
       const male = a.m ? (ne ? `<p>पुरुष स्वरमा सुन्नुहोस्: <a href="${AUDIO + a.m}">यहाँ</a></p>` : `<p>Also read in a male voice: <a href="${AUDIO + a.m}">listen</a></p>`) : '';
       const end = ne ? `<p><a href="${p.href}">kafka.blog मा पढ्नुहोस् ›</a></p>` : `<p><a href="${p.href}">Read it on kafka.blog ›</a></p>`;
-      const notes = top + male + cleanBody(p.body, site, parseHTML) + end;
+      // the first paragraph is what Substack shows as a preview, so the kafka.blog lines go at the end
+      const notes = cleanBody(p.body, site, parseHTML) + male + top + end;
       const desc = String(p.description || p.snippets?.short || '').trim();
-      const img = squareOf(p.featuredImage) || cover;
+      const img = firstSquare(p) || cover;
       const tags = (p.labelNames || []).map((l) => SERIES[l]).filter(Boolean);
       return `<item><title>${esc(p.title)}</title><link>${esc(p.href)}</link><guid isPermaLink="false">${esc(p.href)}#audio</guid>`
         + `<pubDate>${new Date(p.published).toUTCString()}</pubDate>`
@@ -90,15 +115,16 @@ export async function buildPodcasts({ posts, out, site, now = Date.now() }) {
         + `<itunes:duration>${Math.round(a.sf || 0)}</itunes:duration><itunes:explicit>false</itunes:explicit><itunes:episodeType>full</itunes:episodeType>`
         + `<itunes:image href="${esc(img)}"/>`
         + tags.map((t) => `<category>${esc(t)}</category>`).join('')
+        + (desc ? `<itunes:subtitle>${esc(desc.length > 255 ? desc.slice(0, 252) + '...' : desc)}</itunes:subtitle>` : '')
         + `<itunes:summary>${cdata(desc)}</itunes:summary><description>${cdata(desc)}</description>`
         + `<content:encoded>${cdata(notes)}</content:encoded></item>`;
     });
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>`
-      + `<title>${esc('बासभका गन्थन: ' + s.title)}</title><link>${site}/</link><atom:link href="${self}" rel="self" type="application/rss+xml"/>`
+      + `<title>${esc(s.title)}</title><link>${site}/</link><atom:link href="${self}" rel="self" type="application/rss+xml"/>`
       + `<language>${s.lang}</language><description>${cdata(s.desc)}</description><itunes:summary>${cdata(s.desc)}</itunes:summary>`
       + `<itunes:author>${esc(OWNER.name)}</itunes:author><itunes:owner><itunes:name>${esc(OWNER.name)}</itunes:name><itunes:email>${OWNER.email}</itunes:email></itunes:owner>`
-      + `<itunes:image href="${esc(cover)}"/><image><url>${esc(cover)}</url><title>${esc('बासभका गन्थन: ' + s.title)}</title><link>${site}/</link></image>`
-      + `<itunes:category text="${s.slug.includes('kavita') || s.slug.includes('poems') ? 'Arts' : s.slug === 'history' ? 'History' : 'Science'}"/>`
+      + `<itunes:image href="${esc(cover)}"/><image><url>${esc(cover)}</url><title>${esc(s.title)}</title><link>${site}/</link></image>`
+      + s.cat.map((c) => { const [a, b] = c.split(' - '); return b ? `<itunes:category text="${esc(a)}"><itunes:category text="${esc(b)}"/></itunes:category>` : `<itunes:category text="${esc(a)}"/>`; }).join('')
       + `<itunes:explicit>false</itunes:explicit><itunes:type>episodic</itunes:type>`
       + items.join('') + `</channel></rss>\n`;
     fs.writeFileSync(path.join(out, 'podcast', s.slug + '.xml'), xml);

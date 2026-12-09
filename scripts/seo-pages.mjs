@@ -109,6 +109,8 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
       if ((p.labelNames || []).includes('Poetry')) {
         const before = h;
         h = h.replace(/ sizes="\(max-width: 760px\) 100vw, 760px"/g, ' sizes="(max-width: 700px) 45vw, 370px"');
+        // and a 400px step, which is what most phones need for a ~185px photo
+        h = h.replace(/ srcset="(https:\/\/img\.kafka\.blog\/[^"=\s]+)=w600-(r[a-z0-9-]+) 600w, /g, (all, b, f) => ` srcset="${b}=w400-${f} 400w, ${b}=w600-${f} 600w, `);
         if (h !== before) n.poemSz = (n.poemSz || 0) + 1;
       }
       // The cover preload in the theme names the full-size original (=w1600: often a multi-MB PNG) while the page shows

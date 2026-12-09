@@ -20,7 +20,7 @@ export const headKey = (html) => {
   const d = html.match(/<meta content="([^"]*)" name="description">/);
   const pi = html.indexOf('<article class="prose');
   // picture sizes are left out: the build changes them after this point (poem photos)
-  const pr = pi > 0 ? html.slice(pi, pi + 1500).replace(/ sizes="[^"]*"/g, '') : '';
+  const pr = pi > 0 ? html.slice(pi, pi + 1500).replace(/ (?:sizes|srcset)="[^"]*"/g, '') : '';
   return { kraw: hd ? hd[1] : null, key: fnv((hd ? hd[1] : '') + '|' + (d ? d[1] : '') + '|' + pr) };
 };
 

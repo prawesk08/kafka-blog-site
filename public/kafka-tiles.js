@@ -150,15 +150,7 @@
             if (!c.matches('article')) return; var a = c.querySelector('a[href*="/20"]'), e = a && (I[path(a.href)] || I[decodeURI(path(a.href))]);
             if (e && e[6] === 1) { c.remove(); gone++; }
           });
-          /* the tile that is first now was drawn small before the strip lost its first tile: give it the big lead look back */
-          var f = strip.querySelector(':scope>article.kx-tile');
-          if (gone && f && f.__kuDone && lead(f)) {
-            [].forEach.call(f.querySelectorAll(':scope>.ku-in'), function (b) { b.remove(); });
-            f.classList.remove('ku', 'ku-has-a', 'ku-has-n', 'ku-nosub'); f.style.removeProperty('--ku-aw');
-            [].forEach.call(f.querySelectorAll(':scope>.kx-pn'), function (o) { o.style.removeProperty('display'); });
-            [].forEach.call(f.querySelectorAll(':scope>.kq-pn'), function (o) { o.remove(); }); f.classList.remove('kq-host', 'ku-shelf', 'kq-short');
-            f.__kuDone = 0; f.__kqTr = 0; f.__ku = null;
-          }
+          if (gone) relead(strip);
           if (gone) try { strip.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('resize')); } catch (e) {}
         }));
         return;
@@ -327,6 +319,17 @@
     });
   }
 
+  /* the tile that is first in a home strip after a translation left it may have been drawn small already: give it the
+     big lead look back (unify() never draws the first tile of a strip) */
+  function relead(strip) {
+    var f = strip.querySelector(':scope>article.kx-tile');
+    if (!f || !f.__kuDone || !lead(f)) return;
+    [].forEach.call(f.querySelectorAll(':scope>.ku-in'), function (b) { b.remove(); });
+    f.classList.remove('ku', 'ku-has-a', 'ku-has-n', 'ku-nosub', 'kq-host', 'ku-shelf', 'kq-short'); f.style.removeProperty('--ku-aw');
+    [].forEach.call(f.querySelectorAll(':scope>.kx-pn'), function (o) { o.style.removeProperty('display'); });
+    [].forEach.call(f.querySelectorAll(':scope>.kq-pn'), function (o) { o.remove(); });
+    f.__kuDone = 0; f.__kqTr = 0; f.__ku = null;
+  }
   /* home Most recent / Most read: the original of an EN/ने pair says a translation is there (a button in the tile's
      button slot, same look as the EN / ने buttons in the columns above) */
   var TRSVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h9M8 3v2M5.5 5c.6 3.3 2.7 6.1 6 7.6M10.5 5c-.8 3.9-3.2 6.9-7 8.5"></path><path d="M13 21l4-10 4 10M14.5 17.5h5"></path></svg>';
@@ -336,6 +339,7 @@
     return idx().then(function (I) {
       hs.forEach(function (hd) {
         var strip = hd.nextElementSibling; if (!strip || !strip.classList.contains('kxs3')) return;
+        relead(strip);
         [].forEach.call(strip.children, function (c) {
           if (c.__kqTr || !c.matches('article')) return;
           var box = c.matches('.ku') ? c.querySelector(':scope>.ku-in') : lead(c) ? c.querySelector('.kx-meta') : null; if (!box) return;

@@ -150,9 +150,10 @@ const MAP = {
   '/category/monologues': '/p/nepali-kavita.html',
   '/category/ramblings': '/p/nepali-kavita.html',
   '/category/ramblings/page/2': '/p/nepali-kavita.html',
-  '/category/english': '/search/label/English',
-  '/category/nepali': '/search/label/Nepali',
-  '/category/articles': '/search/label/Articles',
+  // label pages sit under /search, which robots.txt keeps search engines out of, so these go to the home page instead
+  '/category/english': '/',
+  '/category/nepali': '/',
+  '/category/articles': '/',
   '/author/kafkaintherun': '/',
   '/author/kafkaintherun/page/3': '/',
   '/home': '/',
@@ -174,4 +175,16 @@ const norm = (p) => {
 const TABLE = new Map(Object.entries(MAP).map(([k, v]) => [norm(k), v]));
 
 // path: the already-decoded request path. Returns the new path, or null.
-export function lookup(path) { return TABLE.get(norm(path)) || null; }
+// Patterns the table cannot list one by one: any WordPress author archive (Google still lists /author/naharchowck/)
+// and the numbered home pages /page/2/, /page/3/ ... all go to the home page.
+const PATTERNS = [
+  [/^\/author\/[^/]+(?:\/page\/\d+)?$/, '/'],
+  [/^\/page\/\d+$/, '/'],
+];
+export function lookup(path) {
+  const k = norm(path);
+  const hit = TABLE.get(k);
+  if (hit) return hit;
+  for (const [re, to] of PATTERNS) if (re.test(k)) return to;
+  return null;
+}

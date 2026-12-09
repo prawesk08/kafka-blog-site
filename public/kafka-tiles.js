@@ -151,6 +151,14 @@
             if (!c.matches('article')) return; var a = c.querySelector('a[href*="/20"]'), e = a && (I[path(a.href)] || I[decodeURI(path(a.href))]);
             if (e && e[6] === 1) { c.remove(); gone++; }
           });
+          /* the tile that is first now was drawn small before the strip lost its first tile: give it the big lead look back */
+          var f = strip.querySelector(':scope>article.kx-tile');
+          if (gone && f && f.__kuDone && lead(f)) {
+            [].forEach.call(f.querySelectorAll(':scope>.ku-in'), function (b) { b.remove(); });
+            f.classList.remove('ku', 'ku-has-a', 'ku-has-n', 'ku-nosub'); f.style.removeProperty('--ku-aw');
+            [].forEach.call(f.querySelectorAll(':scope>.kx-pn'), function (o) { o.style.removeProperty('display'); });
+            f.__kuDone = 0; f.__kqTr = 0; f.__ku = null;
+          }
           if (gone) try { strip.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('resize')); } catch (e) {}
         }));
         return;

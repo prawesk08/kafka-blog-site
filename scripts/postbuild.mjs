@@ -210,6 +210,19 @@ if (media.sitemapWritten) {
   }
   w('page-about.json', JSON.stringify(about));
 }
+
+// ---------- small JSON copies of the social feeds for the sidebar box (kafka-social.js) ----------
+// The X and TikTok data live in <pre> blocks on /p/x-feed.html and /p/tiktok-feed.html (whole 130 KB pages).
+// Phones were slow to fetch and parse those, so the box sat on "Loading"; these files are a few KB.
+for (const [page, id, out] of [['p/x-feed.html', 'kxfeed', 'social/x.json'], ['p/tiktok-feed.html', 'kttfeed', 'social/tiktok.json']]) {
+  try {
+    const h = fs.readFileSync(path.join(OUT, page), 'utf8');
+    const m = new RegExp('<pre[^>]*' + id + '[^>]*>([\\s\\S]*?)</pre>').exec(h);
+    if (!m) throw new Error('no ' + id);
+    const txt = m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+    w(out, JSON.stringify(JSON.parse(txt)));
+  } catch (e) { console.warn('social feed ' + out + ': skipped (' + e.message + ')'); }
+}
 console.log('postbuild: feeds, sitemaps, robots.txt, ads.txt written');
 
 // ---------- the list the new admin (/admin/next/) reads; signed-in editors only (see worker/index.js) ----------

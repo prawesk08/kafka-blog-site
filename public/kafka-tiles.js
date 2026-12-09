@@ -338,7 +338,8 @@
   var io = null, near = [], tick = 0;
   function pick() {
     tick = 0; var mid = innerHeight / 2, best = null, bd = 1e9;
-    near.forEach(function (h) { var r = h.getBoundingClientRect(); var d = Math.abs(r.top + r.height / 2 - mid); if (d < bd && r.top < mid + 40 && r.bottom > mid - 40) { bd = d; best = h; } });
+    var wide = innerWidth >= 641;
+    near.forEach(function (h) { if (wide && h.closest('.three')) return; /* footer lists on landscape phones and tablets: no auto panel (three columns side by side looked cluttered) */ var r = h.getBoundingClientRect(); var d = Math.abs(r.top + r.height / 2 - mid); if (d < bd && r.top < mid + 40 && r.bottom > mid - 40) { bd = d; best = h; } });
     [].forEach.call(document.querySelectorAll('.kq-auto'), function (h) { if (h !== best) h.classList.remove('kq-auto'); });
     if (best) best.classList.add('kq-auto');
   }

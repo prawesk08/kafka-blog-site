@@ -29,3 +29,5 @@
 # Podcast feeds, one per Substack section (scripts/substack-podcasts.mjs): for podcast apps, not for search results.
 /podcast/*
   X-Robots-Tag: noindex
+/substack-map.json
+  X-Robots-Tag: noindex

@@ -958,3 +958,9 @@ html body .foot-line a,html body .foot-line .kpod-btn{display:inline-flex!import
   }
   html body .kx-fp .fp-hero>.kx-pn{display:none!important}
 }}
+
+/* 2026-12-09: post title styles, copied from kafka-core.js (k223) so a title written finished at build time
+   (post-heads.mjs) is drawn at its final size before the scripts arrive. Keep in step with kafka-core.js. */
+html body[data-kv="post"] .post-head h1:not(#t1):not(#t2):not(#t3):not(.k-dev){font-family:Fraunces,Georgia,serif!important;font-variation-settings:"opsz" 144!important;font-weight:900!important;letter-spacing:-.025em!important;word-spacing:.06em!important;line-height:1.04!important;font-size:clamp(38px,5.6vw,62px)!important}
+html body[data-kv="post"] .post-head h1:not(#t1):not(#t2):not(#t3) .h1-sub{display:block!important;font-family:Spectral,Martel,Georgia,serif!important;font-variation-settings:normal!important;font-weight:400!important;letter-spacing:0!important;word-spacing:0!important;line-height:1.4!important;font-size:clamp(17px,2.2vw,22px)!important;color:#4a4642!important;margin-top:12px!important}
+html body[data-kv="post"] .post-head .k-kicker:not(#t1):not(#t2):not(#t3){font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7B2D26;margin:0 0 8px}

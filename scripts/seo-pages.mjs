@@ -11,6 +11,7 @@
 //    search results (about 60 characters fit). The home page's share title matches its real title.
 import fs from 'node:fs';
 import path from 'node:path';
+import { bakeHead, allHeads, HEADS_FILE } from './post-heads.mjs';
 
 export const ITEM_RE = /^\/p\/(album|song|book|movie|show|artist|author|director|creator)-/;
 export const NOINDEX = new Set(['/p/x-feed.html', '/p/tiktok-feed.html']);
@@ -101,6 +102,17 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
         n.art++;
       }
       if (!head.includes('name="keywords"') && topics.length) { add += `<meta name="keywords" content="${attr(topics.join(', '))}">`; n.kw++; }
+      h = bakeHead(p.path, h, n); // before anything below changes the start of the text (its fingerprint)
+      // Poems show their picture only as the side photo beside the poem (about 170-370px wide, checked on all 61 poems at
+      // phone, landscape, tablet and desktop widths), never full width, so ask for that size (2026-12-09, PageSpeed
+      // "Improve image delivery": the 1200px picture was fetched for a 326px box). The preload below copies these sizes.
+      if ((p.labelNames || []).includes('Poetry')) {
+        const before = h;
+        h = h.replace(/ sizes="\(max-width: 760px\) 100vw, 760px"/g, ' sizes="(max-width: 700px) 45vw, 370px"');
+        // and a 400px step, which is what most phones need for a ~185px photo
+        h = h.replace(/ srcset="(https:\/\/img\.kafka\.blog\/[^"=\s]+)=w600-(r[a-z0-9-]+) 600w, /g, (all, b, f) => ` srcset="${b}=w400-${f} 400w, ${b}=w600-${f} 600w, `);
+        if (h !== before) n.poemSz = (n.poemSz || 0) + 1;
+      }
       // The cover preload in the theme names the full-size original (=w1600: often a multi-MB PNG) while the page shows
       // the resized copy from its srcset, so the reader downloaded the cover twice. Preload exactly what the <img> uses.
       h = h.replace(/<link as="image" href="(https:\/\/img\.kafka\.blog\/googleusercontent\.com\/d\/[^"=]+)=w\d+" fetchpriority="high" rel="preload">/g, (all, base) => {
@@ -177,6 +189,8 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
     if (add) h = h.slice(0, h.indexOf('</head>')) + add + h.slice(h.indexOf('</head>'));
     if (h !== o) fs.writeFileSync(f, h);
   }
-  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}`);
+  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}, poem photos sized on ${n.poemSz || 0}, finished titles on ${n.headBaked || 0} (${n.headStale || 0} out of date)`);
+  // REKEY=1 npm run build: store fresh fingerprints (only after checking the titles in the file are still right)
+  if (process.env.REKEY) fs.writeFileSync(HEADS_FILE, JSON.stringify(allHeads()).replace(/\},"/g, '},\n"'));
   return n;
 }

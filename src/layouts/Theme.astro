@@ -670,7 +670,7 @@ setTimeout(start,2500)})();
   var inner=document.createElement('div');inner.className='kpl-in';col.appendChild(inner);
   if(img){
    var f=document.createElement('figure');f.className='kpl-photo';
-   var ci=document.createElement('img');ci.alt=img.getAttribute('alt')||'';ci.src=img.currentSrc||img.getAttribute('src');ci.decoding='async';f.appendChild(ci);row.setAttribute('data-kpl-src',img.getAttribute('src'));
+   var ci=document.createElement('img');ci.alt=img.getAttribute('alt')||'';/* 2026-12-09: take the picture's srcset too: a lazy picture that has not loaded yet has no currentSrc, and its plain src is the 1200px file (fetched twice) */if(!img.currentSrc&&img.getAttribute('srcset')){ci.sizes=img.getAttribute('sizes')||'';ci.srcset=img.getAttribute('srcset')}ci.src=img.currentSrc||img.getAttribute('src');ci.decoding='async';f.appendChild(ci);row.setAttribute('data-kpl-src',img.getAttribute('src'));
    if(capT){var fc=document.createElement('figcaption');fc.textContent=capT;if(/[\u0900-\u097F]/.test(fc.textContent))fc.lang='ne';f.appendChild(fc)}
    inner.appendChild(f);
    pr.classList.add('kpl-hasphoto');

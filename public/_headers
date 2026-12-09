@@ -21,3 +21,7 @@
   Cache-Control: public, max-age=604800
 /icon-512.png
   Cache-Control: public, max-age=604800
+
+# Import feed for Substack (scripts/substack-feed.mjs): not linked anywhere, and kept out of search engines.
+/substack-import.xml
+  X-Robots-Tag: noindex

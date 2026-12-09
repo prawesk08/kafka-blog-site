@@ -8,6 +8,7 @@ import { buildAdminIndex } from './admin-index.mjs';
 import { seoPages, itemCover, NOINDEX } from './seo-pages.mjs';
 import { indexNow } from './indexnow.mjs';
 import { seoFixups } from './seo-fixups.mjs';
+import { buildSubstackFeed } from './substack-feed.mjs';
 
 const OUT = 'dist';
 const w = (p, s) => { const f = path.join(OUT, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
@@ -190,6 +191,7 @@ for (const p of [...posts, ...pages]) {
 console.log(`postbuild: ${nLang} Nepali pages marked lang=ne, ${nLd} pages got WebPage JSON-LD`);
 seoPages({ posts, pages, out: OUT, site: SITE, blogTitle: BLOG.title });
 seoFixups({ out: OUT, site: SITE });
+try { await buildSubstackFeed({ posts, out: OUT, site: SITE, title: 'बासभका गन्थन' }); } catch (e) { console.warn('substack-feed: skipped (' + e.message + ')'); }
 
 // ---------- audio and video data: video sitemap for every film, JSON-LD written into the pages ----------
 const media = await buildMediaData({ posts, out: OUT, site: SITE });

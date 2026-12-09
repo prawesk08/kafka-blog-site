@@ -167,6 +167,9 @@ try {
     console.log(`bake-home: welcome ${out.welcome.length} bytes`);
     await ctx.close();
   }
+  // In local mode the page runs at http://127.0.0.1:<port>, and the scripts write some links with location.origin.
+  // Those links must point at the real site, or readers' clicks go to their own computer.
+  if (LOCAL) for (const k of Object.keys(out)) if (typeof out[k] === 'string') out[k] = out[k].split(origin).join(BASE).replace(/http:\/\/127\.0\.0\.1:\d+/g, BASE);
   const file = join(ROOT, 'src/data/baked-home.json');
   let old = null;
   try { old = JSON.parse(await readFile(file, 'utf8')); } catch {}

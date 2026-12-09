@@ -102,6 +102,14 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
         n.art++;
       }
       if (!head.includes('name="keywords"') && topics.length) { add += `<meta name="keywords" content="${attr(topics.join(', '))}">`; n.kw++; }
+      // Poems show their picture only as the side photo beside the poem (about 170-370px wide, checked on all 61 poems at
+      // phone, landscape, tablet and desktop widths), never full width, so ask for that size (2026-12-09, PageSpeed
+      // "Improve image delivery": the 1200px picture was fetched for a 326px box). The preload below copies these sizes.
+      if ((p.labelNames || []).includes('Poetry')) {
+        const before = h;
+        h = h.replace(/ sizes="\(max-width: 760px\) 100vw, 760px"/g, ' sizes="(max-width: 700px) 45vw, 370px"');
+        if (h !== before) n.poemSz = (n.poemSz || 0) + 1;
+      }
       // The cover preload in the theme names the full-size original (=w1600: often a multi-MB PNG) while the page shows
       // the resized copy from its srcset, so the reader downloaded the cover twice. Preload exactly what the <img> uses.
       h = h.replace(/<link as="image" href="(https:\/\/img\.kafka\.blog\/googleusercontent\.com\/d\/[^"=]+)=w\d+" fetchpriority="high" rel="preload">/g, (all, base) => {
@@ -179,6 +187,6 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
     if (isPost) h = bakeHead(p.path, h, n);
     if (h !== o) fs.writeFileSync(f, h);
   }
-  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}, finished titles on ${n.headBaked || 0} (${n.headStale || 0} out of date)`);
+  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}, poem photos sized on ${n.poemSz || 0}, finished titles on ${n.headBaked || 0} (${n.headStale || 0} out of date)`);
   return n;
 }

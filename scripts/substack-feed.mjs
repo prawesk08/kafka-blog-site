@@ -24,6 +24,26 @@ const ON_SUBSTACK = new Set([
   '/2025/07/between-two-rivers-how-rain-rock-and-myth-gave-birth-to-civilization.html',
 ]);
 
+const AUDIO = 'https://audio.kafka.blog/';
+const NE_DIGITS = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);
+
+// The narrations (audio.kafka.blog/manifest.json, the same list the site's Listen button reads): a line with both voices.
+async function audioManifest() {
+  try {
+    const r = await fetch(AUDIO + 'manifest.json', { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } catch (e) { console.warn('substack-feed: no narrations (' + e.message + ')'); return {}; }
+}
+function listenLine(a, ne) {
+  if (!a || !(a.f || a.m)) return '';
+  const min = Math.max(1, Math.round((a.sf || a.sm || 0) / 60));
+  const v = [];
+  if (a.f) v.push(`<a href="${AUDIO + a.f}">${ne ? 'महिला स्वर' : 'female voice'}</a>`);
+  if (a.m) v.push(`<a href="${AUDIO + a.m}">${ne ? 'पुरुष स्वर' : 'male voice'}</a>`);
+  return ne ? `<p>सुन्नुहोस् (${NE_DIGITS(min)} मिनेट): ${v.join(' · ')}</p>` : `<p>Listen (${min} min): ${v.join(' · ')}</p>`;
+}
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const cdata = (s) => '<![CDATA[' + String(s).replace(/]]>/g, ']]]]><![CDATA[>') + ']]>';
 
@@ -89,6 +109,7 @@ const DELAY_DAYS = 7;
 // linkedom is loaded here, not at the top, so the site still builds if it is ever missing
 export async function buildSubstackFeed({ posts, out, site, title, now = Date.now() }) {
   const { parseHTML } = await import('linkedom');
+  const audio = await audioManifest();
   const cutoff = now - DELAY_DAYS * 864e5;
   const list = posts.filter((p) => !ON_SUBSTACK.has(p.path) && Date.parse(p.published) <= cutoff).slice().sort((a, b) => Date.parse(a.published) - Date.parse(b.published));
   const items = list.map((p) => {
@@ -99,7 +120,7 @@ export async function buildSubstackFeed({ posts, out, site, title, now = Date.no
     const end = ne
       ? `<p><a href="${p.href}">kafka.blog मा पढ्नुहोस् वा सुन्नुहोस् ›</a></p>`
       : `<p><a href="${p.href}">Read or listen on kafka.blog ›</a></p>`;
-    const body = top + cleanBody(p.body, site, parseHTML) + end;
+    const body = top + listenLine(audio[p.path], ne) + cleanBody(p.body, site, parseHTML) + end;
     const desc = String(p.description || p.snippets?.short || '').trim();
     return `<item><title>${esc(p.title)}</title><link>${esc(p.href)}</link><guid isPermaLink="true">${esc(p.href)}</guid>`
       + `<pubDate>${new Date(p.published).toUTCString()}</pubDate><dc:creator>बासभ</dc:creator>`

@@ -19,16 +19,20 @@ export const headKey = (html) => {
   const hd = html.match(/<header class="post-head"[^>]*>[\s\S]*?<h1>([\s\S]*?)<\/h1>/);
   const d = html.match(/<meta content="([^"]*)" name="description">/);
   const pi = html.indexOf('<article class="prose');
-  const pr = pi > 0 ? html.slice(pi, pi + 1500) : '';
+  // picture sizes are left out: the build changes them after this point (poem photos)
+  const pr = pi > 0 ? html.slice(pi, pi + 1500).replace(/ sizes="[^"]*"/g, '') : '';
   return { kraw: hd ? hd[1] : null, key: fnv((hd ? hd[1] : '') + '|' + (d ? d[1] : '') + '|' + pr) };
 };
 
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
+export const HEADS_FILE = new URL('../src/data/post-heads.json', import.meta.url);
+export const allHeads = () => HEADS;
 export function bakeHead(path, html, n) {
   const e = HEADS[path];
   if (!e) return html;
   const k = headKey(html);
+  if (process.env.REKEY) { e.key = k.key; n.rekey = (n.rekey || 0) + 1; }
   if (k.kraw == null || k.key !== e.key) { n.headStale = (n.headStale || 0) + 1; return html; }
   const m = html.match(/(<header class="post-head)("[^>]*>[\s\S]*?)<h1>[\s\S]*?<\/h1>/);
   if (!m || !/^<h1[\s>]/.test(e.h1)) return html;

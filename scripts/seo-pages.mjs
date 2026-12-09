@@ -11,7 +11,7 @@
 //    search results (about 60 characters fit). The home page's share title matches its real title.
 import fs from 'node:fs';
 import path from 'node:path';
-import { bakeHead } from './post-heads.mjs';
+import { bakeHead, allHeads, HEADS_FILE } from './post-heads.mjs';
 
 export const ITEM_RE = /^\/p\/(album|song|book|movie|show|artist|author|director|creator)-/;
 export const NOINDEX = new Set(['/p/x-feed.html', '/p/tiktok-feed.html']);
@@ -188,5 +188,7 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
     if (h !== o) fs.writeFileSync(f, h);
   }
   console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}, poem photos sized on ${n.poemSz || 0}, finished titles on ${n.headBaked || 0} (${n.headStale || 0} out of date)`);
+  // REKEY=1 npm run build: store fresh fingerprints (only after checking the titles in the file are still right)
+  if (process.env.REKEY) fs.writeFileSync(HEADS_FILE, JSON.stringify(allHeads()).replace(/\},"/g, '},\n"'));
   return n;
 }

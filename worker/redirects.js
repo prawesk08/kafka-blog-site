@@ -110,6 +110,16 @@ const MAP = {
   '/tag/history': '/p/history.html',
   '/tag/human-history': '/p/history.html',
   '/tag/sumer': '/p/sumer.html',
+  // WordPress tags Google still crawls that were not in Blogger's table (found in Search Console, Dec 2026)
+  '/tag/babylon': '/p/sumer.html',
+  '/tag/ur': '/p/sumer.html',
+  '/tag/asyria': '/p/sumer.html',
+  '/tag/euphretes': '/p/sumer.html',
+  '/tag/neolithic-revolution': '/p/history.html',
+  '/tag/milena': '/p/letters.html',
+  '/tag/nepali': '/p/nepali-kavita.html',
+  '/tag/poets': '/p/nepali-kavita.html',
+  '/tag/rothko': '/p/nepali-kavita.html',
   '/tag/uruk': '/p/sumer.html',
   '/tag/akkad': '/p/sumer.html',
   '/tag/mesopotamia': '/p/sumer.html',
@@ -180,9 +190,17 @@ const TABLE = new Map(Object.entries(MAP).map(([k, v]) => [norm(k), v]));
 const PATTERNS = [
   [/^\/author\/[^/]+(?:\/page\/\d+)?$/, '/'],
   [/^\/page\/\d+$/, '/'],
+  // any other old WordPress tag or category: the home page, rather than a dead end
+  [/^\/(?:tag|category)\/[^/]+(?:\/page\/\d+)?$/, '/'],
+  // and their old feeds (/tag/science/feed/): the site's feed
+  [/^\/(?:tag|category)\/[^/]+\/feed$/, '/feeds/posts/default?alt=rss'],
 ];
 export function lookup(path) {
-  const k = norm(path);
+  let k = norm(path);
+  // old WordPress links with an e-mail address stuck on the end (/tag/science/name@example.com): look up the address
+  // without it, and if that is a real page the Worker serves, send it there
+  const mail = k.match(/^(.*)\/[^/@]+@[^/]+$/);
+  if (mail) { const inner = lookup(mail[1] || '/'); return inner || mail[1] + '/'; }
   const hit = TABLE.get(k);
   if (hit) return hit;
   for (const [re, to] of PATTERNS) if (re.test(k)) return to;

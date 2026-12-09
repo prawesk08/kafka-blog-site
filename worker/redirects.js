@@ -192,6 +192,8 @@ const PATTERNS = [
   [/^\/page\/\d+$/, '/'],
   // any other old WordPress tag or category: the home page, rather than a dead end
   [/^\/(?:tag|category)\/[^/]+(?:\/page\/\d+)?$/, '/'],
+  // and their old feeds (/tag/science/feed/): the site's feed
+  [/^\/(?:tag|category)\/[^/]+\/feed$/, '/feeds/posts/default?alt=rss'],
 ];
 export function lookup(path) {
   let k = norm(path);

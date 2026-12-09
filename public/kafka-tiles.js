@@ -317,11 +317,44 @@
     });
   }
 
+  /* home Most recent / Most read: the original of an EN/ने pair says a translation is there (a button in the tile's
+     button slot, same look as the EN / ने buttons in the columns above) */
+  var TRSVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h9M8 3v2M5.5 5c.6 3.3 2.7 6.1 6 7.6M10.5 5c-.8 3.9-3.2 6.9-7 8.5"></path><path d="M13 21l4-10 4 10M14.5 17.5h5"></path></svg>';
+  function trMark() {
+    var hs = [].filter.call(document.querySelectorAll('#kafka-home .sec-h'), function (hd) { return /Most recent|Most read/.test(hd.textContent); });
+    if (!hs.length) return;
+    return idx().then(function (I) {
+      hs.forEach(function (hd) {
+        var strip = hd.nextElementSibling; if (!strip || !strip.classList.contains('kxs3')) return;
+        [].forEach.call(strip.children, function (c) {
+          if (!c.matches('article.ku') || c.__kqTr) return;
+          var box = c.querySelector(':scope>.ku-in'); if (!box) return;
+          var a = c.querySelector('a[href*="/20"]'), e = a && (I[path(a.href)] || I[decodeURI(path(a.href))]);
+          c.__kqTr = 1; if (!e || e[6] !== 0 || !e[7]) return;
+          var toNe = !NE.test(e[0]), b = document.createElement('span');
+          b.className = 'ktr-b kq-tr'; b.setAttribute('role', 'link'); b.setAttribute('tabindex', '0'); b.setAttribute('data-to', e[7]);
+          var lab = toNe ? 'नेपालीमा पनि पढ्नुहोस्' : 'Also in English';
+          b.title = lab; b.setAttribute('aria-label', lab); b.innerHTML = TRSVG + '<b>' + (toNe ? 'ने' : 'EN') + '</b>';
+          var A = box.querySelector(':scope>.ku-a'); if (!A) { A = document.createElement('span'); A.className = 'ku-a'; box.appendChild(A); }
+          A.appendChild(b); order(A); c.classList.add('ku-has-a');
+          requestAnimationFrame(function () { c.style.setProperty('--ku-aw', (A.offsetWidth + 16) + 'px'); });
+        });
+      });
+    });
+  }
+  function trGo(ev) {
+    var b = ev.target.closest && ev.target.closest('.kq-tr[data-to]'); if (!b) return;
+    if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault(); ev.stopPropagation(); location.href = b.getAttribute('data-to');
+  }
+  document.addEventListener('click', trGo, true);
+  document.addEventListener('keydown', trGo, true);
+
   function run() {
     shelves();
     try { shelfHover(); } catch (e) {}
     try { homeOnce(); } catch (e) {}
-    unify().then(extra).then(panels, panels);
+    unify().then(trMark).then(extra).then(panels, panels);
   }
   function extra() {
     var hs = [].filter.call(document.querySelectorAll(EXTRA), function (h) { return !h.__ku && !h.__kuNo; });

@@ -162,7 +162,9 @@ w('ads.txt', 'google.com, pub-9227280103943233, DIRECT, f08c47fec0942fa0\n');
     for (const [l, g] of Object.entries(by)) { const en = g.filter((p) => !isNe(p)), ne = g.filter(isNe); if (en.length !== 1 || ne.length !== 1) continue;
       const tE = plainText(String(en[0].body || '')), tN = plainText(String(ne[0].body || ''));
       const neFirst = TR_EN.test(tE) || FIRST_NE.test(tN) ? true : Date.parse(ne[0].published) < Date.parse(en[0].published);
-      const tr = neFirst ? en[0] : ne[0], e = ti[new URL(tr.href).pathname]; if (e) e[6] = 1;
+      const tr = neFirst ? en[0] : ne[0], og = neFirst ? ne[0] : en[0], pT = new URL(tr.href).pathname, pO = new URL(og.href).pathname;
+      if (ti[pT]) { ti[pT][6] = 1; ti[pT][7] = pO; }
+      if (ti[pO]) { ti[pO][6] = 0; ti[pO][7] = pT; } /* 8th field: the other-language post */
       console.log(`pairs: ${l} original ${neFirst ? 'ne' : 'en'} (${new URL((neFirst ? ne : en)[0].href).pathname})`); } }
   w('tile-index.json', JSON.stringify(ti)); }
 // Shelf tiles (Movies/Books/Songs/Series) show a few facts from each item page on desktop: key facts, genre pills and the first tidbit.

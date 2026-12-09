@@ -226,6 +226,9 @@
         if (!e) { h.classList.add('ku-skip'); return; }
         var tt = split(e[0]), sub = e[1] || tt[1] || firstLine(e[5]);
         if (tt[1] && e[1] && tt[1] !== e[1]) sub = tt[1];
+        /* Poems page: poems have no subtitle of their own, so the borrowed line is an excerpt or the signing note; show none
+           (a title written as "Title: rest" still keeps its second half) */
+        var pl = h.parentElement; if (pl && /\bPoetry\b/.test(pl.getAttribute('data-auto') || '')) sub = tt[1] || '';
         var ne = NE.test(e[0]);
         h.__ku = { href: new URL(href, location.href).href, t: e[0], d: e[5], img: e[4] };
         var n = numOf(h);

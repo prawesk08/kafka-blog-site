@@ -88,6 +88,10 @@
     var h2 = li.querySelector(':scope>h2'); if (!h2) return;
     var a = h2.querySelector('a[href]'), s = a && SB[path(a.href)];
     var sub = li.querySelector(':scope>p.kt-sub:not(.kq-hide)');
+    /* poem lists (Poems page): no excerpt line under the title. Poems have no real subtitle, so the line would only be
+       the poem's opening lines or its signing note (place, date) */
+    var ol = li.parentElement;
+    if (ol && /\bPoetry\b/.test(ol.getAttribute('data-auto') || '')) s = '';
     /* a row whose only line under the title is the description standing in for the subtitle: show the real subtitle instead */
     if (s && (!sub || sub.classList.contains('kt-dek')) && !li.querySelector(':scope>p.kq-sub')) {
       var n = document.createElement('p'); n.className = 'kt-sub kq-sub'; if (NE.test(s)) { n.setAttribute('lang', 'ne'); n.classList.add('kt-ne'); } n.textContent = s;
@@ -222,6 +226,9 @@
         if (!e) { h.classList.add('ku-skip'); return; }
         var tt = split(e[0]), sub = e[1] || tt[1] || firstLine(e[5]);
         if (tt[1] && e[1] && tt[1] !== e[1]) sub = tt[1];
+        /* Poems page: poems have no subtitle of their own, so the borrowed line is an excerpt or the signing note; show none
+           (a title written as "Title: rest" still keeps its second half) */
+        var pl = h.parentElement; if (pl && /\bPoetry\b/.test(pl.getAttribute('data-auto') || '')) sub = tt[1] || '';
         var ne = NE.test(e[0]);
         h.__ku = { href: new URL(href, location.href).href, t: e[0], d: e[5], img: e[4] };
         var n = numOf(h);

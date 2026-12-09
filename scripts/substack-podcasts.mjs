@@ -65,7 +65,19 @@ export const SERIES = { 'series-sumer': 'Sumer', 'series-britannia': 'Roman Brit
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const cdata = (s) => '<![CDATA[' + String(s).replace(/]]>/g, ']]]]><![CDATA[>') + ']]>';
-const squareOf = (u) => { const m = String(u || '').match(/googleusercontent\.com\/d\/([^=?#/]+)/); return m ? art(m[1]) : ''; };
+// A square 1400px JPEG of a picture, when the picture's host can crop it (Google Drive ids and Blogger photos);
+// Substack takes the player's background colour from the episode picture, so each episode gets its own.
+const squareOf = (u) => {
+  u = String(u || '');
+  let m = u.match(/googleusercontent\.com\/d\/([^=?#/]+)/);
+  if (m) return art(m[1]);
+  m = u.match(/^(https:\/\/(?:img\.kafka\.blog\/)?blogger\.googleusercontent\.com\/img\/[^=]+?)(?:=[^/]*)?$/);
+  if (m && !/\/s\d+[^/]*\/[^/]+$/.test(m[1])) return m[1] + '=s1400-c';
+  m = u.match(/^(https:\/\/(?:img\.kafka\.blog\/)?blogger\.googleusercontent\.com\/img\/.+\/)(?:s\d+|w\d+[^/]*)(\/[^/]+)$/);
+  if (m) return m[1] + 's1400-c' + m[2];
+  return '';
+};
+const firstSquare = (p) => { for (const mm of String(p.body || '').matchAll(/<img\b[^>]*?\ssrc=["']([^"']+)["']/gi)) { const q = squareOf(mm[1].replace(/&amp;/g, '&')); if (q) return q; } return squareOf(p.tileImage) || squareOf(p.featuredImage); };
 const bytesOf = (f) => +((String(f).match(/[?&]v=(\d+)/) || [])[1] || 0);
 
 export async function buildPodcasts({ posts, out, site, now = Date.now() }) {
@@ -95,7 +107,7 @@ export async function buildPodcasts({ posts, out, site, now = Date.now() }) {
       // the first paragraph is what Substack shows as a preview, so the kafka.blog lines go at the end
       const notes = cleanBody(p.body, site, parseHTML) + male + top + end;
       const desc = String(p.description || p.snippets?.short || '').trim();
-      const img = squareOf(p.featuredImage) || cover;
+      const img = firstSquare(p) || cover;
       const tags = (p.labelNames || []).map((l) => SERIES[l]).filter(Boolean);
       return `<item><title>${esc(p.title)}</title><link>${esc(p.href)}</link><guid isPermaLink="false">${esc(p.href)}#audio</guid>`
         + `<pubDate>${new Date(p.published).toUTCString()}</pubDate>`

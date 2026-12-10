@@ -19,8 +19,8 @@ export const headKey = (html) => {
   const hd = html.match(/<header class="post-head"[^>]*>[\s\S]*?<h1>([\s\S]*?)<\/h1>/);
   const d = html.match(/<meta content="([^"]*)" name="description">/);
   const pi = html.indexOf('<article class="prose');
-  // picture sizes are left out: the build changes them after this point (poem photos)
-  const pr = pi > 0 ? html.slice(pi, pi + 1500).replace(/ (?:sizes|srcset)="[^"]*"/g, '') : '';
+  // picture sizes and srcsets are taken out BEFORE cutting to 1500 characters: the build changes them after this point (poem photos)
+  const pr = pi > 0 ? html.slice(pi, pi + 4000).replace(/ (?:sizes|srcset)="[^"]*"/g, '').slice(0, 1500) : '';
   return { kraw: hd ? hd[1] : null, key: fnv((hd ? hd[1] : '') + '|' + (d ? d[1] : '') + '|' + pr) };
 };
 

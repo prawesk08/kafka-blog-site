@@ -2,8 +2,11 @@
 // Home page "Newest" block: the most recent post, rendered at build time so it shows at first paint (no layout shift).
 // Sits between the hero and the Where to start block. Styles: public/kafka-home-fix.css (.kvip).
 import { posts, plainText } from '../lib/site.js';
+import { translations } from '../lib/pairs.js';
 
-const p = posts[0];
+/* the newest post, but never the translation of an EN/ने pair: the original shows, with a button to the translation */
+const TR = translations(posts);
+const p = posts.find((x) => !TR.has(x)) || posts[0];
 const ne = p.lang === 'ne';
 const words = plainText(p.body).split(/\s+/).filter(Boolean).length;
 const mins = Math.max(1, Math.round(words / (ne ? 160 : 220)));

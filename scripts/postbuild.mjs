@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { posts, pages, SITE, BLOG, allLabels, plainText } from '../src/lib/site.js';
 import { buildMediaData } from './media-data.mjs';
+import { pairRoles } from '../src/lib/pairs.js';
 import { buildAdminIndex } from './admin-index.mjs';
 import { seoPages, itemCover, NOINDEX } from './seo-pages.mjs';
 import { indexNow } from './indexnow.mjs';
@@ -155,17 +156,11 @@ w('ads.txt', 'google.com, pub-9227280103943233, DIRECT, f08c47fec0942fa0\n');
   /* EN/ने pairs: the translation gets a 7th field (1), so lists that should show only the original can leave it out.
      The original is the Nepali one when the English post says it is the author's translation (or the Nepali one says
      where it was first published); otherwise the one published first. */
-  { const by = {}; for (const p of posts) for (const l of p.labelNames || []) if (/^pair-/.test(l)) (by[l] = by[l] || []).push(p);
-    const isNe = (p) => p.lang === 'ne' || (p.labelNames || []).includes('lang-ne');
-    const TR_EN = /own English translation|Translated into English|English translation by the author|Originally published in Nepali|first published in Nepali/i;
-    const FIRST_NE = /पहिलो पटक[^।]{0,120}प्रकाशित/;
-    for (const [l, g] of Object.entries(by)) { const en = g.filter((p) => !isNe(p)), ne = g.filter(isNe); if (en.length !== 1 || ne.length !== 1) continue;
-      const tE = plainText(String(en[0].body || '')), tN = plainText(String(ne[0].body || ''));
-      const neFirst = TR_EN.test(tE) || FIRST_NE.test(tN) ? true : Date.parse(ne[0].published) < Date.parse(en[0].published);
-      const tr = neFirst ? en[0] : ne[0], og = neFirst ? ne[0] : en[0], pT = new URL(tr.href).pathname, pO = new URL(og.href).pathname;
-      if (ti[pT]) { ti[pT][6] = 1; ti[pT][7] = pO; }
-      if (ti[pO]) { ti[pO][6] = 0; ti[pO][7] = pT; } /* 8th field: the other-language post */
-      console.log(`pairs: ${l} original ${neFirst ? 'ne' : 'en'} (${new URL((neFirst ? ne : en)[0].href).pathname})`); } }
+  for (const [l, r] of Object.entries(pairRoles(posts))) {
+    const pT = new URL(r.translation.href).pathname, pO = new URL(r.original.href).pathname;
+    if (ti[pT]) { ti[pT][6] = 1; ti[pT][7] = pO; }
+    if (ti[pO]) { ti[pO][6] = 0; ti[pO][7] = pT; } /* 8th field: the other-language post */
+    console.log(`pairs: ${l} original ${r.original.lang === 'ne' || (r.original.labelNames || []).includes('lang-ne') ? 'ne' : 'en'} (${pO})`); }
   w('tile-index.json', JSON.stringify(ti)); }
 // Shelf tiles (Movies/Books/Songs/Series) show a few facts from each item page on desktop: key facts, genre pills and the first tidbit.
 { const facts = {}; const txt = (h) => plainText(String(h)).replace(/\s+/g, ' ').trim();

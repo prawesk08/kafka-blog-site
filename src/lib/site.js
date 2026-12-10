@@ -73,6 +73,7 @@ const mk = (p) => {
     tileImage: tileImage(p.body),
     description: p.description || '',
     seoTitle: p.seoTitle || '', keywords: p.keywords || '', social: p.social || '',
+    noindex: Boolean(p.noindex),
     comments: p.comments || [],
     lang: (p.labels || []).includes('lang-ne') ? 'ne' : 'en',
   };

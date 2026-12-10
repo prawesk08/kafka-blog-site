@@ -54,6 +54,7 @@ const load = (dir, type) => walk(dir).filter((f) => /\.(html|md)$/.test(f)).map(
     id: String(fm.blogger_id || numId(p)), type, status: 'LIVE', title: String(fm.title ?? ''), path: p,
     published: iso(fm.date), updated: iso(fm.updated || fm.date), description: fm.description || fm.synopsis || '',
     seoTitle: fm.seo_title || '', keywords: [].concat(fm.keywords || []).join(', '), social: fm.social || '',
+    noindex: Boolean(fm.noindex),
     labels, location: fm.location || '', body: html, comments: comments[p] || undefined,
   };
 }).filter(Boolean);

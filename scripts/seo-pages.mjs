@@ -140,7 +140,7 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
       const t = (head.match(/<title>([^<]*)<\/title>/) || [])[1];
       if (t) h = h.replace(/<meta content="[^"]*" property="og:title">/, `<meta content="${attr(unattr(t))}" property="og:title">`).replace(/<meta content="[^"]*" name="twitter:title">/, `<meta content="${attr(unattr(t))}" name="twitter:title">`);
     }
-    if (NOINDEX.has(p.path) && !head.includes('name="robots"')) { add += '<meta content="noindex, follow" name="robots">'; n.noindex++; }
+    if ((NOINDEX.has(p.path) || p.noindex) && !head.includes('name="robots"')) { add += '<meta content="noindex, follow" name="robots">'; n.noindex++; }
 
     if (isItem) {
       // cover first: preload it, drop lazy loading, reserve its box (CSS shows it at 104-168px square)

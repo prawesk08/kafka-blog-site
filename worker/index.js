@@ -34,10 +34,14 @@ const worker = {
   },
   async handle(request, env, ctx) {
     const url = new URL(request.url);
-    // after the move: kafka.blog -> www.kafka.blog, like Blogger did
-    if (url.hostname === 'kafka.blog') { url.hostname = 'www.kafka.blog'; return Response.redirect(url.toString(), 301); }
     let path, m0;
     try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
+    // Resolve legacy WordPress/Blogger redirects before the apex->www redirect so URLs like
+    // https://kafka.blog/2025/10/11/lettertome/ 301-redirect in a single hop to https://www.kafka.blog/...
+    const moved = await legacyRedirect(path, env, url);
+    if (moved) return moved;
+    // after the move: kafka.blog -> www.kafka.blog, like Blogger did
+    if (url.hostname === 'kafka.blog') { url.hostname = 'www.kafka.blog'; return Response.redirect(url.toString(), 301); }
     const q = url.searchParams;
     const asset = (p, status) => serve(env, url, p, status);
 
@@ -91,29 +95,43 @@ const worker = {
       }
       return list(env, url, { shell: '/_list.html', filter: () => true, per: +(q.get('max-results') || 10), q, base: `${SITE}/search` });
     }
-    // old WordPress extras on a post address (/2025/03/25/slug/comment-page-1/, /amp/, /feed/, /embed/, /trackback/)
-    // -> treat as the plain post address, so they 301 to the post instead of 404ing
-    if ((m = path.match(/^(\/\d{4}\/\d{2}\/\d{2}\/[^/]+)\/(?:comment-page-\d+|amp|feed|embed|trackback)\/?$/))) path = m[1] + '/';
-    // old WordPress / Blogger addresses that changed (table in redirects.js, copied from Blogger's 310 redirects)
-    const moved = lookup(path);
-    if (moved) return Response.redirect(SITE + moved, 301);
-    // Blogger mobile/legacy variants of a real page, e.g. /p/books.html/ or /2025/05/manusi.html/
-    if (path.endsWith('.html/')) return Response.redirect(SITE + path.slice(0, -1), 301);
-    // old WordPress permalinks (/2023/02/15/slug/) -> the Blogger post with that slug, when we know it
-    if ((m = path.match(/^\/\d{4}\/\d{2}\/\d{2}\/([^/]+)\/?$/))) {
-      const idx = await index(env, url);
-      const hit = idx.find((p) => p.u.endsWith('/' + m[1] + '.html'));
-      if (hit) return Response.redirect(hit.u, 301);
-    }
-    // a post or page address typed or shared without its .html ending (/2025/05/manusi, /p/books/) -> the real page
-    if ((m = path.match(/^(\/(?:\d{4}\/\d{2}|p)\/[^/.]+)\/?$/))) {
-      const r = await env.ASSETS.fetch(new URL(encodeURI(m[1] + '.html'), url));
-      if (r.status === 200) return Response.redirect(SITE + encodeURI(m[1]) + '.html' + url.search, 301);
-    }
     return asset('/404.html', 404);
   },
 };
 export default worker;
+
+async function legacyRedirect(path, env, url) {
+  let m;
+  // old WordPress extras on a post address (/2025/03/25/slug/comment-page-1/, /amp/, /feed/, /embed/, /trackback/)
+  // -> treat as the plain post address, so they 301 to the post instead of 404ing
+  if ((m = path.match(/^(\/\d{4}\/\d{2}\/\d{2}\/[^/]+)\/(?:comment-page-\d+|amp|feed|embed|trackback)\/?$/i))) path = m[1] + '/';
+  // old WordPress / Blogger addresses that changed (table in redirects.js, copied from Blogger's 310 redirects)
+  const moved = lookup(path);
+  if (moved) return Response.redirect(SITE + moved, 301);
+  // Blogger mobile/legacy variants of a real page, e.g. /p/books.html/ or /2025/05/manusi.html/
+  if (path.endsWith('.html/')) return Response.redirect(SITE + encodeURI(path.slice(0, -1)), 301);
+  // old WordPress permalinks (/2023/02/15/slug/) -> the canonical post with that slug, in a single hop
+  if ((m = path.match(/^\/\d{4}\/\d{2}\/\d{2}\/([^/]+)\/?$/))) {
+    const idx = await index(env, url);
+    const target = '/' + m[1].toLowerCase() + '.html';
+    const hit = idx.find((p) => p.u.toLowerCase().endsWith(target));
+    if (hit) return Response.redirect(hit.u, 301);
+  }
+  // a post or page address typed or shared without its .html ending (/2025/05/manusi, /p/books/) -> the real page
+  if ((m = path.match(/^(\/(?:\d{4}\/\d{2}|p)\/[^/.]+)\/?$/))) {
+    const r = await env.ASSETS.fetch(new URL(encodeURI(m[1] + '.html'), SITE));
+    if (r.status === 200) return Response.redirect(SITE + encodeURI(m[1]) + '.html' + url.search, 301);
+  }
+  // legacy WordPress taxonomy, author, and pagination paths not explicitly listed in redirects.js -> 301
+  if ((m = path.match(/^(\/(?:tag|category|author)\/[^/]+)(?:\/(?:page\/\d+|feed|amp))?\/?$/i))) {
+    const baseMoved = lookup(m[1]);
+    return Response.redirect(SITE + (baseMoved || '/'), 301);
+  }
+  if (/^\/(?:tag|category|author)(?:\/.*)?$/i.test(path) || /^\/page\/\d+\/?$/i.test(path)) {
+    return Response.redirect(SITE + '/', 301);
+  }
+  return null;
+}
 
 async function serve(env, url, p, status) {
   const r = await env.ASSETS.fetch(new URL(encodeURI(p), url));
@@ -124,7 +142,7 @@ async function serve(env, url, p, status) {
 
 let IDX = null;
 async function index(env, url) {
-  if (!IDX) IDX = await (await env.ASSETS.fetch(new URL('/_kidx.json', url))).json();
+  if (!IDX) IDX = await (await env.ASSETS.fetch(new URL('/_kidx.json', SITE))).json();
   return IDX;
 }
 

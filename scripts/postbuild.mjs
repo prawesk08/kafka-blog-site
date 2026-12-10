@@ -140,9 +140,9 @@ w('sitemap.xml', `<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://ww
 // Pages sitemap: home, section pages and every item page (album, song, book, movie, show) with its cover image.
 // Data-only pages (x-feed) stay out.
 const pageImg = (p) => { const c = itemCover(p.body); const u = c ? c.src : p.featuredImage; return u && /^https?:\/\//.test(u) ? u : ''; };
-const sitePages = pages.filter((p) => !NOINDEX.has(p.path));
+const sitePages = pages.filter((p) => !NOINDEX.has(p.path) && !p.noindex);
 w('sitemap-pages.xml', `<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9' xmlns:image='http://www.google.com/schemas/sitemap-image/1.1'><url><loc>${SITE}/</loc><lastmod>${new Date(Math.max(...posts.map((p) => Date.parse(p.updated)))).toISOString()}</lastmod></url>${sitePages.map((p) => `<url><loc>${p.href}</loc><lastmod>${new Date(p.updated).toISOString()}</lastmod>${pageImg(p) ? `<image:image><image:loc>${xmlEsc(pageImg(p))}</image:loc></image:image>` : ''}</url>`).join('')}</urlset>`);
-w('robots.txt', `User-agent: Mediapartners-Google\nDisallow: \n\nUser-agent: *\nDisallow: /search\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-pages.xml\nSitemap: https://assets.kafka.blog/video-sitemap.xml\n`);
+w('robots.txt', `User-agent: Mediapartners-Google\nDisallow: \n\nUser-agent: *\nDisallow: /search\nDisallow: /__proxy/\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-pages.xml\nSitemap: https://assets.kafka.blog/video-sitemap.xml\n`);
 w('ads.txt', 'google.com, pub-9227280103943233, DIRECT, f08c47fec0942fa0\n');
 
 // ---------- list index for the Worker (search, paging) ----------

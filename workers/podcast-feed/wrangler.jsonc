@@ -1,0 +1,13 @@
+{
+  // Deploy from this folder: npx wrangler deploy
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "kafka-podcast-feed",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-13",
+  "workers_dev": true,
+  "r2_buckets": [{ "binding": "AUDIO", "bucket_name": "kafka-audio" }],
+  // Every hour at :07. A new feed upload is finished within the hour,
+  // well before Spotify's next fetch of the RSS feed.
+  "triggers": { "crons": ["7 * * * *"] },
+  "observability": { "enabled": true }
+}

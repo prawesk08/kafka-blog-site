@@ -39,6 +39,8 @@ export function normalizeLabels(post, warn) {
   add(`lang-${lang}`); add(name[lang]); del(`lang-${other}`); del(name[other]);
   if (has('English Poetry') || has('Nepali Poetry')) add('Poetry');
   if (has('Poetry')) { add(`${name[lang]} Poetry`); del(`${name[other]} Poetry`); }
+  // The Nepali literature shelf (home and Literature lists) reads this label, so every Nepali poem carries it.
+  if (lang === 'ne' && has('Poetry')) add('Nepali literature');
   if (!L.some((l) => CATEGORIES.includes(l))) warn(`${post.path}: has no kind label (${CATEGORIES.join(' / ')}), so it shows in no section list`);
   return L;
 }

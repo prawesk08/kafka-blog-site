@@ -39,6 +39,15 @@ export const itemCover = (html) => {
 export const INTERNAL_LABEL = /^(pinned|top|lang-|pair-|series-)/;
 const SECTIONS = ['History', 'Science', 'Poetry', 'Stories', 'Letters', 'Music', 'Musings', 'Articles'];
 const BRAND = / \| Kafkaintherun$/;
+// How kafka-core.js picks a post's header picture (mainCat + CAT_ART, kafka-core.js?v=257). Keep in step with it.
+const ART_HIDE = ['pinned', 'top', 'lang-ne', 'lang-en', 'series-sumer', 'series-britannia', 'series-biology', 'series-organisms', 'series-evolution', 'series-dna', 'series-history', 'series-katha', 'series-kavita', 'series-poems'];
+const ART_PRIORITY = ['Science', 'History', 'Nepali Poetry', 'English Poetry', 'Poetry', 'Letters', 'Stories', 'Monologues', 'Photography', 'Musings', 'Ramblings', 'Nepali literature', 'Published Articles', 'Articles', 'Nepali', 'English'];
+const CAT_ART = { nepali: 'nepali', 'nepali literature': 'nepali', english: 'english', articles: 'english', 'published articles': 'english', poetry: 'poetry', 'nepali poetry': 'poetry', 'english poetry': 'poetry', science: 'science', history: 'history', letters: 'letters', stories: 'stories', monologues: 'stories', musings: 'letters', ramblings: 'stories', photography: 'photos', photos: 'photos', academia: 'academia', books: 'books', movies: 'movies', series: 'series', songs: 'songs' };
+const postArtKey = (labels) => {
+  const c = labels.filter((l) => !ART_HIDE.includes(l) && !/^(pinned|top)$/.test(l) && !/^(lang|series|pair)-/.test(l));
+  c.sort((a, b) => ((ART_PRIORITY.indexOf(a) + 99) % 99) - ((ART_PRIORITY.indexOf(b) + 99) % 99));
+  return CAT_ART[String(c[0] || '').toLowerCase()] || 'home';
+};
 
 export function seoPages({ posts, pages, out, site, blogTitle }) {
   const n = { tw: 0, alt: 0, ld: 0, cover: 0, noindex: 0, art: 0, kw: 0, hl: 0, title: 0 };
@@ -104,6 +113,21 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
       }
       if (!head.includes('name="keywords"') && topics.length) { add += `<meta name="keywords" content="${attr(topics.join(', '))}">`; n.kw++; }
       h = bakeHead(p.path, h, n); // before anything below changes the start of the text (its fingerprint)
+      // Post header picture: PageSpeed's LCP on phones is the post header, painted from --kcat-art, which kafka-ui.js only
+      // sets after the deferred scripts run (2026-12-12: 5.9s LCP, about 0.8s spent waiting before the picture was even
+      // asked for). The theme's inline script already sets --hero-art and preloads it early, but only for slugs in its
+      // own list, and that list's key can differ from the one kafka-core.js settles on, so some posts fetched two pictures.
+      // Give that script the key kafka-core.js will choose (same labels, same rule) and let it set --kcat-art too.
+      {
+        const labs = [...((h.match(/<div class="post-labels"[^>]*>([\s\S]*?)<\/div>/) || ['', ''])[1]).matchAll(/data-label="([^"]*)"/g)].map((m) => unattr(m[1]));
+        const key = postArtKey(labs);
+        const pick = 'if(!key||!IDS[key])return;', set = 'document.documentElement.style.setProperty("--hero-art","url("+url+")");';
+        const i = h.indexOf(pick), j = h.indexOf(set);
+        if (i > -1 && j > i && i < h.indexOf('</head>') && h.indexOf(pick, i + 1) < 0 && h.indexOf(set, j + 1) < 0) {
+          h = h.slice(0, i) + `key=${JSON.stringify(key)};` + h.slice(i, j) + set + 'document.documentElement.style.setProperty("--kcat-art","url(\\""+url+"\\")");' + h.slice(j + set.length);
+          n.postArt = (n.postArt || 0) + 1;
+        }
+      }
       // Poems show their picture only as the side photo beside the poem (about 170-370px wide, checked on all 61 poems at
       // phone, landscape, tablet and desktop widths), never full width, so ask for that size (2026-12-09, PageSpeed
       // "Improve image delivery": the 1200px picture was fetched for a 326px box). The preload below copies these sizes.
@@ -190,7 +214,7 @@ export function seoPages({ posts, pages, out, site, blogTitle }) {
     if (add) h = h.slice(0, h.indexOf('</head>')) + add + h.slice(h.indexOf('</head>'));
     if (h !== o) fs.writeFileSync(f, h);
   }
-  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}, poem photos sized on ${n.poemSz || 0}, finished titles on ${n.headBaked || 0} (${n.headStale || 0} out of date)`);
+  console.log(`seo-pages: twitter:description on ${n.tw}, image alt on ${n.alt}, item WebPage+image JSON-LD on ${n.ld}, cover first on ${n.cover}, noindex on ${n.noindex}, header picture preload on ${n.hero || 0}, post header picture early on ${n.postArt || 0}, article tags on ${n.art}, keywords from labels on ${n.kw}, hreflang from pair labels on ${n.hl}, long titles trimmed ${n.title}, cover preload matched on ${n.pre || 0}, share pictures as JPEG on ${n.og || 0}, poem photos sized on ${n.poemSz || 0}, finished titles on ${n.headBaked || 0} (${n.headStale || 0} out of date)`);
   // REKEY=1 npm run build: store fresh fingerprints (only after checking the titles in the file are still right)
   if (process.env.REKEY) fs.writeFileSync(HEADS_FILE, JSON.stringify(allHeads()).replace(/\},"/g, '},\n"'));
   return n;

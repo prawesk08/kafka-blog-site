@@ -1,0 +1,52 @@
+name: Every-page check for PR 289 (temporary)
+
+# Runs tools/sitewide-check on the PR 289 code (claude/indexing-cleanup merged with astro-migration),
+# on desktop and phone. This branch is only for the check and is deleted afterwards. It deploys nothing.
+
+on:
+  push:
+    branches: [claude/check-289]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [desktop, phone]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: prawesk08/kafka-blog-assests
+          path: _assets
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the site
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Test browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Page list and films list
+        run: |
+          (cd dist && find . -name '*.html' | grep -v '^./_\|^./admin\|^./404' | sed 's#^\.##') > all.txt
+          wc -l all.txt
+          if curl -fsS --max-time 20 https://www.kafka.blog/__proxy/audio/video-manifest.json -o films.json && node -e "JSON.parse(require('fs').readFileSync('films.json','utf8'))"; then echo "films: live list"; else cp tools/sitewide-check/films-sample.json films.json; echo "films: sample list"; fi
+      - name: Every-page check (${{ matrix.size }})
+        run: |
+          if [ "${{ matrix.size }}" = phone ]; then export W=390 H=844; fi
+          ASSETS=_assets FILMS=films.json node tools/sitewide-check/check.cjs all.txt out-${{ matrix.size }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.size }}
+          path: out-${{ matrix.size }}.json

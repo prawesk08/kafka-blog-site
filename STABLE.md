@@ -1,18 +1,9 @@
 # Stable versions
 
-## v1.2 (2026-12-29)
+## v1.2 withdrawn (2026-12-30)
 
-One theme addition, approved by the owner with the post "seven seconds of you" (PR 295).
-
-- Site (this repo, branch astro-migration): the squash commit of PR 295
-- Assets: unchanged from v1.1 (`306351eb6aba78a6fe1b7caa269deeb637d9cc04`), same script and style numbers
-- New: poem option `kpoem-full` (a style block in src/layouts/Theme.astro, post view). A poem whose
-  `div.verse` has that class gets single line spacing, and on phones and upright tablets the picture
-  on top (`div.kpf-pic`), the poem at full width and drawings between stanzas (`div.kpf-draw`).
-  Poems without the class are untouched.
-- Checked: all 849 posts and pages, phone and desktop, no frozen pages, no blank posts, no script errors.
-
-Undo: revert PR 295 (this also takes the post down), or remove the class from the post.
+v1.2 (2026-12-29) added a separate poem layout, `kpoem-full`, used by one post. It made that post look
+unlike every other poem, so it was removed. The theme is v1.1 again. Do not give one poem its own layout.
 
 ## v1.1 (2026-12-20)
 

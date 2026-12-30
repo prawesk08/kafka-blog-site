@@ -1,9 +1,15 @@
 # Stable versions
 
-## v1.2 withdrawn (2026-12-30)
+## v1.2 (goes live with the owner's OK)
 
-v1.2 (2026-12-29) added a separate poem layout, `kpoem-full`, used by one post. It made that post look
-unlike every other poem, so it was removed. The theme is v1.1 again. Do not give one poem its own layout.
+One layout for every poem, English and Nepali (owner's request, 2026-12-30). It replaces `kpoem-full`,
+the one-post layout of 2026-12-29, which hid the site's painted drawings on that post.
+
+- Phones and upright tablets: picture on top, poem at full width, the site's drawings between stanzas.
+- Desktop and sideways tablets: poem left, picture right, drawings below it (as in v1.1).
+- The Mithila canvas behind the page is unchanged. Assets repo unchanged from v1.1.
+- Code: the "v171 poem layout" script (`stack()`) and the first post-view style block in src/layouts/Theme.astro.
+- `kpoem-tight` on a verse gives single line spacing (used by "seven seconds of you").
 
 ## v1.1 (2026-12-20)
 

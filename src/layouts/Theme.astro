@@ -287,7 +287,7 @@ window.kafkaLd=function(el){try{if(!el||el.type!=="text/x-kafka-ld")return;var t
 <link crossorigin="anonymous" href="https://fonts.gstatic.com" rel="preconnect">
 <link as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Martel:wght@300;400;600;700&amp;family=Spectral:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600&amp;display=optional" rel="preload"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Martel:wght@300;400;600;700&amp;family=Spectral:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600&amp;display=optional" media="print" onload={"this.media=\"all\""} rel="stylesheet"><noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Martel:wght@300;400;600;700&amp;family=Spectral:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600&amp;display=optional" rel="stylesheet"></noscript>
 <link href="https://assets.kafka.blog/kafka-skin-v191.css?v=191" rel="stylesheet">
-{(D.view.isPost) ? (<Fragment><style is:inline>html.khold .post-head:not(.kbk),html.khold .post-head.kbk>:not(h1):not(.k-kicker),html.khold article.prose,html.khold:not(.kfont) .post-head.kbk>h1,html.khold:not(.kfont) .post-head.kbk>.k-kicker{opacity:0}html.kshown .post-head:not(.kbk),html.kshown .post-head.kbk>*,html.kshown article.prose{transition:opacity .15s}</style>
+{(D.view.isPost) ? (<Fragment><style is:inline>/* one poem layout for every poem (owner, 2026-12-30). Phones and upright tablets: picture on top, poem at full width, the site drawings between stanzas. Desktop and sideways tablets: poem left, picture right, drawings below it (unchanged). The build() script below fills .kpl-top and .kpl-mid. */@layer kfix{html body .prose .verse.kpoem-tight:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) p{line-height:1.2!important;margin:0 0 .9em!important}.kpl-top,.kpl-mid{display:none}@media (max-width:900px),(orientation:portrait) and (max-width:1100px){html body .prose .poem-row:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){display:block!important}html body .prose .poem-row:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5)>.kpl-col{display:none!important}html body .prose .poem-row:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5)>.poem-body{width:auto!important;max-width:none!important}html body .prose .kpl-top{display:block;margin:0 auto 1.4em;text-align:center}html body .prose .kpl-top img:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){display:block;width:auto!important;max-width:100%!important;height:auto!important;max-height:70vh!important;margin:0 auto!important;border-radius:10px}html body .prose .kpl-top figcaption{font-style:italic;font-size:.8em;line-height:1.4;opacity:.8;margin-top:.5em}html body .prose .kpl-mid{display:block;width:150px;max-width:80%;margin:.4em auto 1.2em;background:center/100% 100% no-repeat;opacity:.9;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(72% 64%,#000 38%,transparent 88%);mask-image:radial-gradient(72% 64%,#000 38%,transparent 88%);pointer-events:none}}}html.khold .post-head:not(.kbk),html.khold .post-head.kbk>:not(h1):not(.k-kicker),html.khold article.prose,html.khold:not(.kfont) .post-head.kbk>h1,html.khold:not(.kfont) .post-head.kbk>.k-kicker{opacity:0}html.kshown .post-head:not(.kbk),html.kshown .post-head.kbk>*,html.kshown article.prose{transition:opacity .15s}</style>
 <script is:inline>//
 /* v1 no-jump posts: the theme scripts rebuild the top of a post (kicker, listen row, film, first-letter styling), which moved the text
    by ~400px after it was already on screen. The title block and the text now stay invisible (their room is kept) until that work has
@@ -664,6 +664,7 @@ setTimeout(start,2500)})();
   if(!srcs.length)srcs=[].map.call(pr.querySelectorAll('.art-rail > img'),function(i){return i.getAttribute('src')}).filter(Boolean);
   if(!img&&!srcs.length)return;
   if(old)old.parentNode.removeChild(old);
+  [].forEach.call(row.querySelectorAll('.kpl-top,.kpl-mid'),function(e){e.parentNode.removeChild(e)});
   [].forEach.call(row.querySelectorAll('.kpl-moved'),function(e){e.classList.remove('kpl-moved')});
   pr.classList.add('kpl');
   var col=document.createElement('div');col.className='kpl-col';col.setAttribute('aria-hidden','true');
@@ -687,6 +688,45 @@ setTimeout(start,2500)})();
   var ph=q('.kpl-photo img',inner);
   if(ph&&!ph.complete)ph.addEventListener('load',fillDraw);
   fillDraw();setTimeout(fillDraw,1200);
+  if(window.matchMedia('(max-width:900px),(orientation:portrait) and (max-width:1100px)').matches)stack(body,q('.kpl-photo',inner),srcs);
+ }
+ /* phones and upright tablets: photo above the poem, drawings between stanzas (a stanza break is a new block or a double line break) */
+ function stack(body,photo,srcs){
+  if(photo){var top=photo.cloneNode(true);top.className='kpl-top';top.setAttribute('aria-hidden','true');var fc=q('figcaption',top),h1=q('.post-head h1');if(fc&&h1&&fc.textContent.trim()===h1.textContent.trim())fc.parentNode.removeChild(fc);body.insertBefore(top,body.firstChild)}
+  if(!srcs.length)return;
+  var root=q('.verse',body)||body,pts=[],total=0;
+  function skip(e){return e.nodeType!==1||/^(SCRIPT|STYLE|FIGURE|IMG|DETAILS|TABLE|H[1-6])$/.test(e.tagName)||e.matches('.kpl-top,.kpl-mid,.kpl-moved,.kafka-cover,.kafka-excerpt,.kafka-note,.kvid-wrap,.kvid-sep,.kimg-cap')||getComputedStyle(e).display==='none'}
+  function breaks(el){
+   var n=el.firstChild,br=0,seen=0;
+   for(;n;n=n.nextSibling){
+    if(n.nodeType===3){if(n.nodeValue.trim()){if(br>1&&seen)pts.push([el,n]);br=0;seen=1}}
+    else if(n.nodeType===1){if(n.tagName==='BR')br++;else if(n.textContent.trim()){if(br>1&&seen)pts.push([el,n]);br=0;seen=1}}
+   }
+  }
+  function walk(el){
+   var prev=0;
+   [].forEach.call(el.children,function(e){
+    if(skip(e)||!/^(P|DIV|SECTION|BLOCKQUOTE)$/.test(e.tagName)||!e.textContent.trim())return;
+    if(prev)pts.push([el,e]);prev=1;
+    if(e.querySelector('p,div'))walk(e);else breaks(e);
+   });
+   if(!prev)breaks(el);
+  }
+  walk(root);if(!pts.length)return;
+  var r0=body.getBoundingClientRect().top,rg=document.createRange();
+  var ys=pts.map(function(p){rg.selectNode(p[1]);return rg.getBoundingClientRect().top-r0});
+  var start=root.getBoundingClientRect().top-r0,H=root.getBoundingClientRect().height;
+  var n=Math.min(srcs.length,pts.length,Math.max(1,Math.round(H/650))),used={};
+  for(var k=0;k<n;k++){
+   var want=start+H*(k+1)/(n+1),best=-1;
+   ys.forEach(function(y,i){if(!used[i]&&(best<0||Math.abs(y-want)<Math.abs(ys[best]-want)))best=i});
+   used[best]=1;
+  }
+  var d=0;pts.forEach(function(p,i){if(!used[i])return;
+   var s=srcs[d++],m=document.createElement('span');m.className='kpl-mid';m.setAttribute('aria-hidden','true');
+   var vb=/viewBox(?:=|%3D)(?:"|'|%22|%27)0(?:\s|%20)+0(?:\s|%20)+(\d+)(?:\s|%20)+(\d+)/i.exec(s);
+   m.style.aspectRatio=(vb?vb[1]:300)+' / '+(vb?vb[2]:420);m.style.backgroundImage='url("'+s.replace(/\\/g,'%5C').replace(/"/g,'%22')+'")';
+   p[0].insertBefore(m,p[1])});
  }
  function run(){lastW=window.innerWidth;try{build()}catch(e){}}
  if(document.readyState==='complete')setTimeout(run,60);else{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();window.addEventListener('load',function(){setTimeout(run,60)})}

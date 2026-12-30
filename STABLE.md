@@ -1,18 +1,15 @@
 # Stable versions
 
-## v1.2 (2026-12-29)
+## v1.2 (live 2026-12-30, PR 296)
 
-One theme addition, approved by the owner with the post "seven seconds of you" (PR 295).
+One layout for every poem, English and Nepali (owner's request, 2026-12-30). It replaces `kpoem-full`,
+the one-post layout of 2026-12-29, which hid the site's painted drawings on that post.
 
-- Site (this repo, branch astro-migration): the squash commit of PR 295
-- Assets: unchanged from v1.1 (`306351eb6aba78a6fe1b7caa269deeb637d9cc04`), same script and style numbers
-- New: poem option `kpoem-full` (a style block in src/layouts/Theme.astro, post view). A poem whose
-  `div.verse` has that class gets single line spacing, and on phones and upright tablets the picture
-  on top (`div.kpf-pic`), the poem at full width and drawings between stanzas (`div.kpf-draw`).
-  Poems without the class are untouched.
-- Checked: all 849 posts and pages, phone and desktop, no frozen pages, no blank posts, no script errors.
-
-Undo: revert PR 295 (this also takes the post down), or remove the class from the post.
+- Phones and upright tablets: picture on top, poem at full width, the site's drawings between stanzas.
+- Desktop and sideways tablets: poem left, picture right, drawings below it (as in v1.1).
+- The Mithila canvas behind the page is unchanged. Assets repo unchanged from v1.1.
+- Code: the "v171 poem layout" script (`stack()`) and the first post-view style block in src/layouts/Theme.astro.
+- `kpoem-tight` on a verse gives single line spacing (used by "seven seconds of you").
 
 ## v1.1 (2026-12-20)
 

@@ -1,6 +1,6 @@
 # Stable versions
 
-## v1.2 (goes live with the owner's OK)
+## v1.2 (live 2026-12-30, PR 296)
 
 One layout for every poem, English and Nepali (owner's request, 2026-12-30). It replaces `kpoem-full`,
 the one-post layout of 2026-12-29, which hid the site's painted drawings on that post.

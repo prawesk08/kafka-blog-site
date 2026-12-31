@@ -512,7 +512,7 @@
         if (lang(e) === 'en') ct = ct.replace(/^Nepali\b/, 'English'); else ct = ct.replace(/^English\b/, 'Nepali');
         [].forEach.call(t.querySelectorAll('.kx-cat, .kx-catm'), function (x) { x.textContent = ct; });
         if (img) {
-          var big = img.replace('/s160/', '/s800/');
+          var big = img.replace(/(\/s)160(\/)/, function (m, a, b) { return a + 800 + b; });
           t.style.setProperty('--pbg', 'url("' + big + '")');
           var pnn = t.querySelector('.kx-pn'); if (pnn) pnn.style.background = 'linear-gradient(rgba(26,18,14,.5),rgba(26,18,14,.64)),url("' + big + '") center/cover no-repeat,#3a2f28';
         }
